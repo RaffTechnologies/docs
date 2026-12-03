@@ -20,13 +20,13 @@ In simple terms:
 
 - **Standard** — the platform may share the underlying physical core with other VMs. Performance is great most of the time but can have brief jitter when neighbors get busy. Best price/CPU. Standard is **burstable**: all your vCPUs are available whenever you need them, on top of a sustained level you can hold indefinitely. See [CPU and bursting](/products/build/virtual-machines/concepts/cpu-and-bursting).
 - **Premium** — half a physical thread is reserved for every vCPU, with burst to the full thread. Performance is predictable and steady. Higher price/CPU but no noisy-neighbor dips.
-- **Cost-Optimized**: previous-generation hardware with the disk on local NVMe of the node the server runs on, a 1 Gbps public port and DDR4 memory, which makes it fast and cheap. CPU is shared and burstable, like Standard. Linux and FreeBSD, in US East and EU Central.
+- **Cost-Optimized**: previous-generation hardware with the disk on local NVMe of the node the server runs on, a 1 Gbps public port and DDR4 memory, which makes it fast and cheap. CPU is shared and burstable, like Standard. Linux only, in US East and EU Central.
 
 If you can't tell which fits, **start with Standard**. Move workloads to Premium when you can point to a specific symptom (latency p99 spikes, database query timeouts under load, real-time-stream stutter) that guaranteed CPU would solve. Pick Cost-Optimized when the lowest price matters most.
 
 ### What is different on Cost-Optimized
 
-- **Linux and FreeBSD.** Every Linux template and FreeBSD run on it; Windows runs on its own plans.
+- **Linux only.** Every Linux template runs on it; Windows runs on its own plans.
 - **Resize stays in the tier.** A Cost-Optimized server resizes to another Cost-Optimized plan. To move to another tier, create a new server.
 - **Backups cover the OS disk** and are stored off the node, so they survive a node failure. Snapshots stay on the node with the disk.
 - **Volumes depend on the region.** In EU Central a volume attaches to any server there, and its data moves to that server's machine. In US East, extra storage added at create, or a volume created to attach to the server, attaches only to Cost-Optimized servers.

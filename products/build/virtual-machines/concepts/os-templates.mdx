@@ -1,6 +1,6 @@
 ---
 title: OS templates
-description: The Linux distros, BSD, and Windows Server images Raff provides at VM creation, plus the marketplace one-click apps that install software on top
+description: The Linux distros and Windows Server images Raff provides at VM creation, plus the marketplace one-click apps that install software on top
 ---
 
 <sub>Updated October 20, 2026</sub>
@@ -29,6 +29,7 @@ Base images are rebuilt regularly from the upstream cloud image with all updates
 | **fail2ban** with the `sshd` jail active | 5 failed logins within 10 minutes ban the source IP for 10 minutes. Tune `/etc/fail2ban/jail.local` |
 | **sshd brute-force limits** | `MaxAuthTries 3`, `LoginGraceTime 20` |
 | **Automatic security updates** | `unattended-upgrades` enabled, security pocket only |
+| **SSH is the only open service** | Nothing else listens on the public address in a fresh image. Services some upstream images ship, such as `rpcbind` or the Cockpit web console, are switched off or removed |
 | **Disk tuning for Raff storage** | udev rules set the virtio disks to `rotational=0`, `scheduler=none`, 8 MB read-ahead |
 | **Raff Terminal Agent** | Installed at first boot with a per-VM token so the dashboard terminal works. It is not part of the image; see [Terminal](/products/build/virtual-machines/details/features-and-limits) |
 
@@ -51,7 +52,6 @@ All Linux templates ship with `cloud-init` already configured for Raff's CONTEXT
 | Version | When to pick |
 |---|---|
 | **Debian 13** (x64) | Current stable. Pick this for new Debian workloads |
-| **Debian 12** (x64) | Previous stable, oldstable. Still widely used; pick when matching an existing fleet |
 
 ### RHEL family — AlmaLinux, Rocky Linux, CentOS Stream
 
@@ -62,7 +62,7 @@ Three RHEL-compatible distros covering the same surface — same `dnf`/`rpm` eco
 | **AlmaLinux 10**, **Rocky Linux 10** | **Recommended for new RHEL-family workloads** — RHEL 10 compatible (10.2), supported to 2035. Requires an x86-64-v3 CPU, which every Raff host provides. SELinux enforcing by default |
 | **AlmaLinux 9**, **Rocky Linux 9** | RHEL-9-compatible, supported to 2032. Pick when matching an existing RHEL 9 fleet or when a vendor has not certified RHEL 10 yet |
 
-**Minimum plan per template.** Every template requires at least 1 vCPU and 25 GB of disk. Templates whose upstream minimum is above 1 GB require a plan with **at least 2 GB of memory**: AlmaLinux 9 and 10, Rocky Linux 9 and 10, CentOS Stream 9, Fedora, openSUSE Leap 16, and all Windows Server editions (which also need 50 GB). The 1 GB plan stays available for Ubuntu, Debian, Alpine, FreeBSD and AlmaLinux/Rocky 8.
+**Minimum plan per template.** Every template requires at least 1 vCPU and 25 GB of disk. Templates whose upstream minimum is above 1 GB require a plan with **at least 2 GB of memory**: AlmaLinux 9 and 10, Rocky Linux 9 and 10, CentOS Stream 9, Fedora, openSUSE Leap 16, and all Windows Server editions (which also need 50 GB). The 1 GB plan stays available for Ubuntu, Debian, Alpine, Amazon Linux and AlmaLinux/Rocky 8.
 | **AlmaLinux 8**, **Rocky Linux 8** | RHEL-8-compatible. Use for matching existing RHEL 8 fleets |
 | **CentOS 9 Stream** (x64) | Upstream of RHEL — useful for testing what's coming in RHEL next; not recommended as a long-term production base since it's a rolling-release variant |
 | **Oracle Linux 10**, **Oracle Linux 9** | RHEL-compatible with Oracle's UEK kernel, free to use. Pick for Oracle Database or Oracle-certified stacks. **Requires a plan with at least 2 GB memory and a 40 GB disk** (the base image is 37 GB) |
@@ -77,8 +77,8 @@ Three RHEL-compatible distros covering the same surface — same `dnf`/`rpm` eco
 
 | Version | When to pick |
 |---|---|
-| **Fedora 44** (x64) | Latest. Newest userland and kernel; ~13-month support window |
-| **Fedora 43** (x64) | Previous release, supported until December 2026 |
+| **Fedora 45** (x64) | Latest. Newest userland and kernel; ~13-month support window |
+| **Fedora 44** (x64) | Previous release, supported until June 2027 |
 
 ### Alpine
 
@@ -90,12 +90,11 @@ Three RHEL-compatible distros covering the same surface — same `dnf`/`rpm` eco
 
 Alpine is **not glibc-compatible** — some prebuilt binaries (Java, Node native modules, proprietary databases) don't run without rebuilding for musl. Pick another distro if your stack expects glibc.
 
-### Other Unix-like
+### openSUSE
 
 | Template | Notes |
 |---|---|
 | **openSUSE Leap 16** | RPM-based with `zypper`; popular in European shops and SUSE-trained ops teams |
-| **FreeBSD 14** | Real BSD (not Linux) — different kernel, different package manager (`pkg`), `jails` instead of containers. Pick for ZFS workloads, network appliances, or BSD-shop preference |
 
 ### Windows Server
 

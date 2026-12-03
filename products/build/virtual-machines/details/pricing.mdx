@@ -20,7 +20,7 @@ Four plan tiers, each with multiple sizes. Prices are USD, per VM, per region.
 | **Standard — General Purpose** | **Shared** vCPU | Web servers, dev/staging, batch jobs, anything that doesn't need consistent CPU performance every millisecond. Best price/CPU |
 | **Premium — CPU Optimized** | **Guaranteed** vCPU | Databases, real-time services, latency-sensitive APIs, anything where noisy-neighbor variability would hurt. Higher per-vCPU price, predictable performance |
 | **Windows Server** | Standard plan: **shared** vCPU, local NVMe. Business plan: **guaranteed** vCPU | Windows workloads over RDP — Active Directory, file shares, .NET and IIS apps, SQL Server, trading terminals. Licence billed separately from compute |
-| **Cost-Optimized** | **Shared** vCPU, local NVMe disk | The lowest price, on previous-generation hardware with a 1 Gbps port. Linux and FreeBSD |
+| **Cost-Optimized** | **Shared** vCPU, local NVMe disk | The lowest price, on previous-generation hardware with a 1 Gbps port. Linux only |
 
 Pick **Standard** for cost-efficient general-purpose workloads where short performance dips don't matter. Pick **Premium** when consistent, guaranteed CPU is the goal — half a physical thread is reserved for every vCPU, with burst to the full thread. Pick **Windows Server** to run Windows — you select it by choosing a Windows template at create time. Pick **Cost-Optimized** for the lowest price on budget workloads: dev and staging, CI runners, side projects.
 
@@ -108,7 +108,7 @@ The rates below are for **compute only** — Windows licensing is billed separat
 
 ### Cost-Optimized plans (local NVMe)
 
-Cost-Optimized servers keep their disk on a local NVMe drive of the node they run on, with shared burstable CPU like Standard. Linux and FreeBSD: see [Plans & sizing](/products/build/virtual-machines/concepts/plans-and-sizing) for what else differs.
+Cost-Optimized servers keep their disk on a local NVMe drive of the node they run on, with shared burstable CPU like Standard. Linux only: see [Plans & sizing](/products/build/virtual-machines/concepts/plans-and-sizing) for what else differs.
 
 | vCPU | RAM | SSD | Monthly | Yearly | 24-month |
 |---|---|---|---|---|---|
