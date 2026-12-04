@@ -15,6 +15,12 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 
 ## v1.0.0 (Beta)
 
+### December 4, 2026
+
+**Managed Databases: API**
+
+- 🔵 **Updated**: MySQL 8.4 LTS for new databases. [Create database](/api-reference/databases/create-database) `POST /api/v1/databases` with `engine` `mysql` now creates 8.4 (was 8.0), and `engine_version` `8.0` is no longer offered for new databases. Existing MySQL databases stay on 8.0 and are not restarted.
+
 ### November 25, 2026
 
 **Managed Databases: API**
