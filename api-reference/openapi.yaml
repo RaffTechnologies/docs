@@ -11594,8 +11594,12 @@ components:
           example: 1 vCPU
         vcpu:
           type: integer
-          description: Number of vCPU cores
+          description: Number of vCPU cores, rounded up to a whole number. A plan with less than one vCPU (the free plan) gives its exact CPU in `cpu_milli`.
           example: 1
+        cpu_milli:
+          type: integer
+          description: Exact CPU in millicores for a plan with less than one vCPU (free plan = 500, half a vCPU). 0 means `vcpu` applies.
+          example: 0
         memory_gib:
           type: integer
           description: RAM in GiB
@@ -11625,7 +11629,7 @@ components:
           example: false
         memory_mib:
           type: integer
-          description: RAM override in MiB for sub-GiB plans (free Valkey = 512). 0 means `memory_gib` applies.
+          description: RAM in MiB for plans under 1 GiB (free plans = 512). 0 means `memory_gib` applies.
           example: 0
         max_connections:
           type: integer
@@ -11642,6 +11646,49 @@ components:
             whose three copies do not all fit at the moment: MySQL high availability runs on plans up to 2 vCPU and has
             limited room. Creating or resizing onto such a plan with high availability returns `412`.
           example: true
+
+    DatabaseOwnPlan:
+      type: object
+      description: A database's own plan and its size. `cpu_milli` and `memory_mib` give the exact CPU and memory of a plan under one vCPU or 1 GiB.
+      properties:
+        id:
+          type: integer
+          description: Plan ID
+          example: 5
+        name:
+          type: string
+          example: Free
+        vcpu:
+          type: integer
+          description: Number of vCPU cores, rounded up to a whole number
+          example: 1
+        cpu_milli:
+          type: integer
+          description: Exact CPU in millicores for a plan with less than one vCPU (free plan = 500). 0 means `vcpu` applies.
+          example: 500
+        memory_gib:
+          type: integer
+          description: RAM in GiB
+          example: 1
+        memory_mib:
+          type: integer
+          description: RAM in MiB for plans under 1 GiB (free plans = 512). 0 means `memory_gib` applies.
+          example: 512
+        storage_gib:
+          type: integer
+          description: Included storage in GiB
+          example: 2
+        is_free_tier:
+          type: boolean
+          example: true
+        max_connections:
+          type: integer
+          description: Client connection limit
+          example: 15
+        max_pooled_connections:
+          type: integer
+          description: PostgreSQL only. Clients the pooler accepts. 0 for other engines.
+          example: 200
 
     DatabaseHAPricing:
       type: object
@@ -14346,6 +14393,14 @@ components:
         suspended_at:
           type: string
           description: When a free-tier database was paused for idleness, RFC 3339 (empty when not paused)
+        plan:
+          allOf:
+            - $ref: '#/components/schemas/DatabaseOwnPlan'
+          nullable: true
+          description: |
+            The plan this database runs on, with its size. It is the database's own plan, also when that plan is no longer offered:
+            a free database created before the 0.5 vCPU free plan keeps 1 vCPU and 1 GB. Use it, not the plan list, to show a database's size.
+            Returned by List databases and Get a database; `null` in other answers and when unknown.
         down_since:
           type: string
           description: When the database stopped answering, RFC 3339 (empty while it answers). Set with status `warning`.

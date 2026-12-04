@@ -15,12 +15,14 @@ Every Raff account can run one free database, PostgreSQL, MySQL or Valkey, with 
 | | Free plan |
 |---|---|
 | Engines | PostgreSQL, MySQL or Valkey (one database in total, any engine) |
-| Compute | 1 vCPU, 1 GB RAM (Valkey 512 MB) |
+| Compute | 0.5 vCPU, 512 MB RAM |
 | Storage | 2 GB NVMe, fixed |
-| Connections | PostgreSQL 20 direct, 200 pooled; MySQL 30; Valkey 100 |
+| Connections | PostgreSQL 15 direct, 200 pooled; MySQL 20; Valkey 100 |
 | Backups | Every night, kept 3 days, restore in place |
 | Access | Public address with TLS, VPC, the dashboard tabs |
 | Region | US East |
+
+Free databases created before December 4, 2026 keep 1 vCPU and 1 GB (Valkey: 1 vCPU and 512 MB).
 
 Not included: high availability, read replicas, extra storage, point-in-time restore, restoring into a new database.
 
@@ -34,7 +36,7 @@ A free database that has had no connections for 7 days is paused. The data is ke
 
 ### Upgrading
 
-Click **Upgrade plan** in **Settings** and pick any paid plan of the same engine. The data, address and password stay; the database becomes a normal paid database and can then grow, add high availability and use every feature.
+Click **Upgrade plan** in **Settings** and pick any paid plan of the same engine. The \$7.99 plan has twice the CPU and memory (1 vCPU, 1 GB) and never pauses. The data, address and password stay; the database becomes a normal paid database and can then grow, add high availability and use every feature.
 
 ## When to use it
 
