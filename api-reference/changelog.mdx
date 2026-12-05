@@ -24,6 +24,21 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 - 🟢 **Added**: [Postpone the planned update](/api-reference/databases/postpone-database-maintenance) `POST /api/v1/databases/{database_id}/maintenance/postpone`, to the next window or to `to`, up to 3 times and never past `last_date`; and [Run the planned update now](/api-reference/databases/update-database-maintenance-now) `POST /api/v1/databases/{database_id}/maintenance/update-now`. Both answer 412 with the reason when the change is not possible.
 - 🔵 **Updated**: the `Database` status `resizing` also covers a planned update while it runs; `status_message` then starts with `Updating`.
 
+**Managed Databases: CLI** (raff-cli v0.6.16)
+
+- 🟢 **Added**: [`raff db maintenance`](/reference/cli/database#maintenance) `get`, `window`, `postpone` and `update-now`: read the planned update, set the weekly window or let Raff pick it, postpone the update, or run it now (`--wait` follows it to the end).
+- 🔵 **Updated**: [`raff db get`](/reference/cli/database#get) and `raff db plans` show the real size of a plan with less than one vCPU (the free plan: 0.5 vCPU, 512 MiB).
+
+**Managed Databases: Go SDK** (raff-go v0.8.12)
+
+- 🟢 **Added**: `Databases.Maintenance`, `Databases.SetMaintenanceWindow`, `Databases.PostponeUpdate`, `Databases.UpdateNow` and `Databases.WaitForUpdate`. An update that did not go through comes back as `*raff.UpdateError` with the reason.
+- 🟢 **Added**: `CPUMilli` and `MemoryMib` on a plan, and `Plan` on a database.
+
+**Managed Databases: Terraform** (provider v0.4.15)
+
+- 🟢 **Added**: `maintenance_day` and `maintenance_hour` on [`raff_database`](/reference/terraform/raff_database#maintenance-window) set the weekly maintenance window; `maintenance_auto` says whether Raff picks it. The data source reads the same three.
+- 🟢 **Added**: `cpu_milli` and `memory_mib` on [`raff_database_plans`](/reference/terraform/data-sources).
+
 ### December 4, 2026
 
 **Managed Databases: API**

@@ -3,7 +3,7 @@ title: "raff_database"
 description: "Manage Raff managed databases with Terraform: PostgreSQL, MySQL, Valkey, ClickHouse, and Kafka, with resizing, high availability, VPC, and public access in place."
 ---
 
-<sub>Updated November 25, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Manages a **managed database**. The resource waits until the database is running (create timeout 20 minutes). Without `plan_id`, the database is created on the engine's free plan (one per account).
 
@@ -69,6 +69,7 @@ resource "raff_database" "cache" {
 | `public_access` | bool | No | Public access. Toggles in place |
 | `public_allowlist` | list(string) | No | Source IPv4 CIDRs allowed on the public endpoint, written with the network address (`203.0.113.0/24`, `198.51.100.7/32`), at most 20. Empty allows all; `0.0.0.0/0` is not accepted |
 | `extensions` | set(string) | No | PostgreSQL only: `vector`, `postgis`, `pg_cron`, `pg_trgm`, `pg_stat_statements`, `hstore`, `uuid-ossp`, `citext`, `ltree`, `pgcrypto`, or `unaccent` (`postgis` and `pg_cron` from provider v0.4.13, on databases created on or after November 19, 2026). On before the database is running; adding one later turns it on in place. Removing one stops managing it, it is never dropped |
+| `maintenance_day`, `maintenance_hour` | int | No | Weekly one-hour maintenance window in UTC for planned updates: day 0 (Sunday) to 6 (Saturday), hour 0 to 23. Set both, or leave both out to let Raff pick it (no diff when Raff picks it again). Removing them keeps the window that was set. A free database cannot set it. See [Maintenance window](#maintenance-window) (provider v0.4.15) |
 | `valkey_mode` | string | No | Valkey only, set at create: `queue` (default) keeps every key and refuses writes when memory is full, `cache` drops the least recently used keys. A later change is refused (the database is never replaced for it) |
 
 ## Attribute reference (computed)
@@ -79,6 +80,7 @@ resource "raff_database" "cache" {
 | `status` | Database status |
 | `server_version` | Full version the running server reports, e.g. `18.6`. Empty until the first reading after creation |
 | `upgrade_versions` | Major versions this database can be upgraded to, newest first. Empty when there is none (provider v0.4.14) |
+| `maintenance_auto` | True while Raff picks the maintenance window (always on the free plan) |
 | `is_free` | True on the free plan. Free databases pause after 7 days without connections |
 | `host`, `port` | Private endpoint, reachable inside the VPC |
 | `public_host`, `public_port` | Public endpoint. For PostgreSQL, `public_port` is pooled and `public_port + 1` is direct; ports 6543 and 5432 also work on `public_host` |
@@ -96,7 +98,22 @@ Provider versions before 0.4.14 replace the database when `engine_version` chang
 
 Raise `engine_version` to one of the versions in `upgrade_versions` and apply. The database is upgraded in place and never replaced: a backup is taken first, the database is offline while it upgrades, and it returns to its version by itself if the upgrade cannot complete (the apply then fails with the reason and the state keeps the old version). The apply waits under the `update` timeout, 30 minutes by default.
 
-`engine_version` cannot be lowered: the plan refuses it. If the database was upgraded outside Terraform, set `engine_version` to the version it is on now, or leave it out. Nothing is upgraded automatically. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version).
+`engine_version` cannot be lowered: the plan refuses it. If the database was upgraded outside Terraform, set `engine_version` to the version it is on now, or leave it out. Nothing is upgraded to a newer major version automatically. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version).
+
+## Maintenance window
+
+Raff installs newer builds of the same version (security and bug fixes) in a weekly one-hour window, after a notice. Leave `maintenance_day` and `maintenance_hour` out and Raff picks the window from the database's traffic; the plan shows no change when it picks again. Set both to choose it, in UTC:
+
+```hcl
+resource "raff_database" "orders" {
+  name             = "orders"
+  plan_id          = data.raff_database_plans.postgres.plans[1].id
+  maintenance_day  = 2 # Tuesday
+  maintenance_hour = 2 # 02:00 to 03:00 UTC
+}
+```
+
+Removing them later keeps the window that was set; to let Raff pick it again, use the dashboard, `raff db maintenance window <database-id> --auto` or the API. On the free plan the window cannot be set: the plan refuses it on a new database without `plan_id`, and the apply fails with the API's reason on an existing one. Postpone and Update now are actions, not settings: use the dashboard, the [CLI](/reference/cli/database#maintenance) or the API. See [Manage updates](/products/store/databases/quickstart-guides/manage-updates).
 
 ## Import
 

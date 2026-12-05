@@ -3,7 +3,7 @@ title: "raff database"
 description: "Manage databases from the CLI: create, connect, run queries, browse tables, users, backups, restore, public access, metrics, and logs."
 ---
 
-<sub>Updated November 25, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 The `raff database` command group (aliases: `raff db`, `raff databases`) covers every managed database operation in the public API for PostgreSQL, MySQL, Valkey, ClickHouse, and Kafka. Each subcommand supports `--output json` for scripting.
 
@@ -24,6 +24,7 @@ With no flags, this creates a free PostgreSQL database with public access, waits
 | [`rename`](#rename) | Rename a database |
 | [`resize`](#resize) | Change plan, storage, high availability, or read replicas |
 | [`upgrade`](#upgrade) | Upgrade PostgreSQL to a newer major version |
+| [`maintenance`](#maintenance) | Planned updates: the window, postpone, update now |
 | [`resume`](#resume) | Wake a free database paused after 7 idle days |
 | [`connection`](#connection) | Show how to connect |
 | [`rotate-password`](#rotate-password) | Give the admin user a new password |
@@ -53,7 +54,7 @@ raff db list [--output table|json]
 raff db get <database-id>
 ```
 
-Shows status, engine with its full version (e.g. `postgres 18.6`), plan, storage, high availability, replicas, hostnames, and price.
+Shows status, engine with its full version (e.g. `postgres 18.6`), plan and its size (e.g. `0.5 vCPU, 512 MiB` on the free plan), storage, high availability, replicas, hostnames, and price.
 
 ## create
 
@@ -115,6 +116,22 @@ raff db upgrade <database-id> --version <major> [--wait] [--force]
 ```
 
 Upgrades a PostgreSQL database to a newer major version in place (CLI 0.6.15 or newer). A backup is taken first, the database is offline while it upgrades, and it returns to its version by itself if the upgrade cannot complete. Without `--version`, the command names the versions the database can take; `raff db get` shows them as **Can upgrade to**. `--wait` follows the upgrade to the end and reports the reason if it did not go through. `--force` skips the confirmation. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version).
+
+## maintenance
+
+```bash
+raff db maintenance get <database-id>
+raff db maintenance window <database-id> --day <0-6 or name> --hour <0-23>
+raff db maintenance window <database-id> --auto
+raff db maintenance postpone <database-id> [--to <RFC 3339>]
+raff db maintenance update-now <database-id> [--wait] [--force]
+```
+
+Planned updates to a newer build of the same version (CLI 0.6.16 or newer). `get` shows the weekly window in UTC and whether Raff picks it, the planned update (what, when, last date, postpones left, expected interruption) and the updates that ran, with the measured interruption and who started each. `window` sets the one-hour window in UTC (day 0 or `sunday` to 6 or `saturday`); `--auto` lets Raff pick it again. A free database cannot set it. `postpone` moves the planned update to the next window, or to the time in `--to`; 3 times, never past its last date. `update-now` starts it within a minute; `--wait` follows it to the end and reports the reason if it did not go through, `--force` skips the confirmation. See [Manage updates](/products/store/databases/quickstart-guides/manage-updates).
+
+```bash
+raff db maintenance window a1b2c3d4 --day tuesday --hour 2
+```
 
 ## resume
 
