@@ -4976,11 +4976,229 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '412':
-          description: The database cannot be upgraded right now. `message` says why.
+          description: The database cannot be upgraded right now. `error` says why.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/v1/databases/{database_id}/maintenance:
+    get:
+      tags:
+        - Managed Databases
+      summary: Get planned updates
+      description: |
+        A database's planned updates: its weekly maintenance window, the update that is planned or running, and the updates that ran.
+
+        Raff updates a running database to a newer build of the version it runs (security and bug fixes, for example PostgreSQL 18.7 to 18.8). A newer major version is never installed this way: see [Upgrade database](/api-reference/databases/upgrade-database).
+
+        - **Notice**: an update is planned for the first window at least 7 days away (3 days on the free plan). A critical security fix is planned for the window's hour on the first day at least 24 hours away.
+        - **During the update**: the database's `status` is `resizing` and `status_message` starts with `Updating`. A backup is taken first (Kafka has no backups), then the database restarts on the new build. `expected_seconds` is how long it is expected to refuse connections.
+        - **If it cannot complete**: the database goes back to the build it ran before by itself, unchanged. The update is listed in `history` with `state` `failed` and the reason in `message`.
+        - **Paused database**: a paused free database is never woken for an update. It is updated when you resume it, with no interruption of its own.
+
+        All times are UTC.
+      operationId: getDatabaseMaintenance
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      responses:
+        '200':
+          description: The database's planned updates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseMaintenanceResponse'
+              example:
+                success: true
+                maintenance:
+                  window_day: 0
+                  window_hour: 7
+                  window_auto: true
+                  window_raff_only: false
+                  upcoming:
+                    id: 412
+                    from_version: "18.7"
+                    to_version: "18.8"
+                    what: PostgreSQL 18.8
+                    state: scheduled
+                    step_note: ""
+                    scheduled_for: "2026-12-13T07:00:00Z"
+                    first_date: "2026-12-13T07:00:00Z"
+                    last_date: "2026-12-27T07:00:00Z"
+                    postponed_count: 0
+                    postpones_left: 3
+                    security: false
+                    expected_seconds: 30
+                    measured_ms: null
+                    message: ""
+                    started_by: window
+                    started_at: ""
+                    finished_at: ""
+                  upcoming_note: The latest fixes for PostgreSQL 18.
+                  history:
+                    - id: 305
+                      from_version: "18.6"
+                      to_version: "18.7"
+                      what: PostgreSQL 18.7
+                      state: done
+                      step_note: ""
+                      scheduled_for: "2026-11-15T07:00:00Z"
+                      first_date: "2026-11-15T07:00:00Z"
+                      last_date: "2026-11-29T07:00:00Z"
+                      postponed_count: 0
+                      postpones_left: 0
+                      security: false
+                      expected_seconds: 30
+                      measured_ms: 27400
+                      message: ""
+                      started_by: window
+                      started_at: "2026-11-15T07:00:12Z"
+                      finished_at: "2026-11-15T07:04:51Z"
+                  upgrades: []
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/databases/{database_id}/maintenance/update-now:
+    post:
+      tags:
+        - Managed Databases
+      summary: Run the planned update now
+      description: |
+        Start the planned update now instead of at its planned time. It starts within a minute, with a backup first, then the same short restart as in the window.
+
+        <Note>
+        Before updating now, check that an update is planned: `upcoming` in [Get planned updates](/api-reference/databases/get-database-maintenance) is not null and its `state` is `scheduled`.
+        </Note>
+
+        Poll [Get planned updates](/api-reference/databases/get-database-maintenance) or `GET /api/v1/databases/{database_id}` to follow it: `upcoming.state` is `running` and `step_note` says the step; when it ends, the update moves to `history`.
+
+        ## Errors
+
+        - `412`: no update is planned; the update is already running; the database is paused (it is updated when you resume it) or not running; updates are on hold at the moment. `error` says which.
+      operationId: updateDatabaseMaintenanceNow
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      responses:
+        '200':
+          description: The update starts within a minute. The response is the database's planned updates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseMaintenanceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: The update cannot start now. `error` says why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/databases/{database_id}/maintenance/postpone:
+    post:
+      tags:
+        - Managed Databases
+      summary: Postpone the planned update
+      description: |
+        Move the planned update to a later time.
+
+        - **Without a body**: to the next window after the planned time, a week later (a day later for a security fix).
+        - **With `to`**: to that time, rounded down to the minute. It must be after the planned time and at least an hour from now.
+        - **Limits**: an update can be postponed 3 times (`postpones_left`), and never past `last_date`: 14 days after the first planned date, or 3 days after the notice of a security fix.
+
+        <Note>
+        Before postponing, read `scheduled_for`, `last_date` and `postpones_left` of `upcoming` in [Get planned updates](/api-reference/databases/get-database-maintenance).
+        </Note>
+
+        ## Errors
+
+        - `400`: `to` is not an RFC 3339 time, is not after the planned time, or is less than an hour from now.
+        - `412`: no update is planned; it is already running; it was already postponed 3 times; the new time is past `last_date`. `error` says which.
+      operationId: postponeDatabaseMaintenance
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostponeDatabaseMaintenanceRequest'
+            example:
+              to: "2026-12-20T10:00:00Z"
+      responses:
+        '200':
+          description: The update was moved. The response is the database's planned updates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseMaintenanceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: The update cannot be postponed. `error` says why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/databases/{database_id}/maintenance/window:
+    put:
+      tags:
+        - Managed Databases
+      summary: Set the maintenance window
+      description: |
+        Set the database's weekly one-hour maintenance window, in UTC, or let Raff pick it.
+
+        - **Your own window**: send `day` (0 = Sunday to 6 = Saturday) and `hour` (0 to 23), the start of the hour in UTC.
+        - **Let Raff pick**: send `{"auto": true}`. Raff picks the quietest hour of the database's week from its traffic, or Sunday 07:00 UTC until it has a week of traffic.
+
+        A planned update moves to the first time in the new window at or after its planned time. It never moves earlier, does not use a postpone, and stays where it is when the new window falls after its `last_date`. An update you started with [Run the planned update now](/api-reference/databases/update-database-maintenance-now) does not move.
+
+        Free databases are updated in a window Raff picks (`window_raff_only` is `true`): setting it returns `400`.
+
+        ## Errors
+
+        - `400`: `day` or `hour` is missing or out of range, or the database is on the free plan.
+      operationId: setDatabaseMaintenanceWindow
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDatabaseMaintenanceWindowRequest'
+            examples:
+              own:
+                summary: Tuesdays, 02:00 to 03:00 UTC
+                value:
+                  day: 2
+                  hour: 2
+              auto:
+                summary: Let Raff pick
+                value:
+                  auto: true
+      responses:
+        '200':
+          description: The window was set. The response is the database's planned updates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseMaintenanceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/v1/databases/{database_id}/connection:
     get:
@@ -14311,7 +14529,7 @@ components:
 
             - Creation: `pending`, then `deploying`, then `running`. A database with public access reports `running` only once its public address accepts connections.
             - `warning`: running with a problem (a component down, storage full). When the database stopped answering, `down_since` is set.
-            - `resizing`: a plan, storage, high availability or replica change is being applied (a short restart, not an outage).
+            - `resizing`: a plan, storage, high availability or replica change is being applied (a short restart, not an outage), or a planned update to a newer build is running (`status_message` starts with `Updating`; see `GET /api/v1/databases/{database_id}/maintenance`).
             - `restoring`: an in-place restore is in progress.
             - `upgrading`: being upgraded to a newer major version. `status_message` says the step. The database is offline for part of it.
             - `moving`: Raff is moving the database to other hardware for maintenance.
@@ -14588,6 +14806,172 @@ components:
           minLength: 1
           description: The major version to upgrade to, one of the database's `upgrade_versions`
           example: "19"
+
+    DatabaseMaintenanceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        maintenance:
+          $ref: '#/components/schemas/DatabaseMaintenance'
+
+    DatabaseMaintenance:
+      type: object
+      description: A database's planned updates to a newer build of its version, its weekly maintenance window, and the updates and upgrades that ran. When a version reaches the end of its support, the planned update moves the database to the next version instead; `moves_to` says so.
+      properties:
+        window_day:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: Day of the weekly window, UTC. 0 = Sunday, 6 = Saturday.
+          example: 0
+        window_hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+          description: Start hour of the window, UTC. The window is one hour.
+          example: 7
+        window_auto:
+          type: boolean
+          description: Raff picks the window from the database's traffic. `false` when you set it.
+        window_raff_only:
+          type: boolean
+          description: Free plan. Raff picks the window and it cannot be changed.
+        upcoming:
+          allOf:
+            - $ref: '#/components/schemas/DatabaseMaintenanceUpdate'
+          nullable: true
+          description: The update that is planned (`scheduled`) or `running`, or null when none is planned.
+        upcoming_note:
+          type: string
+          description: What the planned update brings, in plain words. Empty when none is planned.
+          example: The latest fixes for PostgreSQL 18.
+        history:
+          type: array
+          description: The most recent updates that ran, `done` or `failed`, newest first.
+          items:
+            $ref: '#/components/schemas/DatabaseMaintenanceUpdate'
+        upgrades:
+          type: array
+          description: Upgrades to a newer major version that ended, newest first (PostgreSQL). Empty for other engines.
+          items:
+            $ref: '#/components/schemas/DatabaseVersionUpgrade'
+
+    DatabaseMaintenanceUpdate:
+      type: object
+      description: One update of a database to a newer build of its version.
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The update's ID
+          example: 412
+        from_version:
+          type: string
+          description: Version the database runs before the update
+          example: "18.7"
+        to_version:
+          type: string
+          description: Version after the update. The same as `from_version` when the update brings a newer build of the same version.
+          example: "18.8"
+        what:
+          type: string
+          description: What the update brings, in plain words, such as `PostgreSQL 18.8` or `A newer build of PostgreSQL 18.7 (security and operating-system fixes)`.
+          example: PostgreSQL 18.8
+        moves_to:
+          type: string
+          description: The version the update moves the database to, such as `8.4`, when the database's version has reached the end of its support (MySQL 8.0 to 8.4). Empty for an update inside the version, which is every other update.
+          example: ""
+        state:
+          type: string
+          description: |
+            One of `scheduled`, `running`, `done`, `failed`.
+
+            - `scheduled`: planned for `scheduled_for`.
+            - `running`: being applied. `step_note` says the step.
+            - `done`: the database runs the new build.
+            - `failed`: the update did not complete and the database went back to the build it ran before. `message` says what happened. After a failed move to another version (`moves_to`), the database can be back as it was when the move started; `message` then says the time.
+        step_note:
+          type: string
+          description: While `running`, the step in plain words, such as `Taking a backup first. Nothing has changed yet.` Empty otherwise.
+        scheduled_for:
+          type: string
+          format: date-time
+          description: When the update starts, RFC 3339. It starts within the hour that begins then.
+        first_date:
+          type: string
+          format: date-time
+          description: The date first announced, RFC 3339
+        last_date:
+          type: string
+          format: date-time
+          description: The latest time the update can be postponed to, RFC 3339
+        postponed_count:
+          type: integer
+          description: How many times it was postponed
+        postpones_left:
+          type: integer
+          description: How many more times it can be postponed (3 in all). 0 once it runs.
+        security:
+          type: boolean
+          description: A critical security fix. It is announced 24 hours ahead, runs at the window's hour on any day, and each postpone moves it a day.
+        expected_seconds:
+          type: integer
+          description: How long the database is expected to refuse connections during the update, in seconds. 0 = no interruption expected.
+          example: 30
+        measured_ms:
+          type: integer
+          format: int64
+          nullable: true
+          description: How long the database refused connections during the update, in milliseconds. Null until measured.
+        message:
+          type: string
+          description: What happened, in plain words, when the update did not go through. Can also describe an update that changed nothing the database runs. Often empty.
+        started_by:
+          type: string
+          description: |
+            Who started the update. One of `window`, `customer`, `resume`, `support`.
+
+            - `window`: Raff, in the maintenance window.
+            - `customer`: you, with [Run the planned update now](/api-reference/databases/update-database-maintenance-now).
+            - `resume`: taken when you resumed a paused database.
+            - `support`: Raff support.
+          example: window
+        started_at:
+          type: string
+          description: When the update started, RFC 3339. Empty until it starts.
+        finished_at:
+          type: string
+          description: When the update ended, RFC 3339. Empty until it ends.
+
+    PostponeDatabaseMaintenanceRequest:
+      type: object
+      properties:
+        to:
+          type: string
+          format: date-time
+          description: The new start, RFC 3339. Omit (or send no body) for the next window after the planned time.
+          example: "2026-12-20T10:00:00Z"
+
+    SetDatabaseMaintenanceWindowRequest:
+      type: object
+      properties:
+        day:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: Day of the window, UTC. 0 = Sunday, 6 = Saturday. Required unless `auto` is `true`.
+          example: 2
+        hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+          description: Start hour of the window, UTC. Required unless `auto` is `true`.
+          example: 2
+        auto:
+          type: boolean
+          default: false
+          description: Set to `true` to let Raff pick the window. `day` and `hour` are then ignored.
 
     ConnectDatabaseVPCRequest:
       type: object

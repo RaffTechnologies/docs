@@ -349,6 +349,7 @@
                       "products/store/databases/quickstart-guides/turn-on-extensions",
                       "products/store/databases/quickstart-guides/resize-a-database",
                       "products/store/databases/quickstart-guides/upgrade-postgresql-version",
+                      "products/store/databases/quickstart-guides/manage-updates",
                       "products/store/databases/quickstart-guides/back-up-and-restore",
                       "products/store/databases/quickstart-guides/monitor-a-database",
                       "products/store/databases/quickstart-guides/delete-a-database"
@@ -363,6 +364,7 @@
                       "products/store/databases/concepts/networking-and-security",
                       "products/store/databases/concepts/connection-pooling",
                       "products/store/databases/concepts/backups-and-restore",
+                      "products/store/databases/concepts/updates-and-maintenance",
                       "products/store/databases/concepts/status-and-health",
                       "products/store/databases/concepts/free-plan",
                       "products/store/databases/concepts/billing-model"
@@ -758,6 +760,15 @@
                       "api-reference/databases/scale-database",
                       "api-reference/databases/upgrade-database",
                       "api-reference/databases/resume-database"
+                    ]
+                  },
+                  {
+                    "group": "Updates & maintenance",
+                    "pages": [
+                      "api-reference/databases/get-database-maintenance",
+                      "api-reference/databases/update-database-maintenance-now",
+                      "api-reference/databases/postpone-database-maintenance",
+                      "api-reference/databases/set-database-maintenance-window"
                     ]
                   },
                   {

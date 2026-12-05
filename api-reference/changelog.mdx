@@ -15,6 +15,15 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 
 ## v1.0.0 (Beta)
 
+### December 5, 2026
+
+**Managed Databases: API**
+
+- 🟢 **Added**: planned updates to a newer build of a database's version (security and bug fixes, never a newer major version), in a weekly maintenance window, after a notice. [Get planned updates](/api-reference/databases/get-database-maintenance) `GET /api/v1/databases/{database_id}/maintenance` returns the window (`window_day`, `window_hour`, UTC), the planned or running update in `upcoming` with its date, last date, postpones left and expected interruption, and the updates that ran in `history`. `moves_to` on an update is set when it moves the database to the next version because its own has reached the end of its support (MySQL 8.0 to 8.4). See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance).
+- 🟢 **Added**: [Set the maintenance window](/api-reference/databases/set-database-maintenance-window) `PUT /api/v1/databases/{database_id}/maintenance/window` with `{"day": 2, "hour": 2}` or `{"auto": true}`. Free databases are refused (400): Raff picks their window.
+- 🟢 **Added**: [Postpone the planned update](/api-reference/databases/postpone-database-maintenance) `POST /api/v1/databases/{database_id}/maintenance/postpone`, to the next window or to `to`, up to 3 times and never past `last_date`; and [Run the planned update now](/api-reference/databases/update-database-maintenance-now) `POST /api/v1/databases/{database_id}/maintenance/update-now`. Both answer 412 with the reason when the change is not possible.
+- 🔵 **Updated**: the `Database` status `resizing` also covers a planned update while it runs; `status_message` then starts with `Updating`.
+
 ### December 4, 2026
 
 **Managed Databases: API**
