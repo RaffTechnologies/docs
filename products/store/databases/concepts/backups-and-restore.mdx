@@ -4,7 +4,7 @@ sidebarTitle: Backups and point-in-time restore
 description: When Raff backs up managed databases, how long backups are kept, and how restore and point-in-time restore work per engine.
 ---
 
-<sub>Updated November 25, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Raff backs up every managed database every night and keeps the backups in Raff Object Storage, three copies each. PostgreSQL and MySQL also keep a continuous change log, so you can restore to any second, not only to last night.
 
@@ -51,6 +51,7 @@ Free databases are backed up every night, their backups are kept 3 days, and the
 
 - Point-in-time restore reaches back to the oldest backup kept, shown in the **Backups** tab as **Restore to any second since...**.
 - After a PostgreSQL major version upgrade, point-in-time restore only reaches back to the upgrade. To go back further, restore a backup from before it.
+- After a MySQL database moves from 8.0 to 8.4, a restore point from before the move restores into a new database, which runs 8.0. In place, restore the backup Raff takes right after the move, or any later point.
 - Valkey snapshots are nightly: a restore can lose up to a day of keys.
 - After a database is deleted, its backups are kept 14 days; within that time only support can restore them.
 

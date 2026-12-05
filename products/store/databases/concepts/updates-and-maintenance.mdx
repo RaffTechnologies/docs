@@ -13,7 +13,7 @@ Raff keeps every managed database on the latest build of the version it runs: se
 ### What Raff updates
 
 - **Newer builds of the same version.** Fixes to the engine and the system it runs on. The major version never changes: a PostgreSQL 18 database stays on PostgreSQL 18.
-- **Not a newer major version.** That can change how your app behaves, so you start it yourself; see [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version). An upgrade also brings the latest fixes, so a planned update is no longer needed after it.
+- **Not a newer major version.** That can change how your app behaves, so you start it yourself; see [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version). An upgrade also brings the latest fixes, so a planned update is no longer needed after it. The one exception is a version that no longer gets security fixes; see [When a version reaches the end of its support](#when-a-version-reaches-the-end-of-its-support).
 - **A build that restarts nothing.** When a new build changes only a tool that runs beside the database, such as the backup tool, Raff moves to it without a restart and without a notice. It is listed in the history.
 
 ### The maintenance window
@@ -58,6 +58,20 @@ How long the database refuses connections, as expected for each update:
 | Kafka | About 60 seconds | About 5 seconds |
 
 Each planned update shows its own expected time before it runs, and the measured time once it is done. A short restart during an update is not counted as down and sends no Down email.
+
+### When a version reaches the end of its support
+
+A version that no longer gets security fixes cannot be kept safe. Raff then moves the databases on it to the next supported version, as a planned update. Today this applies to MySQL 8.0, which moves to MySQL 8.4 LTS.
+
+- **The same notice and controls.** The move is announced like any update and runs in your maintenance window. You can postpone it 3 times, pick a time, or use **Update now**. In **Settings**, the card shows it as **Move to MySQL 8.4**.
+- **Checked first.** Raff runs MySQL's own upgrade check on your database before the move is planned and again right before it runs. If the check finds something MySQL 8.4 cannot take, nothing is planned, nothing changes, and Raff looks into it.
+- **One restart.** A backup first, then writes stop, the database restarts once on 8.4 and Raff checks it. Expect about 45 seconds.
+- **What stays the same.** The address, the port, your users, their passwords and your data.
+- **The older login method keeps working.** MySQL 8.4 switches `mysql_native_password` off by default. On a moved database Raff leaves it on, so accounts that use it sign in as before. To move an account to the current method: `ALTER USER 'app'@'%' IDENTIFIED WITH caching_sha2_password BY 'new-password';`
+- **If the move does not go through.** The database returns to MySQL 8.0 by itself. If the 8.4 server had already started, Raff restores the backup taken at the start of the move; the message says from which minute.
+- **After the move.** MySQL cannot go back from 8.4 to 8.0 on the same data. A restore point from before the move restores into a new database, which runs 8.0. See [Backups and point-in-time restore](/products/store/databases/concepts/backups-and-restore).
+
+A paused free database is not moved while it is paused. It resumes on 8.0 and the move is planned then, with the usual notice.
 
 ### If an update does not go through
 
