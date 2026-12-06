@@ -4,7 +4,7 @@ sidebarTitle: Tools
 description: Every tool the Raff MCP server gives an AI assistant, its arguments, and which tools change things.
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 6, 2026</sub>
 
 The tools an AI assistant can call after you connect the Raff MCP server. You do not call them yourself: you ask in plain words and the assistant picks the tool. This page tells you what it can and cannot do.
 
@@ -15,9 +15,9 @@ Every tool is labelled for the app: **read** tools only look, and every tool tha
 | Tool | What it does | Arguments |
 |---|---|---|
 | `list_databases` | Lists the account's databases with engine, status, plan and price | none |
-| `get_database` | Status, engine and version, plan, storage, high availability, public access | `database_id` |
-| `list_database_plans` | Engines with their versions, and plans with size and monthly price; the free plan is marked | `engine` (optional) |
-| `get_connection_string` | The address an app connects to; the password only with `reveal` | `database_id`, `reveal` |
+| `get_database` | Status, engine and version, plan and the database's own size, storage, high availability, public access | `database_id` |
+| `list_database_plans` | Engines with their versions, and plans with size and monthly price; the free plan (0.5 vCPU, 512 MB) is marked | `engine` (optional) |
+| `get_connection_string` | The address an app connects to, and the read-only address of a PostgreSQL with read replicas; the password only with `reveal` | `database_id`, `reveal` |
 | `run_query` | Runs one read-only statement and returns the rows: SQL for PostgreSQL, MySQL and ClickHouse, a Valkey command, or a Kafka command (`TOPICS`, `DESCRIBE`, `CONSUME`, `GROUPS`). Writes are refused | `database_id`, `statement`, `max_rows` |
 | `list_tables` | Tables of a PostgreSQL, MySQL or ClickHouse database, and its schemas | `database_id`, `schema`, `schemas` |
 | `describe_table` | A table's columns with types, nullability and defaults | `database_id`, `table`, `schema` |
@@ -27,6 +27,7 @@ Every tool is labelled for the app: **read** tools only look, and every tool tha
 | `list_backups` | Backups with time, size and whether they can be restored | `database_id` |
 | `list_extensions` | PostgreSQL extensions that can be turned on, and which are on | `database_id` |
 | `list_database_users` | Users (roles) inside the database and their access; the engine's system accounts are left out | `database_id` |
+| `get_database_updates` | The [planned updates](/products/store/databases/concepts/updates-and-maintenance): the weekly maintenance window (UTC), the planned or running update (when, last date, postpones left, expected interruption) and the updates that ran | `database_id` |
 
 ## Databases: write
 
@@ -41,6 +42,9 @@ Every tool is labelled for the app: **read** tools only look, and every tool tha
 | `restore_backup` | Restores a backup or a point in time into a new database; the original keeps running. The new database is billed by the hour, so the first call returns its price and restores nothing until you confirm | `database_id`, `backup_id` or `point_in_time`, `new_name`, `in_place`, `confirm_monthly_price_usd` | **Destructive** with `in_place`: overwrites the database (no new cost, no quote) |
 | `rotate_password` | Gives the main user a new password; apps using the old one stop at their next connection | `database_id` | |
 | `create_database_user` | Adds a user with read-write or read-only access and returns its password once | `database_id`, `name`, `role` | |
+| `set_database_maintenance_window` | Sets the weekly one-hour maintenance window in UTC, or lets Raff pick it | `database_id`, `day` (0 = Sunday to 6) with `hour` (0 to 23), or `auto` | A planned update moves to the new window, never earlier. On the free plan Raff picks the window |
+| `postpone_database_update` | Postpones the planned update to the next window, or to a time you give | `database_id`, `to` (optional, UTC) | 3 times at most, never past the update's last date |
+| `update_database_now` | Runs the planned update now instead of in the window | `database_id` | A backup first, then the database restarts once and open connections are closed. Returns at once: the assistant follows it with `get_database_updates` |
 | `delete_database` | Deletes a database, its data and its backups | `database_id`, `confirm_name` | **Destructive**. `confirm_name` must equal the database's name. Cannot be undone |
 
 ## Apps: read
@@ -85,6 +89,7 @@ Linux and Windows servers (virtual machines).
 | `list_server_snapshots` | A server's snapshots | `server_id` |
 | `list_server_backups` | A server's backups and when each expires | `server_id` |
 | `list_firewalls` | Firewalls (security groups) with their rules | none |
+| `list_tags` | The account's tags with colour, priority, how many servers have each, and the firewall each carries per project | none |
 
 ## Servers: write
 
@@ -102,6 +107,7 @@ No password is ever asked for or shown: a Linux server takes saved SSH keys, and
 | `restore_server_snapshot` | Puts a stopped server's disk back to a snapshot | `server_id`, `snapshot_id` | **Destructive** |
 | `restore_server_backup` | Puts a stopped server back to a backup, in place | `server_id`, `backup_id` | **Destructive** |
 | `set_server_firewall` | Puts a firewall on the server's public address, or takes it off | `server_id`, `firewall_id` | |
+| `set_firewall_tags` | Links a firewall to tags: every server of the project with one of the tags gets the firewall on its public address | `firewall_id`, `tag_ids` (the full list) | Applied in the background, about 20 seconds per server, and on servers that get the tag later. A tag carries one firewall per project. Account Owners and Admins by default |
 | `reinstall_server` | Erases the disk and installs an operating system again | `server_id`, `image_id`, `ssh_key_ids`, `confirm_name` | **Destructive**. `confirm_name` must equal the server's name |
 | `delete_server` | Deletes a server with its backups and snapshots | `server_id`, `confirm_name` | **Destructive**. Attached volumes are kept |
 

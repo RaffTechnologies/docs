@@ -21,6 +21,11 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 
 - 🔵 **Updated**: a new Valkey database runs Valkey 9, with the JSON commands (`JSON.SET`, `JSON.GET`) built in. Pass `engine_version` `8` at create to stay on Valkey 8. Existing databases keep their version.
 
+**Raff MCP server**
+
+- 🟢 **Added**: four tools for a database's [planned updates](/products/store/databases/concepts/updates-and-maintenance): `get_database_updates`, `set_database_maintenance_window`, `postpone_database_update` and `update_database_now`. The server now has 86 tools, 27 of them for databases. See [Tools](/products/ai/mcp/details/tools).
+- 🔵 **Updated**: `get_database` and `list_database_plans` give the real size of a plan with less than one vCPU (the free plan: 0.5 vCPU, 512 MB); `get_connection_string` also gives the read-only address of a PostgreSQL database with read replicas.
+
 **Team & Access: API**
 
 - 🟢 **Added**: permissions `vm.guardian` (every change made inside a server through Raff Guardian or Raff Keep), `firewall.view`, `firewall.create`, `firewall.manage` and `firewall.delete` (firewall groups, split from `vpc.*`), `project.activity.view` (a project's activity) and `project.billing.view` (a project's prices, costs and spend). [List permissions](/api-reference/permissions/list-permissions) returns them. Every role keeps what it could do: roles with `vpc.*` got the matching `firewall.*`, roles with `vm.manage` got `vm.guardian`, and project roles with a view permission got `project.billing.view`.
