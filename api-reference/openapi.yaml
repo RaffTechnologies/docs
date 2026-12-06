@@ -26,6 +26,11 @@ info:
     - `GET /api/v1/public/pricing/database` — managed database pricing (plans, high availability, read replicas, extra storage)
     - `GET /api/v1/public/pricing/kubernetes` — managed Kubernetes pricing (worker node plans, HA control plane, storage nodes)
 
+    ## Prices and permissions
+    Catalog prices are open to everyone. A resource's own price, cost or spend (a server's `price_per_hour`, a database's `monthly_price`, a usage row's `estimated_cost_usd`) is returned only when your key's role holds `project.billing.view` in that resource's project; otherwise the field is left out, never sent as 0.
+
+    Amounts that belong to no project need `account.billing.view`: the Apps and Functions usage totals, the Functions free allowance left and the spend cap amounts.
+
   version: 1.0.0
   contact:
     name: Raff Technologies
@@ -679,7 +684,7 @@ paths:
 
         ## Permissions
 
-        The key's role needs `vm.create` in the project, and each add-on needs its own permission: `extra_storage` needs `volume.create`, `backup_type` needs `backup.create`, `vpc_id` or `security_group_id` needs `vpc.view`, and a new VPC needs `vpc.create`. The VPC made when you leave the VPC fields empty counts as a new VPC.
+        The key's role needs `vm.create` in the project, and each add-on needs its own permission: `extra_storage` needs `volume.create`, `backup_type` needs `backup.create`, `vpc_id` needs `vpc.view`, `security_group_id` needs `firewall.view`, and a new VPC needs `vpc.create`. The VPC made when you leave the VPC fields empty counts as a new VPC.
 
         Without one, the request is refused with 403 naming the permission. Set `skip_vpc` to `true` to create the server without a private network.
 
@@ -4106,7 +4111,7 @@ paths:
         - Roles
       summary: List roles
       description: |
-        List all roles available to the account — both **system roles** (e.g. `Owner`, `Admin`, `Member`, `Operator`) and any **custom roles** the account has defined.
+        List all roles available to the account — both **system roles** (e.g. `Owner`, `Admin`, `Read-only`, `Member`, `Operator`) and any **custom roles** the account has defined.
       operationId: listRoles
       parameters:
         - name: scope
@@ -6229,11 +6234,22 @@ paths:
         tier remaining, AI Lambda-conversions used, and the estimated charge
         month-to-date (only usage beyond the free tier bills). Requests and
         egress are free and never metered for billing.
+
+        `by_function` lists the functions of the projects where your key's
+        role holds `functions.view`, each with its `project_id`; with
+        `account.billing.view` it lists every function. Without
+        `account.billing.view`, the totals are those of the listed
+        functions, and the account's estimated charge and free tier
+        remaining are left out. A function's own cost needs
+        `project.billing.view` in its project.
       operationId: getFunctionsUsage
       parameters:
         - name: function_id
           in: query
-          description: Scope to one function (pre-free-tier view; the free tier is account-wide)
+          description: |
+            Scope to one function (pre-free-tier view; the free tier is account-wide).
+            The totals are then that function's, with its `project_id`. A
+            function outside your key's projects answers 404.
           schema:
             type: string
       responses:
@@ -6242,14 +6258,16 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/FunctionsUsage'
+                allOf:
+                  - type: object
+                    properties:
+                      success:
+                        type: boolean
+                  - $ref: '#/components/schemas/FunctionsUsage'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/v1/functions/spend-settings:
     get:
@@ -6260,6 +6278,9 @@ paths:
         The monthly spend cap is ON by default ($50/month). At the cap your
         functions pause — they stop serving instead of charging you — and
         resume automatically next month or when you raise the cap.
+
+        The cap is the account's. Reading it needs `account.billing.view` or
+        `functions.view`; the amount needs `account.billing.view`.
       operationId: getFunctionsSpendSettings
       responses:
         '200':
@@ -6271,17 +6292,15 @@ paths:
                 properties:
                   success:
                     type: boolean
-                  data:
-                    type: object
-                    properties:
-                      settings:
-                        $ref: '#/components/schemas/FunctionsSpendSettings'
+                  settings:
+                    $ref: '#/components/schemas/FunctionsSpendSettings'
         '401':
           $ref: '#/components/responses/Unauthorized'
     patch:
       tags:
         - Functions
       summary: Update spend cap settings
+      description: Change the account's monthly Functions spend cap. Needs `account.billing.manage`.
       operationId: updateFunctionsSpendSettings
       requestBody:
         required: true
@@ -6305,11 +6324,8 @@ paths:
                 properties:
                   success:
                     type: boolean
-                  data:
-                    type: object
-                    properties:
-                      settings:
-                        $ref: '#/components/schemas/FunctionsSpendSettings'
+                  settings:
+                    $ref: '#/components/schemas/FunctionsSpendSettings'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8324,7 +8340,14 @@ paths:
       tags:
         - Raff Apps
       summary: Get Apps usage
-      description: Month-to-date replica-hours and estimated charge per service.
+      description: |
+        Month-to-date replica-hours and estimated charge per service.
+
+        `services` lists the services of the projects where your key's role
+        holds `apps.view`, each with its `project_id`; with
+        `account.billing.view` it lists every service. A service's cost
+        needs `project.billing.view` in its project, and the total needs
+        `account.billing.view`.
       operationId: getAppsUsage
       parameters:
         - name: service_id
@@ -8361,6 +8384,10 @@ paths:
       tags:
         - Raff Apps
       summary: Get spend cap settings
+      description: |
+        The account's monthly Apps spend cap. Reading it needs
+        `account.billing.view` or `apps.view`; the amount needs
+        `account.billing.view`.
       operationId: getAppSpendSettings
       responses:
         '200':
@@ -8393,6 +8420,8 @@ paths:
         above their plan. While apps are paused by the cap, resuming,
         creating, deploying, scaling up and running jobs of pay-as-you-go
         apps return 412.
+
+        Needs `account.billing.manage`.
       operationId: updateAppSpendSettings
       requestBody:
         required: true
@@ -9593,6 +9622,7 @@ paths:
                         price_per_hour:
                           type: number
                           format: double
+                          description: Left out without `project.billing.view` in the cluster's project.
                         created_at:
                           type: string
                           format: date-time
@@ -10138,7 +10168,6 @@ components:
         - template_id
         - template_name
         - template_version
-        - price_per_hour
         - pricing_id
         - region
         - active
@@ -10209,8 +10238,9 @@ components:
           description: VM version
         price_per_hour:
           type: string
-          description: Hourly billing rate in USD
+          description: Hourly billing rate in USD. Left out without `project.billing.view` in the server's project.
           example: "0.027764"
+          x-go-type-skip-optional-pointer: true
         pricing_id:
           type: integer
           description: Pricing plan ID
@@ -11407,7 +11437,7 @@ components:
             - `failed` — creation or attach failed
         price_per_hour:
           type: string
-          description: Hourly billing rate in USD
+          description: Hourly billing rate in USD. Left out without `project.billing.view` in the volume's project.
         region:
           type: string
           enum: [us-east, eu-central]
@@ -12206,7 +12236,7 @@ components:
           description: Source VM UUID (when `type` is `vm`)
         price_per_hour:
           type: string
-          description: Hourly storage cost in USD
+          description: Hourly storage cost in USD. Left out without `project.billing.view` in the snapshot's project.
         created_at:
           type: string
           format: date-time
@@ -12297,7 +12327,7 @@ components:
             - `failed` — creation or restore failed
         price_per_hour:
           type: string
-          description: Hourly storage cost in USD
+          description: Hourly storage cost in USD. Left out without `project.billing.view` in the backup's project.
         expire_date:
           type: string
           format: date-time
@@ -12377,7 +12407,7 @@ components:
           description: Number of backups retained before auto-pruning
         price_per_hour:
           type: string
-          description: Hourly cost in USD
+          description: Hourly cost in USD. Left out without `project.billing.view` in the schedule's project.
         size:
           type: string
           description: Total size of backups currently retained for this schedule
@@ -13379,11 +13409,13 @@ components:
           description: Informational — requests are free
         free_gb_seconds_remaining:
           type: number
+          description: Only with `account.billing.view`.
         free_vcpu_seconds_remaining:
           type: number
+          description: Only with `account.billing.view`.
         estimated_cost_usd:
           type: number
-          description: Month-to-date, after the free tier
+          description: Month-to-date, after the free tier. The account's charge needs `account.billing.view`; with `function_id`, the function's cost needs `project.billing.view` in its project.
         ai_conversions:
           type: integer
           description: AI Lambda-rewrites used this calendar month
@@ -13397,6 +13429,38 @@ components:
           type: string
           format: date-time
           description: Metering watermark (near-real-time)
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: With `function_id`, the function's project.
+        by_function:
+          type: array
+          description: The functions in your key's reach, each in its project.
+          items:
+            type: object
+            properties:
+              function_id:
+                type: string
+              name:
+                type: string
+              slug:
+                type: string
+              project_id:
+                type: string
+                format: uuid
+                nullable: true
+              memory_gb_seconds:
+                type: number
+              warm_gb_seconds:
+                type: number
+              cpu_seconds:
+                type: number
+              request_count:
+                type: integer
+              estimated_cost_usd:
+                type: number
+                description: Left out without `project.billing.view` in the function's project.
 
     FunctionsSpendSettings:
       type: object
@@ -13405,6 +13469,7 @@ components:
           type: boolean
         monthly_cap_usd:
           type: number
+          description: The cap in USD. Only with `account.billing.view`.
         cap_action:
           type: string
           enum: [pause]
@@ -14462,14 +14527,20 @@ components:
                 type: string
               service_name:
                 type: string
+              project_id:
+                type: string
+                format: uuid
+                nullable: true
               tier_id:
                 type: integer
               replica_hours:
                 type: number
               estimated_cost_usd:
                 type: number
+                description: Left out without `project.billing.view` in the service's project.
         total_estimated_cost_usd:
           type: number
+          description: Only with `account.billing.view`.
         period_start:
           type: string
           format: date-time
@@ -14484,6 +14555,7 @@ components:
           type: boolean
         monthly_cap_usd:
           type: number
+          description: The cap in USD. Only with `account.billing.view`.
         cap_action:
           type: string
           enum: [notify_only, pause]
@@ -14584,11 +14656,11 @@ components:
           description: Subscription ID if billing_type is subscription (empty otherwise)
         price_per_hour:
           type: number
-          description: Hourly billing rate in USD
+          description: Hourly billing rate in USD. Left out without `project.billing.view` in the database's project.
           example: 0.010945
         monthly_price:
           type: number
-          description: Monthly price in USD
+          description: Monthly price in USD. Left out without `project.billing.view` in the database's project.
           example: 7.99
         public_port:
           type: integer
@@ -15647,10 +15719,11 @@ components:
         price_per_hour:
           type: number
           format: double
-          description: Current hourly price (workers + HA fee; control plane is free, PVC storage bills separately per GB)
+          description: Current hourly price (workers + HA fee; control plane is free, PVC storage bills separately per GB). Left out without `project.billing.view` in the cluster's project.
         price_per_month:
           type: number
           format: double
+          description: Current monthly price. Left out without `project.billing.view` in the cluster's project.
         vpc_id:
           type: string
           description: Dedicated VPC the cluster runs in
@@ -15895,6 +15968,7 @@ components:
         price_per_hour:
           type: number
           format: double
+          description: Left out without `project.billing.view` in the cluster's project.
         created_at:
           type: string
           format: date-time

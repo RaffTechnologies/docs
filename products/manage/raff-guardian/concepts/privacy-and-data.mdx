@@ -4,7 +4,7 @@ sidebarTitle: Privacy and data
 description: The data Raff Guardian reads on a Windows server, what it sends to Raff, what it never reads, and who at Raff can see it.
 ---
 
-<sub>Updated November 19, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Raff Guardian reads the state of Windows, not your data. It sends Raff what it needs to look after the server: health, updates, security settings, sign-ins and the apps installed. This page lists what that is, what it never reads, and who can see it.
 
@@ -46,7 +46,7 @@ The agent also reports the start and result of every action, with what it was be
 
 ### Questions you ask
 
-The **Check your server now** card on the Overview asks Raff Guardian a read-only question, such as **What uses the CPU** or **Ports and connections**. A question only reads; nothing changes. Answers leave out command lines, program paths and account names, mask secrets they recognise in event messages and task names, and are deleted after 7 days. Only members who can manage the server can ask and read them.
+The **Check your server now** card on the Overview asks Raff Guardian a read-only question, such as **What uses the CPU** or **Ports and connections**. A question only reads; nothing changes. Answers leave out command lines, program paths and account names, mask secrets they recognise in event messages and task names, and are deleted after 7 days. Only members with `vm.guardian` can ask and read them.
 
 You can switch questions off with **Answer questions about this server** in the **Commands** group of the per-action settings.
 
@@ -56,7 +56,7 @@ The agent keeps a copy of its own reports for 7 days in `C:\ProgramData\Raff\Gua
 
 ### Who can see it
 
-- Members of the project with permission to view the server see Raff Guardian's reports, findings and activity. Answers to questions, exports and new passwords need permission to manage the server.
+- Members of the project with permission to view the server see Raff Guardian's reports, findings and activity. Answers to questions, exports and new passwords need permission to work inside the server through Raff Guardian (`vm.guardian`).
 - Raff support sees your server's Raff Guardian only while you allow it, for 1, 7 or 30 days, and every visit is listed for you. In an emergency a senior Raff engineer can open emergency access, which can only stop or fix what Raff Guardian did and is listed the same way. See [Let Raff support help](/products/manage/raff-guardian/quickstart-guides/let-raff-support-help).
 - When you delete a server, its Raff Guardian activity is hidden from the dashboard at once.
 

@@ -3,7 +3,7 @@ title: Rotate an API key
 description: Use the Regenerate action to issue a new key value with the same name, scope, and expiration — invalidating the old one — and roll your applications without downtime
 ---
 
-<sub>Updated October 21, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 **Rotation** is replacing a key's secret value while keeping its identity (name, role assignments, projects, expiration) the same. The dashboard's **Regenerate** action does this in one click: a new key value is issued, the old value is immediately invalidated, and you copy the new value once.
 
@@ -96,7 +96,7 @@ Every regeneration and deletion is recorded in the account audit log:
 | `apikey.update` (Regenerate) | Who clicked Regenerate, when, which key (by ID and name), the old prefix, the new prefix |
 | `apikey.delete` | Who clicked Delete, when, which key (by ID and name), the prefix at deletion time |
 
-If you ever need to prove "this key was rotated on date X by member Y", the audit log has it. Account members with `account.audit.view` (Owner and Admin by default) can read these entries.
+If you ever need to prove "this key was rotated on date X by member Y", the audit log has it. Account members with `account.audit.view` (Owner, Admin and Read-only by default) can read these entries.
 
 ## Related
 

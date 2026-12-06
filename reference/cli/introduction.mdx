@@ -3,7 +3,7 @@ title: "Raff CLI"
 description: "Manage Raff resources from your terminal — VMs, volumes, snapshots, backups, VPCs, public IPs, firewalls, SSH keys, API keys, and team & access control. The CLI uses the same public API as the dashboard, with the same role-based authorization model."
 ---
 
-<sub>Updated May 10, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 The **Raff CLI** (`raff`) is a single static binary that wraps the Raff public API for terminal use. Same API key auth as the dashboard, same role-based scoping, same resources — just driven from the command line. It's the right tool for one-off operations, scripted workflows, and CI/CD pipelines.
 
@@ -84,6 +84,8 @@ raff vm list --output json | jq '.[] | select(.status == "running") | .id'
 ```
 
 The JSON shape matches the [public API response schema](/api-reference/endpoints). Anything you can do with `curl` you can do with `raff <command> --output json`.
+
+A price, cost or spend cap your key's role may not read prints as `hidden` in tables, and is left out of `--output json`. A resource's own prices need `project.billing.view` in its project; account totals need `account.billing.view`.
 
 ## Cross-cutting flags
 

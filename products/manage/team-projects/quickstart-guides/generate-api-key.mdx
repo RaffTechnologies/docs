@@ -3,7 +3,7 @@ title: Generate an API key
 description: Create an API key with the same Account / Project role model used for members — pick an Account Role, pick projects and a Project Role (skipped when Owner is chosen), set expiration, and copy the key once
 ---
 
-<sub>Updated October 21, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 API keys are how scripts, CI pipelines, Terraform, and any non-interactive automation authenticates against Raff. They use the **same role-based permission model as members** — you give a key an Account Role and (unless you picked Owner) a Project Role applied to one or more projects. The same `account.*` and `project.*` permission catalog applies; the key carries a frozen snapshot of that role's permissions when it's used.
 
@@ -84,15 +84,15 @@ The helper text under Project Role spells out the constraint that's worth highli
 A typical filled-in Step 2:
 
 <Frame>
-  ![Create API Key dialog Step 2 with both Default and customer1 checked, showing "2 projects selected", Project Role set to Operator (29 permissions), Expiration "Never expires", and a Permissions Preview at the bottom showing two collapsed rows: Account Permissions (Admin) - 15 permissions, and Project Permissions (Operator) - 29 permissions](/images/products/manage/team-projects/api-key-step2-filled.png)
+  ![TODO: retake (Admin 16, Operator 53 permissions). Create API Key dialog Step 2 with both Default and customer1 checked, showing "2 projects selected", Project Role set to Operator (29 permissions), Expiration "Never expires", and a Permissions Preview at the bottom showing two collapsed rows: Account Permissions (Admin) - 15 permissions, and Project Permissions (Operator) - 29 permissions](/images/products/manage/team-projects/api-key-step2-filled.png)
 </Frame>
 
 The example above creates a key with:
 
-- **Account access:** `Admin` (15 permissions — full account management except destructive operations and billing)
-- **Project access:** `Operator` on **both** the Default project and customer1 (29 permissions per project — manage VMs/VPCs/IPs/etc. but no delete)
+- **Account access:** `Admin` (16 permissions: full account management except destructive operations and billing). Admin also holds every project permission in every project, so this key works in every project, not only the two picked.
+- **Project access:** `Operator` on **both** the Default project and customer1 (53 permissions per project: manage servers, VPCs, firewalls, IPs and more, but no delete)
 
-That's a typical "ops automation" scoping — broad enough to do real work, narrow enough that a leak isn't catastrophic.
+For a key that works only in the picked projects, give it the `Member` account role or an Account-scoped Custom role. Broad enough to do real work, narrow enough that a leak isn't catastrophic.
 
 ## 4. Expiration
 

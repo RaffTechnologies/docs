@@ -4,14 +4,14 @@ sidebarTitle: Limit who can reach Remote Desktop
 description: Let only your own IP addresses connect to the server with Remote Desktop, so bots cannot even try passwords.
 ---
 
-<sub>Updated November 21, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Raff Guardian can close Remote Desktop to everyone except the addresses you choose. It changes the Windows Firewall rules for Remote Desktop on the server, and the browser console in Raff always keeps working.
 
 ## Before you start
 
 - Raff Guardian on the server, in **Raff manages everything** or **Ask me before changes**. On **Watch only** the change is refused.
-- Permission to manage the server (`vm.manage`).
+- Permission to work inside the server through Raff Guardian (`vm.guardian`, part of the **Project Admin** and **Operator** roles).
 - Your own public IPv4 address or range, if you want a list.
 
 ## Choose who may connect

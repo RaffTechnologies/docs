@@ -4,7 +4,7 @@ sidebarTitle: Troubleshooting
 description: Common Team & Projects problems — invitation never arrived, role changes not taking effect, API keys still authenticating after a member leaves, the Owner question, lost-access recovery, and the rules behind permission denied errors
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 The most-seen issues with Team & Projects on Raff and the fix for each. If your issue isn't here, contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com) with the affected member's email or API key prefix, the exact error message, and what you've already tried.
 
@@ -79,6 +79,22 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
     - For account-level permissions: change the account role; for project-level: change the role on that specific project
 
     Most "missing permission" issues are confusion between domains — see [Permissions matrix](/products/manage/team-projects/details/permissions-matrix) for which role grants which permission.
+
+    Some work needs two permissions. Creating a server with backups also needs `backup.create`; putting a firewall on a server from its page needs `vm.manage` and `firewall.view`. The [Permissions matrix](/products/manage/team-projects/details/permissions-matrix#rules-worth-knowing) lists every pair.
+  </Accordion>
+
+  <Accordion title="A button is greyed out and says &quot;Needs vm.guardian&quot;">
+    The dashboard keeps controls the member's role can't use in place, greyed, and says why. Hover, focus or tap the control: it says **Not in your role**, the permission it needs with what that permission does, and "Ask the account owner or an admin." In a menu the reason shows under the item, for example "Needs vm.guardian".
+
+    **Fix:** give the member a role that holds that permission in the server's project, or add it to their Custom role. `vm.guardian` (work inside servers through Raff Guardian and Raff Keep) is part of Project Admin and Operator.
+  </Accordion>
+
+  <Accordion title="Prices are missing, or the CLI prints &quot;hidden&quot;">
+    The role lacks `project.billing.view` in that resource's project. Without it, the dashboard leaves out the resource's price, cost and spend, the API leaves those fields out of its answers, and the CLI prints `hidden`. Plan prices in the catalog stay visible.
+
+    Account totals (the Apps usage total, the Functions account totals, spend caps), the balance, cards and invoices need `account.billing.view`, an account permission.
+
+    **Fix:** every System project role holds `project.billing.view`. Add it to the member's or key's Custom project role, or give them `Billing` or `Read-only` at the account level for account money.
   </Accordion>
 
   <Accordion title="A member's permissions changed but the change isn't taking effect for them">
@@ -132,7 +148,7 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
   </Accordion>
 
   <Accordion title="Can I have two Owners?">
-    No — exactly one Owner per account. The closest equivalent is two members with the `Admin` account role (Admin has 15 permissions vs Owner's full 21, and excludes `account.projects.delete` and a few destructive ops). For most teams, two `Admin` members provide redundancy without an Owner conflict.
+    Yes. Only an Owner can make another member an Owner: on the Members tab, expand the member, open **Account Access** > `⋮` > **Change Role** and pick `Owner`. The last active Owner can't be demoted or suspended. If you want redundancy without a second Owner, use two `Admin` members (Admin has 16 of the 22 account permissions and excludes billing, `account.projects.delete` and a few other destructive operations).
   </Accordion>
 </AccordionGroup>
 

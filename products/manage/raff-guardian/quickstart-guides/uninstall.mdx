@@ -4,13 +4,13 @@ sidebarTitle: Uninstall Raff Guardian
 description: Remove Raff Guardian from a Windows server from the dashboard, and what stays on the server afterwards.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Uninstall Raff Guardian from the server's Guardian tab. Raff Guardian removes its service and files itself, within about a minute. This is the only supported way to remove it.
 
 ## Before you start
 
-- Permission to manage the server (`vm.manage`).
+- Permission to work inside the server through Raff Guardian (`vm.guardian`, part of the **Project Admin** and **Operator** roles).
 - The server is running, so Raff Guardian can receive the request on its next report.
 - Decide what to do with its Windows Firewall changes. Addresses it blocked and the Remote Desktop allow list stay in Windows Firewall after the uninstall. To undo them, unblock the addresses and open Remote Desktop to every address first: see [Block or unblock an IP address](/products/manage/raff-guardian/quickstart-guides/block-or-unblock-an-ip-address).
 

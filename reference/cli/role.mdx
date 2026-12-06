@@ -3,9 +3,9 @@ title: "raff role"
 description: "Manage IAM roles from the CLI — list system + custom roles, create custom roles with a permission set, update, delete. System roles (Owner, Admin, etc.) are immutable."
 ---
 
-<sub>Updated May 10, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
-The `raff role` command group manages IAM roles. **System roles** (Owner, Admin, Operator, Member, etc.) are immutable and managed by the platform; only **custom roles** can be created here. Every subcommand supports `--output json` for scripting. Alias: `raff roles`.
+The `raff role` command group manages IAM roles. **System roles** (Owner, Admin, Read-only, Billing, Member, Project Admin, Operator, Project Member, Viewer) are immutable and managed by the platform; only **custom roles** can be created here. Every subcommand supports `--output json` for scripting. Alias: `raff roles`.
 
 ## Subcommand index
 
@@ -51,13 +51,13 @@ Create a custom role. Required: `--name`, `--slug`, `--scope`, at least one `--p
 ```bash
 # Account-scoped read-only role
 raff role create --name "Auditor" --slug auditor --scope account \
-  --permission account.audit.read \
-  --permission billing.read \
+  --permission account.audit.view \
+  --permission account.billing.view \
   --description "Read-only access for compliance"
 
 # Project-scoped VM operator
 raff role create --name "VM Operator" --slug vm-operator --scope project \
-  --permission vm.read --permission vm.power
+  --permission vm.view --permission vm.power
 ```
 
 ## update

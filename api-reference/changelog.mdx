@@ -21,6 +21,24 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 
 - 🔵 **Updated**: a new Valkey database runs Valkey 9, with the JSON commands (`JSON.SET`, `JSON.GET`) built in. Pass `engine_version` `8` at create to stay on Valkey 8. Existing databases keep their version.
 
+**Team & Access: API**
+
+- 🟢 **Added**: permissions `vm.guardian` (every change made inside a server through Raff Guardian or Raff Keep), `firewall.view`, `firewall.create`, `firewall.manage` and `firewall.delete` (firewall groups, split from `vpc.*`), `project.activity.view` (a project's activity) and `project.billing.view` (a project's prices, costs and spend). [List permissions](/api-reference/permissions/list-permissions) returns them. Every role keeps what it could do: roles with `vpc.*` got the matching `firewall.*`, roles with `vm.manage` got `vm.guardian`, and project roles with a view permission got `project.billing.view`.
+- 🟢 **Added**: the built-in account role `Read-only` in [List roles](/api-reference/roles/list-roles): it sees every project, the audit log and billing, and changes nothing.
+- 🔵 **Updated**: a resource's own price, cost or spend is left out of the answer, never sent as 0, when your key's role lacks `project.billing.view` in the resource's project: `price_per_hour` on servers, volumes, snapshots, backups and backup schedules, `price_per_hour` and `monthly_price` on databases, `price_per_hour` and `price_per_month` on Kubernetes clusters, nodes and volumes, and `estimated_cost_usd` on usage rows. Amounts that belong to no project (the Apps and Functions usage totals, the Functions free tier left, the spend cap amounts) need `account.billing.view`. Catalog prices stay open. `price_per_hour` is no longer a required field of the `VM` object.
+- 🔵 **Updated**: [Get Apps usage](/api-reference/apps/get-apps-usage) `GET /api/v1/apps/usage` and the Functions usage `GET /api/v1/functions/usage` list only the services or functions of projects where your key's role holds `apps.view` or `functions.view` (all of them with `account.billing.view`), each with its `project_id`. Functions usage adds `by_function`; its `function_id` of a function outside your projects answers 404.
+- 🔵 **Updated**: changing the Apps or Functions spend cap ([Update spend cap settings](/api-reference/apps/update-app-spend-settings) `PATCH /api/v1/apps/spend-settings`, `PATCH /api/v1/functions/spend-settings`) needs `account.billing.manage` (was `apps.manage` or `functions.manage` in any project).
+- 🔵 **Updated**: [Create VM](/api-reference/endpoint/create-vm) `POST /api/v1/vms` with `security_group_id` needs `firewall.view` (was `vpc.view`).
+- 🟣 **Fixed**: the Functions usage and spend cap answers are documented as they are sent, with their fields at the top level, not inside `data`.
+
+**Team & Access: CLI** (raff-cli v0.6.17)
+
+- 🔵 **Updated**: a price, cost or cap your key's role may not read prints as `hidden` in `raff vm get`, `raff db list` and `get`, `raff k8s list`, `get` and `volumes`, and `raff apps usage` (it printed $0.00 or nothing). In `--output json` the field is left out.
+
+**Team & Access: Go SDK** (raff-go v0.9.0)
+
+- 🔵 **Updated**: `AppServiceUsage.EstimatedCostUSD`, `AppUsage.TotalEstimatedCostUSD`, `AppSpendSettings.MonthlyCapUSD` and `K8sClusterVolume.PricePerHour` are now `*float64`: nil when the amount was left out, so a hidden amount no longer reads as 0. `AppServiceUsage.ProjectID` added. `VM.PricePerHour` stays a string, empty when left out.
+
 ### December 5, 2026
 
 **Managed Databases: API**
@@ -110,6 +128,12 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 **Firewall: API**
 
 - 🔵 **Updated**: [Create firewall](/api-reference/endpoint/create-firewall) `POST /api/v1/security-groups` and [Update firewall](/api-reference/endpoint/update-firewall) `PUT /api/v1/security-groups/{id}` refuse (400) a rule whose `ip` is not one IPv4 or IPv6 address or whose `size` does not fit it (0-32, 0-128). Before, a second address sent in the same rule was saved and silently left out of the firewall. Send one rule per address.
+
+### November 13, 2026
+
+**Virtual Machines: API**
+
+- 🔵 **Updated**: [Create VM](/api-reference/endpoint/create-vm) `POST /api/v1/vms` checks each add-on's own permission besides `vm.create`: `extra_storage` needs `volume.create`, `backup_type` needs `backup.create`, `vpc_id` or `security_group_id` needs `vpc.view`, and a new VPC (named, or made when the VPC fields are empty) needs `vpc.create`. A missing one answers 403 naming it; set `skip_vpc: true` for a server without a private network. Built-in Owner, Admin, Project Admin and Operator roles hold all of these.
 
 ### November 10, 2026
 

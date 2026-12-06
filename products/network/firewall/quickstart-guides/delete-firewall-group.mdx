@@ -3,7 +3,7 @@ title: Delete a Firewall Group
 description: Permanently remove a custom Firewall Group from the row menu. The action is blocked while VMs are attached
 ---
 
-<sub>Updated November 5, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Deleting a Firewall Group permanently removes the rule set from your account. The action is in the row's `⋮` menu and asks for a one-click confirmation — there's no soft-delete or recovery window. Use this when a group's no longer needed (decommissioned service, retired environment, replaced by a different group).
 
@@ -35,7 +35,7 @@ Click the red **Delete** to proceed, or **Cancel** to back out.
 | Effect | Notes |
 |---|---|
 | **The group disappears from the Firewall Groups list** | Immediate — no soft-delete, no recovery |
-| **Audit-log entry recorded** | `securitygroup.delete` — captures who deleted, when, the group ID and name. Visible to members with `account.audit.view` |
+| **Audit-log entry recorded** | `firewall.delete` — captures who deleted, when, the group ID and name. Visible to members with `account.audit.view`, and to members with `project.activity.view` in the group's project |
 
 ## When delete is blocked
 
@@ -45,7 +45,7 @@ If the menu item shows the Delete action greyed or the confirmation refuses to p
 |---|---|
 | **Group is attached to one or more VMs** | Open each VM's Network tab and Detach the firewall, then retry. The VMs column on the Firewall row tells you the count |
 | **Trying to delete the Default Firewall** | Not possible — the system Default is permanent. Use a Custom group with `Deny All` rules attached over it for lockdown patterns |
-| **Custom role missing the right permission** | Account permission `account.firewall.delete` (or whichever maps to it in your account's role catalog) is required. Owner and Admin have it; ask the Owner or grant via Custom role |
+| **Role missing the right permission** | `firewall.delete` in the group's project is required. Project Admin has it, and Owner and Admin hold it in every project; ask the Owner or grant it via a Custom role |
 
 ## Replacing a Firewall Group instead of deleting
 

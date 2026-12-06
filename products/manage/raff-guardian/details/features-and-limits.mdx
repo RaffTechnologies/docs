@@ -4,7 +4,7 @@ sidebarTitle: Features & limits
 description: Supported systems, network needs, timings and every limit of Raff Guardian in one place.
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 The facts about Raff Guardian in one place.
 
@@ -145,9 +145,13 @@ These work in every mode: unblocking an address, adding a Windows user, switchin
 | Task | Permission |
 |---|---|
 | See Raff Guardian, findings and activity | `vm.view` |
-| Install, uninstall, change settings, approve or decline, block and unblock, ask questions, export activity | `vm.manage` |
+| Install, uninstall, change settings, approve or decline, block and unblock, ask questions, run commands, add and change Windows users, export activity | `vm.guardian` |
 | Restart or shut down through Raff Guardian | `vm.power` |
-| Set a new Windows password | `vm.manage` and `vm.console`, signed in to the dashboard |
+| Set a new Windows password | `vm.guardian`, signed in to the dashboard |
+| Buy, change or end licences (Remote Desktop users, Microsoft Office, SQL Server) | `vm.manage` and `account.billing.manage` |
+| Turn Raff support access on or off | `account.settings.manage` (Owner, Admin) |
+
+Controls a member's role can't use stay in place, greyed, with the permission they need, for example "Needs vm.guardian".
 
 See [Permissions matrix](/products/manage/team-projects/details/permissions-matrix) for the roles that hold each permission.
 

@@ -4,7 +4,7 @@ sidebarTitle: Sign-in and access
 description: How an AI app signs in to Raff, which account it works in, what it can reach, and how to remove its access.
 ---
 
-<sub>Updated October 19, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 An AI app reaches your Raff account in one of two ways: you sign in with Raff in your browser (most apps), or you give it a Raff API key (tools that accept a header). Either way it acts as you, with your role in the account, and never as a Raff administrator.
 
@@ -55,7 +55,7 @@ What an app signed in with Raff can reach today:
 
 As tools for more products ship, the same sign-in reaches them, and this table is updated.
 
-Every call is made through the public Raff API, so it follows the same permissions, billing rules and rate limits as the API, and appears in the account's audit log.
+Every call is made through the public Raff API, so it follows the same permissions, billing rules and rate limits as the API, and appears in the account's audit log. A price the role may not see (`project.billing.view` in the resource's project) is left out of a tool's answer, never shown as $0.
 
 ## Remove access
 

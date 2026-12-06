@@ -4,7 +4,7 @@ sidebarTitle: Install on an existing server
 description: Set up Raff Guardian on a Windows or Linux server you already run on Raff, then run a short install command from the server's Guardian tab.
 ---
 
-<sub>Updated November 21, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Install Raff Guardian on a server that is already running. A short set-up on the server's Guardian tab asks how Raff Guardian should work there, then gives you a one-line command to run once on the server. Your choices are applied as soon as Raff Guardian sends its first report.
 
@@ -13,7 +13,7 @@ To add it while you create a new server instead, see [Add while creating a serve
 ## Before you start
 
 - A running server on Raff: Windows Server, or Linux on Ubuntu 26.04 or Debian 13.
-- Permission to manage the server (`vm.manage`, part of the **Project Admin** and **Operator** roles). For other members the **Start** button is disabled with "Needs manage permission".
+- Permission to work inside the server through Raff Guardian (`vm.guardian`, part of the **Project Admin** and **Operator** roles). For other members the **Start** button is greyed with "Needs vm.guardian".
 - On Windows, a Remote Desktop connection to the server as an administrator (see [Connect via RDP](/products/build/virtual-machines/quickstart-guides/connect-via-rdp)). On Linux, a terminal on the server as root or with sudo.
 - Outbound HTTPS from the server to `api.rafftechnologies.com` and `raff-releases.s3.raffusercloud.com`. Raff Guardian never needs an inbound port.
 

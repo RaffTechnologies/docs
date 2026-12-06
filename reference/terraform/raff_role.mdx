@@ -3,9 +3,9 @@ title: "raff_role"
 description: "Manage custom IAM roles with Terraform. System roles (Owner, Admin, etc.) are immutable; only custom roles can be created. Permissions are diffed as a set."
 ---
 
-<sub>Updated May 10, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
-Manages a **custom IAM role**. System roles (Owner, Admin, Operator, Member) are immutable and managed by the platform — they cannot be created, updated, or deleted via Terraform. The `permissions` attribute is a set; reordering does not produce a diff.
+Manages a **custom IAM role**. System roles (Owner, Admin, Read-only, Billing, Member, Project Admin, Operator, Project Member, Viewer) are immutable and managed by the platform — they cannot be created, updated, or deleted via Terraform. The `permissions` attribute is a set; reordering does not produce a diff.
 
 ## Example — account-scoped read-only
 
@@ -17,9 +17,9 @@ resource "raff_role" "auditor" {
   description = "Read-only access for compliance reviews"
 
   permissions = [
-    "account.audit.read",
-    "billing.read",
-    "members.read",
+    "account.audit.view",
+    "account.billing.view",
+    "account.members.view",
   ]
 }
 ```
@@ -33,7 +33,7 @@ resource "raff_role" "vm_operator" {
   scope = "project"
 
   permissions = [
-    "vm.read",
+    "vm.view",
     "vm.power",
   ]
 }
@@ -48,7 +48,7 @@ resource "raff_role" "vm_operator" {
 | `name` | string | Display name. Updates rename in place |
 | `slug` | string | URL-safe identifier. ForceNew |
 | `scope` | string | `account` or `project`. ForceNew |
-| `permissions` | set(string) | Permission names. Browse via [`raff permission list --scope <scope>`](/reference/cli/permission#list) |
+| `permissions` | set(string) | Permission names of the role's scope; an unknown name is refused. A permission brings its product's view (`vm.power` adds `vm.view`), so list the view too or Terraform shows a diff. Browse via [`raff permission list --scope <scope>`](/reference/cli/permission#list) |
 
 ### Optional
 

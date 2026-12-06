@@ -1,159 +1,167 @@
 ---
 title: Permissions matrix
-description: The full list of System roles on Raff — three account-level (Admin, Billing, Member) and four project-level (Project Admin, Operator, Project Member, Viewer) — with every permission each one grants
+description: Every permission on Raff and which built-in role holds it, for the account roles (Owner, Admin, Read-only, Billing, Member) and the project roles (Project Admin, Operator, Project Member, Viewer)
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
-This page is the spec sheet for the **7 System roles** that ship with every Raff account. The model itself is on [Roles, scopes, and the Owner](/products/manage/team-projects/concepts/roles-and-api-keys); read it first if you haven't.
+This page lists every permission on Raff and the built-in roles that hold it. The model behind it is on [Roles, scopes, and the Owner](/products/manage/team-projects/concepts/roles-and-api-keys); read it first if you haven't.
 
-## Account roles (3)
+Raff has **90 permissions**: 22 account permissions and 68 project permissions. Every account comes with **9 System roles**. You cannot change a System role, but you can start a Custom role from one.
 
-These apply to a member at the **account level**. Account roles control account-wide concerns: who's invited, billing, audit log, account-wide API keys, the list of projects.
+## Account Roles
 
-**They do not grant access to project resources.** A member with only an account role cannot see VMs, VPCs, IPs, or any other project resource until they're explicitly given a project role on that project.
+An account role covers the whole account: members, roles, API keys, billing, the audit log and the list of projects.
 
-| Role | Description | Total permissions |
+| Role | Description | Permissions | In projects |
+|---|---|---|---|
+| **Owner** | Full account access | 22 | Every project permission, in every project |
+| **Admin** | Account admin without billing | 16 | Every project permission, in every project |
+| **Read-only** | Sees every project, the audit log and billing; changes nothing | 24 (7 account, 17 project views) | The 17 view permissions, in every project |
+| **Billing** | Billing access only | 2 | Nothing |
+| **Member** | Basic account member | 3 | Nothing |
+
+Owner, Admin and Read-only reach every project, current and future, without a project role. Billing and Member see no project until you give them a project role.
+
+| Category | Permission | Owner | Admin | Read-only | Billing | Member |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| **Account Settings** | `account.settings.view`: view account settings | ✅ | ✅ | ✅ | | ✅ |
+| | `account.settings.manage`: manage account settings, and turn Raff support access on or off | ✅ | ✅ | | | |
+| **Members** | `account.members.view`: view account members | ✅ | ✅ | ✅ | | ✅ |
+| | `account.members.invite`: invite new members | ✅ | ✅ | | | |
+| | `account.members.manage`: manage member roles and status | ✅ | ✅ | | | |
+| | `account.members.remove`: remove members | ✅ | | | | |
+| **Projects** | `account.projects.view`: view all projects | ✅ | ✅ | ✅ | | ✅ |
+| | `account.projects.create`: create new projects | ✅ | ✅ | | | |
+| | `account.projects.manage`: manage all projects | ✅ | ✅ | | | |
+| | `account.projects.delete`: delete projects | ✅ | | | | |
+| **Roles** | `account.roles.view`: view custom roles | ✅ | ✅ | ✅ | | |
+| | `account.roles.create`: create custom roles | ✅ | ✅ | | | |
+| | `account.roles.manage`: manage custom roles | ✅ | ✅ | | | |
+| | `account.roles.delete`: delete custom roles | ✅ | | | | |
+| **API Keys** | `account.apikeys.view`: view API keys | ✅ | ✅ | ✅ | | |
+| | `account.apikeys.create`: create API keys | ✅ | ✅ | | | |
+| | `account.apikeys.manage`: manage API keys | ✅ | ✅ | | | |
+| | `account.apikeys.revoke`: revoke API keys | ✅ | | | | |
+| **Billing** | `account.billing.view`: balance, invoices, cards, and every price and spend total | ✅ | | ✅ | ✅ | |
+| | `account.billing.manage`: pay, add cards, set Apps and Functions spend caps | ✅ | | | ✅ | |
+| **Audit** | `account.audit.view`: the audit log of the whole account | ✅ | ✅ | ✅ | | |
+| **Tags** | `account.tags.manage`: create, rename and delete account tags and link firewalls to them | ✅ | ✅ | | | |
+
+Use **Admin** for people who run the account day to day without paying invoices or removing people. Use **Read-only** for an auditor or an accountant who must see everything and change nothing. Use **Billing** for finance people who only see and pay invoices.
+
+## Project Roles
+
+A project role applies to one project. Each grant pairs a member, a project and one role, so the same member can hold different roles in different projects.
+
+| Role | Description | Permissions |
 |---|---|---|
-| **Admin** | Account admin without billing | 15 |
-| **Billing** | Billing access only | 2 |
-| **Member** | Basic account member | 3 |
+| **Project Admin** | Full project access | 68 |
+| **Operator** | Manage resources without delete | 53 |
+| **Project Member** | Basic project access | 20 |
+| **Viewer** | Read-only project access | 15 |
 
-### Admin (15 permissions)
+**Operator** is Project Admin without the 11 delete permissions and without changing the project's settings or members. **Project Member** sees the project and uses servers (power, console), Object Storage uploads, function test calls and app jobs. **Viewer** only reads.
 
-The "do almost anything at the account level except destroy things or touch billing" role.
+The last column shows what the **Read-only** account role holds in every project.
 
-| Category | Permission | Granted? |
-|---|---|---|
-| **Projects** | `account.projects.view` — View projects in the account | ✅ |
-| | `account.projects.create` — Create new projects | ✅ |
-| | `account.projects.manage` — Full project management access | ✅ |
-| | `account.projects.delete` — Delete projects | ❌ |
-| **Members** | `account.members.view` | ✅ |
-| | `account.members.invite` — Invite new members | ✅ |
-| | `account.members.manage` — Manage member roles | ✅ |
-| | `account.members.remove` — Remove members from account | ❌ |
-| **Roles** | `account.roles.view` | ✅ |
-| | `account.roles.create` — Create new roles | ✅ |
-| | `account.roles.manage` — Modify role permissions | ✅ |
-| | `account.roles.delete` — Delete roles | ❌ |
-| **API Keys** | `account.apikeys.view` | ✅ |
-| | `account.apikeys.create` — Create API keys | ✅ |
-| | `account.apikeys.manage` — Manage API key settings | ✅ |
-| | `account.apikeys.revoke` — Revoke API keys | ❌ |
-| **Billing** | `account.billing.view` — View billing information | ❌ |
-| | `account.billing.manage` — Manage billing and payments | ❌ |
-| **Account Settings** | `account.settings.view` | ✅ |
-| | `account.settings.manage` | ✅ |
-| **Audit Log** | `account.audit.view` — View audit logs and security events | ✅ |
+| Category | Permission | Project Admin | Operator | Project Member | Viewer | Read-only (account) |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| **Project** | `project.settings.view`: view project settings | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `project.settings.manage`: manage project settings | ✅ | | | | |
+| | `project.activity.view`: see who did what in this project | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `project.billing.view`: see prices, spend per resource and the project's monthly total (no balance, cards or invoices) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Members** | `project.members.view`: view project members | ✅ | ✅ | | ✅ | ✅ |
+| | `project.members.invite`: add members to the project | ✅ | | | | |
+| | `project.members.manage`: manage project member roles | ✅ | | | | |
+| | `project.members.remove`: remove members from the project | ✅ | | | | |
+| **Servers** | `vm.view`: view servers | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `vm.create`: create servers | ✅ | ✅ | | | |
+| | `vm.manage`: manage servers | ✅ | ✅ | | | |
+| | `vm.delete`: delete servers | ✅ | | | | |
+| | `vm.power`: start, stop and restart servers | ✅ | ✅ | ✅ | | |
+| | `vm.console`: open the server console | ✅ | ✅ | ✅ | | |
+| | `vm.ssh_keys`: manage SSH keys on servers | ✅ | ✅ | | | |
+| | `vm.guardian`: work inside servers through Raff Guardian and Raff Keep: fixes, users, updates, commands, passwords | ✅ | ✅ | | | |
+| **Volumes** | `volume.view`, `volume.create`, `volume.manage`, `volume.delete` | All 4 | view, create, manage | view | view | view |
+| **Snapshots** | `snapshot.view`, `snapshot.create`, `snapshot.manage`, `snapshot.delete`, `snapshot.restore` | All 5 | All but delete | view | view | view |
+| **Backups** | `backup.view`, `backup.create`, `backup.manage`, `backup.delete`, `backup.restore` | All 5 | All but delete | view | view | view |
+| **VPCs** | `vpc.view`, `vpc.create`, `vpc.manage`, `vpc.delete` | All 4 | view, create, manage | view | view | view |
+| **Firewalls** | `firewall.view`: view firewalls and their rules | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `firewall.create`: create firewalls | ✅ | ✅ | | | |
+| | `firewall.manage`: change firewall rules and put firewalls on servers | ✅ | ✅ | | | |
+| | `firewall.delete`: delete firewalls | ✅ | | | | |
+| **Object Storage** | `objectstorage.view`: view buckets and objects | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `objectstorage.create`: create buckets | ✅ | ✅ | | | |
+| | `objectstorage.upload`: upload objects to buckets | ✅ | ✅ | ✅ | | |
+| | `objectstorage.delete`: delete buckets and objects | ✅ | | | | |
+| | `objectstorage.manage`: manage bucket policies, ACLs and credentials | ✅ | ✅ | | | |
+| | `objectstorage.metrics`: view bucket usage metrics | ✅ | ✅ | | | ✅ |
+| **Kubernetes** | `k8s.view`, `k8s.create`, `k8s.manage`, `k8s.delete`, `k8s.kubeconfig` (download the kubeconfig) | All 5 | All but delete | view | view | view |
+| **Functions** | `functions.view`: view functions, deployments, revisions and logs | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `functions.create`: create functions | ✅ | ✅ | | | |
+| | `functions.deploy`: deploy function code (upload, redeploy, rollback) | ✅ | ✅ | | | |
+| | `functions.manage`: manage config, env vars, triggers and bindings | ✅ | ✅ | | | |
+| | `functions.invoke`: invoke functions from the test console | ✅ | ✅ | ✅ | | |
+| | `functions.delete`: delete functions | ✅ | | | | |
+| **Apps** | `apps.view`: view app services, deployments and usage | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `apps.create`: create app services | ✅ | ✅ | | | |
+| | `apps.deploy`: deploy app code (upload, redeploy, rollback) | ✅ | ✅ | | | |
+| | `apps.manage`: manage config, env vars, scaling, domains and bindings | ✅ | ✅ | | | |
+| | `apps.delete`: delete app services | ✅ | | | | |
+| | `apps.logs.view`: view runtime and build logs | ✅ | ✅ | ✅ | | ✅ |
+| | `apps.shell`: open a shell into app instances | ✅ | ✅ | | | |
+| | `apps.jobs.run`: run cron and one-off jobs by hand | ✅ | ✅ | ✅ | | |
+| **Databases** | `databases.view`: view databases, metrics, logs and backups | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `databases.create`: create databases | ✅ | ✅ | | | |
+| | `databases.manage`: manage config, scaling, networking, extensions and backups | ✅ | ✅ | | | |
+| | `databases.delete`: delete databases | ✅ | | | | |
+| | `databases.connect`: view connection details and credentials | ✅ | ✅ | | | |
 
-Use this role for ops people you want to run the account day-to-day but not pay invoices or remove the founders.
+## Rules Worth Knowing
 
-### Billing (2 permissions)
+- **A permission brings its view.** A role with `vm.power` also holds `vm.view`. The role editor shows the view switched on and locked ("Comes with vm.power"), and Raff adds it when the role is saved.
+- **Some work needs a second permission.** Creating a server with backups also needs `backup.create`, with extra storage `volume.create`, with a firewall `firewall.view`, in an existing private network `vpc.view`, and with a new private network `vpc.create`. Putting a firewall on a server from the server's page needs `vm.manage` and `firewall.view`; connecting a server to a private network needs `vm.manage` and `vpc.view`. The role editor names what is missing and offers to turn it on.
+- **Prices follow `project.billing.view`.** Without it, the dashboard, the API, the CLI and the MCP server leave out the prices, costs and spend of that project's resources. The API leaves the fields out of its answers, and the CLI prints `hidden`. Plan prices in the catalog stay open to everyone.
+- **Account money needs an account role.** The account balance, cards and invoices are never part of a project role: they need `account.billing.view`. So do the Apps usage total, the Functions account totals and the amount of a spend cap. Changing an Apps or Functions spend cap needs `account.billing.manage`.
+- **Raff Guardian and Raff Keep.** Reading what they report needs `vm.view`. Every change made inside a server through them needs `vm.guardian`: settings, approvals, commands, Windows users and passwords, updates, MetaTrader terminals and Raff Keep logins. Licences (Remote Desktop users, Microsoft Office, SQL Server) need `vm.manage` and `account.billing.manage`. Turning Raff support access on or off needs `account.settings.manage` (Owner, Admin).
+- **Activity.** `account.audit.view` reads the audit log of the whole account. `project.activity.view` reads the events of that one project.
+- **Usage rows follow the project.** The Apps and Functions usage lists show only the services and functions of projects where the role holds `apps.view` or `functions.view`. `account.billing.view` shows every row.
 
-A purpose-built role for finance / accounting people who only need to see and pay invoices.
-
-| Category | Permission | Granted? |
-|---|---|---|
-| **Billing** | `account.billing.view` — View billing information | ✅ |
-| | `account.billing.manage` — Manage billing and payments | ✅ |
-
-Everything else is denied. The Billing role explicitly cannot see members, projects, audit logs, or any account settings — keeps the finance person scoped exactly to invoices and payment methods.
-
-### Member (3 permissions)
-
-The lightest account role. Read-only at the account level, useful as a base for someone who'll mostly work inside specific projects.
-
-| Category | Permission | Granted? |
-|---|---|---|
-| **Account Settings** | `account.settings.view` | ✅ |
-| **Members** | `account.members.view` | ✅ |
-| **Projects** | `account.projects.view` | ✅ |
-
-A typical pattern: invite a developer with `Member` at the account level (so they see who else is on the team and what projects exist), then grant them `Project Member` or `Project Admin` on the projects they actually work in.
-
-## Project roles (4)
-
-These apply to a member on a **specific project**. Each grant pairs a member, a project, and one role — the same member can hold different roles on different projects.
-
-| Role | Description | Total permissions |
-|---|---|---|
-| **Project Admin** | Full project access | 40 |
-| **Operator** | Manage resources without delete | ~29 |
-| **Project Member** | Basic project access | ~11 |
-| **Viewer** | Read-only project access | ~9 |
-
-The exact counts shift slightly as new resources land (Object Storage, Kubernetes, etc.); the dashboard's role-detail view is always authoritative. The categories below show the structure.
-
-### Project Admin (40 permissions)
-
-Everything inside the project. The project-domain equivalent of "Owner without account access."
-
-| Category | Permissions | Granted |
-|---|---|---|
-| **Project Members** | view / invite / manage / remove | 4 / 4 |
-| **Virtual Machines** | view / create / delete / power / manage / console | 6 / 6 |
-| **Networking (VPC)** | view / create / delete / manage | 4 / 4 |
-| **(Other resource categories)** | View / create / manage / delete on every project resource | All |
-
-Use Project Admin when you want a member to fully run a project — VMs, networking, members, settings — without giving them anything at the account level.
-
-### Operator (~29 permissions — manage without delete)
-
-Identical to Project Admin **except destructive operations** are removed: no `vm.delete`, no `vpc.delete`, no `project.members.remove`, etc. Operators can power, manage, and create — but not destroy.
-
-Useful for on-call rotations, deploy automation, and contractors who shouldn't be able to wipe things out by accident.
-
-### Project Member (~11 permissions — basic access)
-
-A normal "use the project" role:
-
-- `project.settings.view`, `project.members.view`
-- `vm.view`, `vm.power` (start/stop/reboot a VM)
-- A handful of read permissions on other resource types
-
-The default level for most engineers — they can see everything in the project and do day-to-day operational tasks (reboot a VM, view logs/metrics) but they can't create, delete, or modify configurations.
-
-### Viewer (~9 permissions — read-only)
-
-Pure read access. View VMs, view VPCs, view IPs, view members, view project settings — no power actions, no creates, no deletes, no console access.
-
-The right role for compliance / audit team members and read-only dashboards.
-
-## Cross-domain mix examples
-
-A few common patterns built from the table above:
+## Common Setups
 
 | Real-world role | Account role | Project role(s) |
 |---|---|---|
-| **Co-founder** | (Owner — automatic) | (full, on every project) |
-| **Operations engineer** | Admin | Project Admin on every project |
+| **Co-founder** | Owner | None needed: every project |
+| **Operations engineer** | Admin | None needed: every project |
+| **Auditor or accountant** | Read-only | None needed: sees every project, changes nothing |
 | **DevOps contractor** | Member | Operator on the projects they work on |
 | **Backend developer** | Member | Project Member on `prod`, Project Admin on `staging` |
-| **Finance / bookkeeper** | Billing | (none — never sees workloads) |
-| **Auditor** | Member | Viewer on every project |
-| **External customer** | (none) | Project Admin on their own project, nothing else |
+| **Finance or bookkeeper** | Billing | None: never sees workloads |
+| **External customer** | None | Project Admin on their own project, nothing else |
 
-The "External customer" pattern uses the **Project-only** scope you see on the Members list — no account role, project roles only. Useful for white-labeled hosting, multi-tenant isolation, or any case where the member shouldn't see anything outside their project.
+The "External customer" setup uses the **Project-only** scope you see on the Members list: no account role, project roles only. Use it for white-labeled hosting, multi-tenant isolation, or anyone who should see nothing outside their project.
 
-## What you can't change about System roles
+## What You Can't Change About System Roles
 
-System roles are **read-only**. The role-detail dialog shows the toggles but doesn't accept changes. Specifically:
+System roles are read-only. The role view shows their switches and a summary of what the role can and cannot do, but accepts no change. Specifically:
 
-- You can't add or remove a permission to/from a System role
-- You can't rename a System role
-- You can't delete a System role
-- You **can** copy a System role's permissions into a fresh **Custom role** and edit from there
+- You can't add or remove a permission of a System role
+- You can't rename or delete a System role
+- You **can** duplicate a System role into a Custom role and edit the copy (`⋮` > **Duplicate**)
+- When you create a project role, **Start from** fills the switches with Viewer, Operator or Project Admin
+
+The Read-only account role is the only account role that holds project permissions. A Custom account role holds account permissions only.
 
 ## Limits
 
 | Item | Limit |
 |---|---|
-| **System roles** | 7 (3 account + 4 project), fixed |
-| **Custom roles per account** | No hard cap published; subject to overall account capacity |
-| **Roles per member** | Exactly 1 account role + 1 role per project the member is on |
+| **System roles** | 9, fixed: Owner, Admin, Read-only, Billing, Member (account) and Project Admin, Operator, Project Member, Viewer (project). The Roles tab lists 8; the Owner shows on the Members tab |
+| **Custom roles per account** | No hard cap published |
+| **Roles per member** | At most one account role, plus one role in each project |
 | **Members per account** | No hard cap published |
-| **Permissions** | ~17 account + ~40 project = ~57 total today, growing as new resource types land |
+| **Permissions** | 22 account + 68 project = 90 |
 
 ## See also
 

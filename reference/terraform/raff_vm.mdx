@@ -3,7 +3,7 @@ title: "raff_vm"
 description: "Manage Raff Virtual Machines with Terraform — pick template, plan, region, SSH keys, optional VPC and backup schedule. Required: name, template_id, pricing_id, region. Resizing is in-place via pricing_id change."
 ---
 
-<sub>Updated November 20, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Manages a Raff **Virtual Machine** — Linux or Windows, with NVMe SSD disks, optional SSH keys / password, optional VPC attachment, and optional backup schedule. Pricing plans range from $4.99/mo (General Purpose 1 vCPU / 1 GB) to $288.99/mo (CPU-Optimized 16 vCPU / 32 GB) — see the [Pricing page](/products/build/virtual-machines/details/pricing) for the full list.
 
@@ -148,7 +148,7 @@ Then write a matching `resource` block. Run `terraform plan` to confirm.
 
 ## Permissions
 
-The API key used by Terraform needs `vm.create`, `vm.manage`, `vm.power`, and (for destroy) `vm.delete` in the project where the VM lives. The System role `Project Admin` grants all of these. For tighter-scoped automation, build a [Custom role](/products/manage/team-projects/concepts/roles-and-api-keys#custom-roles--when-to-build-one) with just the project-domain VM permissions you need.
+The API key used by Terraform needs `vm.create`, `vm.manage`, `vm.power`, and (for destroy) `vm.delete` in the project where the VM lives. Add-ons need their own permission too: `security_group_id` needs `firewall.view`, `vpc_id` needs `vpc.view`, `vpc_name` needs `vpc.create`, `extra_storage` needs `volume.create` and `backup_type` needs `backup.create`. The System role `Project Admin` grants all of these. For tighter-scoped automation, build a [Custom role](/products/manage/team-projects/concepts/roles-and-api-keys#custom-roles--when-to-build-one) with just the project-domain VM permissions you need.
 
 ## Related
 

@@ -1,13 +1,13 @@
 ---
 title: Roles, scopes, and the Owner
-description: How Raff splits access into Account-level and Project-level roles, why account-level grants don't include project-level visibility, what the seven prebuilt System roles do, and how to build Custom roles
+description: How Raff splits access into Account-level and Project-level roles, which account roles reach projects, what the nine prebuilt System roles do, and how to build Custom roles
 ---
 
-<sub>Updated October 21, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 This is the model page for permissions on Raff. Read it once and the Roles tab on the Team & Projects page makes sense. The two big ideas:
 
-1. **Account and Project are separate authorization domains.** Granting account-level permissions does **not** grant access to projects' resources. Project access is granted explicitly, per project, on top.
+1. **Account and Project are separate authorization domains.** Most account roles give no access to projects' resources. Project access is granted explicitly, per project, on top. Only Owner, Admin and Read-only reach every project.
 2. **The first user (the Owner) has everything.** Every other member you invite gets a deliberately narrower scope.
 
 ## Two domains: Account vs Project
@@ -17,13 +17,21 @@ Every permission in Raff is prefixed with one of two domains:
 | Permission prefix | Domain | What it controls |
 |---|---|---|
 | `account.*` | **Account-level** | Things that affect the whole account — who's invited, billing, account settings, audit log, account-wide API keys, the list of projects |
-| `project.*` and resource-level (`vm.*`, `vpc.*`, ...) | **Project-level** | Things that exist inside a project — VMs, VPCs, public IPs, members of *this* project, project settings |
+| `project.*` and resource-level (`vm.*`, `vpc.*`, `firewall.*`, ...) | **Project-level** | Things that exist inside a project: servers, VPCs, firewalls, public IPs, members of *this* project, project settings, the project's activity and prices |
 
 A member can hold roles in **both domains independently**. They can have the `Admin` account role *and* a `Viewer` project role on `customer1` — those are two separate grants, evaluated separately.
 
-Crucially: **an account-level role doesn't grant project-level access automatically.** If a member has `Admin` (account) but no project role on `customer1`, they cannot list, view, or touch any VM in `customer1`. They can manage account settings, invite members, generate API keys — but they have **zero visibility** into the actual workloads running inside projects unless explicitly granted a project role.
+Three account roles reach every project, current and future, without a project role:
 
-This is the safety property the model is designed around. Compliance, ops, and billing folks can hold powerful account-level roles without seeing customer data.
+| Account role | In every project |
+|---|---|
+| **Owner** | Every project permission |
+| **Admin** | Every project permission |
+| **Read-only** | Every view permission: it sees servers, firewalls, activity and prices, and changes nothing |
+
+Every other account role (Billing, Member, and every Custom account role) reaches **no project**. A member with `Billing` and no project role on `customer1` cannot list, view, or touch any server in `customer1`. They have **zero visibility** into the workloads running inside projects until you grant them a project role.
+
+This is the safety property the model is designed around. Billing folks and members who work in one project can hold their account roles without seeing other projects' data.
 
 ## The Owner — special, automatic, and unique
 
@@ -33,9 +41,9 @@ The user who **signs up the account** is the **Owner**. This is automatic; you d
 |---|---|
 | **Granted automatically** | At signup, to whoever creates the account |
 | **Permissions** | Full access — every account permission *and* every project permission, on every project, current and future |
-| **Number of Owners** | Exactly **one** per account today |
-| **Transferable?** | Via support — the Owner badge can be moved to another account-level member, but you can't have two Owners simultaneously |
-| **Removable?** | No — the Owner is the account's last-resort administrator; removing them would orphan the account |
+| **Number of Owners** | One at signup. Only an Owner can make another member an Owner (**Change Role**); nobody else can give the role |
+| **Transferable?** | Yes: make another member Owner, and that Owner can then change your role |
+| **Removable?** | No: the Members list never offers to remove an Owner, and the last active Owner can't be demoted or suspended |
 
 The Owner badge is the orange tag you see on the first row of the Members list. Every other member shows either `Account` (the role you assigned at the account level) or `Project-only` (no account role; project roles only).
 
@@ -44,13 +52,13 @@ The Owner badge is the orange tag you see on the first row of the Members list. 
 The **Roles** tab on the Team & Projects page is where you see and manage all the role definitions in your account.
 
 <Frame>
-  ![Roles tab showing the Scope filter (All / Account / Project), an Account Roles section with 3 system roles (Admin, Billing, Member), and a Project Roles section with 4 system roles (Operator, Project Admin, Project Member, Viewer). Each row shows the role name, description, a few sample permissions with a "+N more" badge, a System type tag, and view/⋮ actions. + Create Role button in the top right.](/images/products/manage/team-projects/roles-tab.png)
+  ![TODO: retake with 4 account roles. Roles tab showing the Scope filter (All / Account / Project), an Account Roles section with system roles (Admin, Read-only, Billing, Member), and a Project Roles section with 4 system roles (Operator, Project Admin, Project Member, Viewer). Each row shows the role name, description, a few sample permissions with a "+N more" badge, a System type tag, and view/⋮ actions. + Create Role button in the top right.](/images/products/manage/team-projects/roles-tab.png)
 </Frame>
 
 The tab is split by domain:
 
-- **ACCOUNT ROLES** — applied to a member at the account level. The screenshot shows 3 system-provided ones
-- **PROJECT ROLES** — applied to a member on a specific project. The screenshot shows 4 system-provided ones
+- **ACCOUNT ROLES**: applied to a member at the account level. 4 system roles: Admin, Read-only, Billing, Member. The Owner role is not listed here; it shows on the Members tab
+- **PROJECT ROLES**: applied to a member on a specific project. 4 system roles: Project Admin, Operator, Project Member, Viewer
 
 The **Scope** filter at the top (All / Account / Project) lets you focus on one domain at a time. The **+ Create Role** button creates a Custom role — see the dedicated section below.
 
@@ -76,7 +84,7 @@ Roles come in two **types**, shown by the `Type` column:
 | **System** | Built-in by Raff. Predefined permission sets for the most common patterns. **Cannot be edited or deleted** — but you can copy a System role into a Custom one and tweak from there |
 | **Custom** | Roles you create with **+ Create Role**. You pick the domain (Account or Project), name it, and toggle every permission on or off. Edit and delete any time |
 
-**The 7 System roles** ship with every account. Most teams never need to create Custom roles — pick from the predefined ones until you genuinely need something the System set doesn't cover.
+**The 9 System roles** ship with every account: Owner, Admin, Read-only, Billing and Member for the account, Project Admin, Operator, Project Member and Viewer for projects. Most teams never need to create Custom roles — pick from the predefined ones until you genuinely need something the System set doesn't cover.
 
 For the full list of System roles and what each one's permissions add up to, see [Permissions matrix](/products/manage/team-projects/details/permissions-matrix).
 
@@ -85,7 +93,7 @@ For the full list of System roles and what each one's permissions add up to, see
 Click the eye icon on the **Admin** account role to see what it actually grants.
 
 <Frame>
-  ![Admin role detail dialog (top half): Account Role / System Role tags, info banner "This is a system role and cannot be modified. System roles provide predefined permission sets for common use cases.", "15 permissions" badge, then permissions grouped by category — PROJECTS (3/4 enabled: account.projects.view, .create, .manage on; .delete off), MEMBERS (3/4 enabled: .view, .invite, .manage on; .remove off), ROLES (3/4 enabled: .view, .create, .manage on; .delete off)](/images/products/manage/team-projects/role-detail-account-admin-top.png)
+  ![Admin role detail dialog (top half): Account Role / System Role tags, info banner "This is a system role and cannot be modified. System roles provide predefined permission sets for common use cases.", TODO: retake (16 permissions, Tags group, summary). "15 permissions" badge, then permissions grouped by category — PROJECTS (3/4 enabled: account.projects.view, .create, .manage on; .delete off), MEMBERS (3/4 enabled: .view, .invite, .manage on; .remove off), ROLES (3/4 enabled: .view, .create, .manage on; .delete off)](/images/products/manage/team-projects/role-detail-account-admin-top.png)
 </Frame>
 
 <Frame>
@@ -94,9 +102,11 @@ Click the eye icon on the **Admin** account role to see what it actually grants.
 
 A few takeaways from this view:
 
-- **Permissions are grouped by category** — Projects, Members, Roles, API Keys, Billing, Account Settings, Audit Log. Each category shows `(enabled / total)` so you can see the role's coverage at a glance.
+- **Permissions are grouped by category**: Projects, Members, Roles, API Keys, Billing, Account Settings, Audit Log, Tags. Each category shows `(enabled / total)` so you can see the role's coverage at a glance. Admin holds 16 of the 22 account permissions.
+- **Under the switches, a summary says what the role can and cannot do**, one row per category, in words.
+- **Admin also holds every project permission in every project**, without a project role. Only its account permissions show here.
 - **The Admin role intentionally excludes destructive and billing permissions** — `account.projects.delete`, `account.members.remove`, `account.roles.delete`, `account.apikeys.revoke`, and the entire Billing category are all OFF. The role description (`Account admin without billing`) reflects this.
-- **System roles can't be modified** — the toggles render but submission is blocked. To change behavior, copy into a Custom role.
+- **System roles can't be modified**: the switches render but can't be changed. To change behavior, duplicate the role into a Custom role.
 - **Permission names are dot-separated** in `<domain>.<resource>.<action>` form. Predictable and greppable.
 
 ## What a role's permissions look like — Project example
@@ -104,14 +114,16 @@ A few takeaways from this view:
 Click the eye icon on the **Project Admin** role to see the project-domain permission catalog.
 
 <Frame>
-  ![Project Admin role detail: Project Role / System Role tags, "40 permissions" badge, sections for PROJECT MEMBERS (4/4 — .view, .invite, .manage, .remove all on), VIRTUAL MACHINES (6/6 — vm.view, .create, .delete, .power, .manage, .console all on), NETWORKING (4/4 — vpc.view, .create, .delete, .manage all on)](/images/products/manage/team-projects/role-detail-project-admin.png)
+  ![TODO: retake (68 permissions, vm.guardian, Firewalls, Activity and Costs). Project Admin role detail: Project Role / System Role tags, "40 permissions" badge, sections for PROJECT MEMBERS (4/4 — .view, .invite, .manage, .remove all on), VIRTUAL MACHINES (6/6 — vm.view, .create, .delete, .power, .manage, .console all on), NETWORKING (4/4 — vpc.view, .create, .delete, .manage all on)](/images/products/manage/team-projects/role-detail-project-admin.png)
 </Frame>
 
 The project-domain catalog has a different shape from the account one:
 
-- **Categories are resources** — Project Members, Virtual Machines, Networking, etc. — not account-level concepts like Billing
-- **Resource permissions** like `vm.view`, `vm.create`, `vm.delete`, `vm.power`, `vm.manage`, `vm.console`, `vm.ssh_keys` (add and remove SSH keys on servers; Project Admin and Operator have it) are individually toggleable
-- **Project Admin has 40 permissions** — the full project-domain set. Compare with Project Member (~11) and Viewer (~9) to see what each level peels back
+- **Categories are mostly resources**: Project Settings, Project Members, Activity and Costs, Virtual Machines, Networking, Firewalls, Storage, Backups, Object Storage, Kubernetes, Functions, Apps, Databases
+- **Resource permissions** like `vm.view`, `vm.create`, `vm.delete`, `vm.power`, `vm.manage`, `vm.console`, `vm.ssh_keys` (add and remove SSH keys on servers) and `vm.guardian` (work inside servers through Raff Guardian and Raff Keep) are individually toggleable
+- **Firewalls have their own permissions**: `firewall.view`, `firewall.create`, `firewall.manage`, `firewall.delete`, apart from the VPC ones
+- **Activity and Costs** holds `project.activity.view` (who did what in this project) and `project.billing.view` (prices, spend per resource and the project's monthly total). Without `project.billing.view`, prices of the project's resources are left out everywhere. The account balance, cards and invoices are never part of a project role
+- **Project Admin has 68 permissions**, the full project-domain set. Compare with Operator (53), Project Member (20) and Viewer (15) to see what each level peels back
 
 The same "system roles can't be edited" rule applies on the project side.
 
@@ -124,19 +136,22 @@ Is the action an account.* permission?
    └─ YES → Check the member's Account-level role.
             ALLOW if the role has the permission, DENY otherwise.
 
-Is the action a project.* / vm.* / vpc.* permission on project X?
-   └─ YES → Check the member's Project-level role on project X.
-            (NOT their account role — these are separate domains.)
+Is the action a project.* / vm.* / firewall.* / ... permission on project X?
+   ├─ Account role is Owner or Admin → ALLOW.
+   ├─ Account role holds this permission (Read-only's views) → ALLOW.
+   └─ Otherwise → Check the member's Project-level role on project X.
             ALLOW if the role has the permission, DENY otherwise.
             DENY if the member has no role on project X at all.
 ```
 
-A member with **only an account-level role** can navigate the Team & Projects page, see the account settings, work with billing if their role allows, and so on — but they get an empty list under Compute, Networking, and every other resource page until you grant them a project role somewhere.
+Some work needs a second permission as well, such as `backup.create` to create a server with backups. The [Permissions matrix](/products/manage/team-projects/details/permissions-matrix#rules-worth-knowing) lists them.
+
+A member with **only Billing, Member or a Custom account role** can navigate the Team & Projects page, see the account settings, work with billing if their role allows, and so on — but they get an empty list under Compute, Networking, and every other resource page until you grant them a project role somewhere.
 
 ## Custom roles — when to build one
 
 <Warning>
-  **Pick the Scope carefully — it's locked after create.** When you create a Custom role, the **Scope** dropdown (`Account` or `Project`) cannot be changed later. The two domains use different permission catalogs (21 account permissions vs 40 project permissions), so there's no migration path. If you pick the wrong one, you have to delete the role and rebuild it from scratch — which means re-assigning every member or API key currently using it. Decide before you click Save: is this a role for **account-wide responsibilities** (members, billing, audit, projects list) or for **resources inside one or more projects** (VMs, VPCs, IPs, snapshots)?
+  **Pick the Scope carefully — it's locked after create.** When you create a Custom role, the **Scope** dropdown (`Account` or `Project`) cannot be changed later. The two domains use different permission catalogs (22 account permissions vs 68 project permissions), so there's no migration path. If you pick the wrong one, you have to delete the role and rebuild it from scratch — which means re-assigning every member or API key currently using it. Decide before you click Save: is this a role for **account-wide responsibilities** (members, billing, audit, projects list) or for **resources inside one or more projects** (VMs, VPCs, IPs, snapshots)?
 </Warning>
 
 Reach for a Custom role when:
@@ -158,21 +173,25 @@ The duplicate inherits the **scope** (account vs project) of the source — dupl
 The right path when no System role is close to what you want, or when you're building a tightly-scoped role for automation. Click **+ Create Role** in the top right of the Roles tab.
 
 <Frame>
-  ![Create New Role dialog with fields: Role Name (placeholder "e.g., Developer"), Description (Optional) textarea, Scope dropdown set to "Account - For account-wide access" with helper text "Account roles apply to the entire account. Project roles apply only within specific projects.", Permissions section with Select All / Clear All buttons and a "0 / 21 selected" counter, and category groups PROJECTS (0/4) and MEMBERS (0/4) with None checkboxes on the right and individual permission toggles below each category](/images/products/manage/team-projects/create-role-dialog.png)
+  ![TODO: retake (Start from presets, 22 / 68 permissions, summary). Create New Role dialog with fields: Role Name (placeholder "e.g., Developer"), Description (Optional) textarea, Scope dropdown set to "Account - For account-wide access" with helper text "Account roles apply to the entire account. Project roles apply only within specific projects.", Permissions section with Select All / Clear All buttons and a "0 / 21 selected" counter, and category groups PROJECTS (0/4) and MEMBERS (0/4) with None checkboxes on the right and individual permission toggles below each category](/images/products/manage/team-projects/create-role-dialog.png)
 </Frame>
 
-The dialog has four blocks:
+The dialog has these blocks:
 
 | Field | What goes here |
 |---|---|
 | **Role Name** | A short label — `Developer`, `Read-only auditor`, `CI deployer`. Must be unique across all roles in the account |
 | **Description** *(optional)* | Free-form. Useful for telling teammates what this role is for |
 | **Scope** | Dropdown — **`Account - For account-wide access`** *or* **`Project - For project-specific access`**. Pick one; you cannot change it after creation. The helper text spells it out: *"Account roles apply to the entire account. Project roles apply only within specific projects."* |
+| **Start from** *(project roles only)* | Fills the switches with **Viewer**, **Operator** or **Project Admin**, or **Empty**. A preset only fills the switches; change any of them after |
 | **Permissions** | The full toggleable catalog for the chosen scope, grouped by category |
+| **What this role can do** | A summary under the switches: for each category, what the role can and cannot do, in words |
 
 A few things about the Permissions area worth knowing:
 
-- **The total count depends on the scope.** Account scope shows **21 permissions**; Project scope shows **40 permissions**. The live counter (`0 / 21 selected`) updates as you toggle.
+- **The total count depends on the scope.** Account scope shows **22 permissions**; Project scope shows **68 permissions**. The live counter (`0 / 22 selected`) updates as you toggle.
+- **A permission brings its view.** Turn on `vm.power` and `vm.view` turns on with it, locked, marked "Comes with vm.power".
+- **Missing companions are named.** When the role allows work that needs one more permission, the category says so, for example "Creating a server with backups also needs backup.create.", with a **Turn on backup.create** button.
 - **Bulk actions:** **Select All** / **Clear All** at the top apply to the whole catalog.
 - **Per-category None:** the **None** checkbox on the right of each category header turns off every permission in that category in one click — useful when you want everything except a specific category (e.g. "every Account permission except Billing").
 - **Categories show their coverage:** `(N/M)` next to each category name — `(0/4)`, `(2/4)`, `(4/4)` — so you can see a role's shape at a glance without expanding it.
@@ -201,7 +220,7 @@ API keys are created with the **same Account / Project role pair** members get �
 
 The Create API Key flow asks for:
 
-1. **Account Role** — the key's `account.*` permission set (Owner / Admin / Billing / Member, or a Custom Account role)
+1. **Account Role** — the key's `account.*` permission set (Owner / Admin / Read-only / Billing / Member, or a Custom Account role)
 2. **Project Role + projects** — the key's `project.*` permission set, applied to one or more selected projects (skipped when Step 1 is **Owner**, since Owner covers everything)
 3. **Expiration** — auto-revoke after a fixed time
 4. **Permissions Preview** — the live preview of the resulting permission set

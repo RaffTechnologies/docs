@@ -3,7 +3,7 @@ title: Update rules in a Firewall Group
 description: Open Edit Firewall Group from the row menu to change a group's name, description, inbound rules, or outbound rules — same dialog as Create, just prefilled with the existing rule set
 ---
 
-<sub>Updated November 5, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Edit Firewall Group is how you change anything about an existing custom Firewall Group — its name, description, inbound rules, or outbound rules. The dialog is the **same one used to create the group**, just prefilled with the current rule set; there's no separate read-only view. Use this page to modify a group that's already attached to one or more VMs without detaching it.
 
@@ -74,14 +74,14 @@ This is the right pattern for **staging rule changes before production**: edit t
 
 ## Audit logging
 
-Every edit produces an audit-log entry (in `<resource>.<verb>` form, e.g. `securitygroup.update`) capturing:
+Every edit produces an audit-log entry named for the permission it used, `firewall.manage`, capturing:
 
 - Who made the change (member ID + name, or API key ID)
 - When
 - The group ID and name
 - A diff of the rules — what was added, what was removed
 
-Account members with `account.audit.view` permission (Owner and Admin by default) can read the entries. Useful for "why did port 8080 stop working last Tuesday?" investigations.
+Account members with `account.audit.view` (Owner, Admin and Read-only by default), and members with `project.activity.view` in the firewall's project, can read the entries. Useful for "why did port 8080 stop working last Tuesday?" investigations.
 
 ## What you cannot do via Edit
 

@@ -5,7 +5,7 @@ description: Team & Projects on Raff — invite members, organize resources into
 icon: users
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 **Team & Projects** is where you decide who has access to what on your Raff account. It has three pieces, each on its own tab:
 
@@ -21,12 +21,12 @@ icon: users
 
 ## Two separate permission systems — Account and Project
 
-Raff splits permissions into **two independent systems**. They look similar in the UI but they cover **completely different things**, and granting one does **not** grant the other.
+Raff splits permissions into **two independent systems**. They look similar in the UI but they cover **completely different things**, and granting one does **not** grant the other. Three account roles are the exception: Owner and Admin hold every project permission in every project, and Read-only holds every view permission in every project.
 
 | System | Controls | Example permissions |
 |---|---|---|
 | **Account permissions** | Account-wide features — invite members, manage billing, view audit logs, manage account settings, manage account-wide API keys, list of projects, the role catalog itself | `account.members.invite`, `account.billing.manage`, `account.audit.view`, `account.apikeys.create` |
-| **Project permissions** | Resources that live inside a project — VMs, VPCs, public IPs, snapshots, the project's members, the project's settings | `vm.create`, `vm.power`, `vpc.manage`, `project.members.invite` |
+| **Project permissions** | Resources that live inside a project — servers, VPCs, firewalls, public IPs, snapshots, the project's members, settings, activity and prices | `vm.create`, `vm.guardian`, `firewall.manage`, `project.billing.view`, `project.members.invite` |
 
 A member's grants are tracked separately in each system:
 
@@ -42,7 +42,7 @@ The Members list shows where each member sits with badges:
 | Badge | Meaning |
 |---|---|
 | **Owner** | Full account permissions + full project permissions on every project. Granted automatically at signup. One per account |
-| **Account** | Has an account role (Admin / Billing / Member). May or may not also have project roles — those are added separately |
+| **Account** | Has an account role (Admin / Read-only / Billing / Member). May or may not also have project roles — those are added separately |
 | **Project-only** | No account role at all — only has project roles on specific projects. Useful for customers, contractors, anyone who shouldn't see account-wide info |
 
 ## Projects — the unit of access control

@@ -3,7 +3,7 @@ title: "raff_security_group"
 description: "Manage Raff security groups (firewalls) with Terraform: named inbound/outbound rule sets you attach to VM NICs. Updates replace the entire rule set and reach attached VMs within seconds, with no reboot."
 ---
 
-<sub>Updated November 10, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Manages a Raff **security group**: a named set of inbound/outbound rules that attach to VM NICs. Rule changes reach every attached VM within a few seconds, with no reboot. Rules are nested blocks; updating the rule list replaces the entire set on the API side.
 
@@ -124,7 +124,7 @@ terraform import raff_security_group.web <sg-uuid>
 
 ## Permissions
 
-The API key needs `security_group.create`, `security_group.manage`, and `security_group.delete` in the project. The system role `Project Admin` grants all of these.
+The API key needs `firewall.create`, `firewall.manage`, and `firewall.delete` in the project. The system role `Project Admin` grants all of these; `Operator` grants all but `firewall.delete`.
 
 ## Data sources
 

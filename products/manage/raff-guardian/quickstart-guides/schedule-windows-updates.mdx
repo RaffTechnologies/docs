@@ -4,14 +4,14 @@ sidebarTitle: Schedule Windows updates
 description: Choose the days, start time and time zone in which Raff Guardian installs Windows updates, or install the waiting updates now.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Raff Guardian installs Windows updates in a window you choose: the days, the start time and your time zone. By default it is every day at 03:00 UTC. Each install takes a snapshot first, restarts the server if the updates need it, and checks that the server came back.
 
 ## Before you start
 
 - Raff Guardian on the server, in **Raff manages everything** or **Ask me before changes**. On **Watch only** it reports updates and installs nothing.
-- Permission to manage the server (`vm.manage`). Other members see "Only members who can manage this server can change these settings."
+- Permission to work inside the server through Raff Guardian (`vm.guardian`, part of the **Project Admin** and **Operator** roles). Other members see the settings greyed with "Needs vm.guardian".
 
 ## Set the window
 

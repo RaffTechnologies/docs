@@ -3,14 +3,14 @@ title: Publish an ASP.NET site
 description: Publish to a Raff Keep ASP.NET server with Web Deploy, from Visual Studio with a publish profile or from GitHub Actions on every push.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 5, 2026</sub>
 
 Every site on a Raff Keep ASP.NET server has its own publishing login, which can publish to that site only. You download a publish profile for Visual Studio, or set up GitHub Actions to publish on every push. Both use Web Deploy on port 8172.
 
 ## Before you start
 
 - A Raff Keep ASP.NET server that is **Installed**, with Raff Guardian on. On an **Install only** server, see [Publish without Raff Guardian](#publish-without-raff-guardian).
-- Permission to manage the server (`vm.manage`) and to open its console.
+- Permission to work inside the server through Raff Guardian and Raff Keep (`vm.guardian`, part of the **Project Admin** and **Operator** roles).
 - Visual Studio, or a GitHub repository with your app.
 
 ## Steps
