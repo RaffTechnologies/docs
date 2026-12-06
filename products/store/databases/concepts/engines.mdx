@@ -31,10 +31,12 @@ For WordPress, Laravel and apps already on MySQL. Version 8.4 LTS (Percona Serve
 
 ### Valkey
 
-The open-source, Redis-compatible in-memory store, version 8. Any Redis client works over TLS (`rediss://`).
+The open-source, Redis-compatible in-memory store. A new database runs version 9; version 8 can still be picked at create. Any Redis client works over TLS (`rediss://`).
+
+- Version 9 has JSON documents built in: `JSON.SET`, `JSON.GET` and the other JSON commands work without any setup. Version 8 has no JSON commands.
 
 - Choose at create what happens when memory is full: **Cache** removes the least recently used keys; **Queue or data** keeps every key and refuses new writes.
-- Snapshots every night; a restore can lose up to a day of keys.
+- Snapshots every night; a restore can lose up to a day of keys. A copy made from a snapshot runs the version that wrote it.
 - High availability adds a standby with automatic failover (Sentinel).
 
 ### ClickHouse
