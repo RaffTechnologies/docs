@@ -353,6 +353,7 @@
                       "products/store/databases/quickstart-guides/manage-updates",
                       "products/store/databases/quickstart-guides/back-up-and-restore",
                       "products/store/databases/quickstart-guides/monitor-a-database",
+                      "products/store/databases/quickstart-guides/migrate-from-aiven-mysql",
                       "products/store/databases/quickstart-guides/delete-a-database"
                     ]
                   },
@@ -374,6 +375,7 @@
                   {
                     "group": "Details",
                     "pages": [
+                      "products/store/databases/details/supported-versions",
                       "products/store/databases/details/features-and-limits",
                       "products/store/databases/details/pricing"
                     ]

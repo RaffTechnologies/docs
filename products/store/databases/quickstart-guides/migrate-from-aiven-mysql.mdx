@@ -1,0 +1,150 @@
+---
+title: Migrate from Aiven free MySQL
+sidebarTitle: Migrate from Aiven MySQL
+description: Move your data out of Aiven's free MySQL tier before the December 21, 2026 shutdown to a free or paid Raff Managed MySQL 8.4 LTS database using mysqldump.
+---
+
+<sub>Updated December 10, 2026</sub>
+
+Aiven stopped accepting new free MySQL services on November 6, 2026, and is powering off all remaining free MySQL services on **December 21, 2026**, permanently deleting their data and backups.
+
+If you want to keep running MySQL without rewriting your app for PostgreSQL, you can move your database to Raff Managed MySQL **8.4 LTS** in a few minutes using `mysqldump`.
+
+## What you get on Raff
+
+| | Raff Free MySQL | Raff Paid MySQL (smallest) |
+|---|---|---|
+| **Price** | Free (no card required, 1 free database per account) | \$7.99/month flat (free egress, no usage charges) |
+| **Version** | MySQL 8.4 LTS (Percona Server) | MySQL 8.4 LTS (Percona Server) |
+| **Compute & storage** | 0.5 vCPU, 512 MB RAM, 2 GB storage | 1 vCPU, 1 GB RAM, 25 GB storage |
+| **Idle pause** | Pauses after 7 days without connections; data kept, resumes in about a minute | Never pauses |
+| **Backups** | Nightly, kept 3 days | Nightly + continuous binlogs (point-in-time restore), kept 30 days |
+| **Primary keys required** | No (single-node plans do not force `sql_require_primary_key`) | No on single-node plans |
+
+If your Aiven free MySQL holds under 2 GB and occasional idle pause is fine (side projects, staging, bots, personal apps), the Raff Free plan fits directly. If your app needs 24/7 uptime without idle pauses, point-in-time restore, or more than 2 GB of storage, pick the \$7.99/month plan (or upgrade from Free to Paid later in one click without changing your address).
+
+## Before you start
+
+- Your Aiven MySQL connection details from the Aiven Console: **Host**, **Port**, **User** (`avnadmin`), **Password**, and database name (usually `defaultdb`).
+- `mysqldump` and `mysql` installed locally (MySQL 8.0 or 8.4 client; on macOS `brew install mysql-client`, on Debian/Ubuntu `apt install mysql-client`).
+- Enough local disk space for a plain SQL dump of your database.
+
+<Note>
+Aiven free MySQL runs MySQL 8.0 and Raff runs MySQL 8.4 LTS. Standard tables, indexes, views and data import directly. Check the compatibility notes below if your app uses `mysql_native_password` or custom `DEFINER` clauses on views and triggers.
+</Note>
+
+## Step 1: Create a MySQL 8.4 database on Raff
+
+<Steps>
+  <Step title="Create the database">
+    In the Raff dashboard, go to **Databases** and click **Create database**. Choose **MySQL** (defaults to **8.4 LTS**), pick the **Free** plan (or a paid plan), keep **Public access** on so you can import from your machine, and click **Create**.
+
+    Or from the Raff CLI:
+
+    ```bash
+    raff database create --engine mysql --name my-mysql --wait
+    ```
+  </Step>
+  <Step title="Copy your Raff connection details">
+    Once the database status is **Healthy**, open the **Connect** tab and select **The internet**. Note your:
+    - **Host:** `<database_id>.public.db.raffusercloud.com`
+    - **Port:** the database's assigned public port (for example `20104`)
+    - **User:** `raffadmin`
+    - **Database:** `defaultdb`
+    - **Password:** click **Show password**
+  </Step>
+</Steps>
+
+## Step 2: Export your database from Aiven
+
+Pause writes from your application first if you want a clean cutover with zero missed rows. Then export your Aiven database over TLS:
+
+```bash
+mysqldump \
+  -h YOUR_AIVEN_HOST.aivencloud.com \
+  -P YOUR_AIVEN_PORT \
+  -u avnadmin \
+  -p \
+  --ssl-mode=REQUIRED \
+  --single-transaction \
+  --routines \
+  --triggers \
+  --events \
+  --set-gtid-purged=OFF \
+  --no-tablespaces \
+  defaultdb > aiven-dump.sql
+```
+
+If you have extra databases on Aiven besides `defaultdb`, list them in Aiven first (`SHOW DATABASES;`) and dump each one.
+
+<Note>
+If you use a MariaDB `mysqldump` client instead of Oracle MySQL's client, omit `--set-gtid-purged=OFF` and use `--ssl` instead of `--ssl-mode=REQUIRED`.
+</Note>
+
+### Strip Aiven `DEFINER` clauses (if you use views, triggers or routines)
+
+Aiven's dump may tag views, triggers or stored procedures with `DEFINER='avnadmin'@'%'`. Because your Raff user is `raffadmin`, strip `DEFINER` clauses before importing so MySQL assigns them to your Raff user automatically:
+
+```bash
+sed -E 's/DEFINER=`[^`]+`@`[^`]+`//g' aiven-dump.sql > aiven-clean.sql
+```
+
+If you have only plain tables, `aiven-dump.sql` works as is.
+
+## Step 3: Import into Raff MySQL 8.4
+
+Import the dump file into your Raff database over TLS:
+
+```bash
+mysql \
+  -h YOUR_DB_ID.public.db.raffusercloud.com \
+  -P YOUR_RAFF_PORT \
+  -u raffadmin \
+  -p \
+  --ssl-mode=REQUIRED \
+  defaultdb < aiven-clean.sql
+```
+
+## Step 4: Verify your data
+
+Connect to your Raff database and confirm your tables and row counts match Aiven:
+
+```bash
+mysql \
+  -h YOUR_DB_ID.public.db.raffusercloud.com \
+  -P YOUR_RAFF_PORT \
+  -u raffadmin \
+  -p \
+  --ssl-mode=REQUIRED \
+  defaultdb \
+  -e "SELECT table_name, table_rows FROM information_schema.tables WHERE table_schema = 'defaultdb' ORDER BY table_name;"
+```
+
+You can also inspect tables and run queries directly in the Raff dashboard under the **Data** and **SQL** tabs.
+
+## Step 5: Switch your application
+
+Update your application's database host, port, username (`raffadmin` or a dedicated user you create under **Users**), password, and TLS setting:
+
+- **TLS is required.** Keep SSL/TLS enabled in your driver (`ssl-mode=REQUIRED`, `?ssl={"rejectUnauthorized":true}` with the CA certificate from the **Connect** tab, or your framework's TLS option).
+- **Authentication plugin (MySQL 8.4):** New Raff MySQL 8.4 databases use `caching_sha2_password` (the MySQL 8 default). Every current driver (`mysql2`, `PyMySQL`, `go-sql-driver/mysql`, `PDO_MySQL`, JDBC Connector/J 8+, Prisma, Drizzle) supports it out of the box over TLS. If you use an older client library that cannot connect with `caching_sha2_password`, upgrade the client driver first.
+- **No forced primary keys:** Unlike Aiven (which enforces `sql_require_primary_key`), Raff single-node MySQL plans do not block tables without a primary key.
+
+Once your application is reading and writing against Raff cleanly, you can power off or delete your old Aiven service before December 21, 2026.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Connect to a database" icon="plug" href="/products/store/databases/quickstart-guides/connect-to-a-database">
+    Connection strings, ports and TLS setup for MySQL clients.
+  </Card>
+  <Card title="Free plan" icon="gift" href="/products/store/databases/concepts/free-plan">
+    What the Raff Free plan includes and how idle pause works.
+  </Card>
+  <Card title="Supported versions" icon="circle-info" href="/products/store/databases/details/supported-versions">
+    MySQL 8.4 LTS support dates and maintenance policy.
+  </Card>
+  <Card title="Pricing" icon="dollar-sign" href="/products/store/databases/details/pricing">
+    Compare the Free plan with flat-rate paid MySQL plans.
+  </Card>
+</CardGroup>

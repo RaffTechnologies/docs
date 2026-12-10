@@ -1,0 +1,85 @@
+---
+title: Supported versions and maintenance
+sidebarTitle: Supported versions
+description: Every managed database version Raff offers, upstream end-of-support dates, and how minor updates, major upgrades and end-of-life moves work.
+---
+
+<sub>Updated December 10, 2026</sub>
+
+Raff keeps every managed database engine on supported upstream releases. New databases always start on a current version, minor updates install inside a weekly maintenance window with notice, and major upgrades happen only when you start them until a version reaches the end of upstream security support.
+
+## Supported versions
+
+As of December 10, 2026:
+
+| Engine | Version | Status for new databases | Upstream end of support | Notes |
+|---|---|---|---|---|
+| **PostgreSQL** | 19 | Default | November 2031 | Default since November 25, 2026; PostGIS and `pg_cron` included |
+| **PostgreSQL** | 18 | Selectable | November 14, 2030 | In-place upgrade to 19 |
+| **PostgreSQL** | 17 | Selectable | November 8, 2029 | In-place upgrade to 18 or 19 |
+| **PostgreSQL** | 16 | Selectable | November 9, 2028 | In-place upgrade to 17, 18 or 19 |
+| **PostgreSQL** | 15 | Existing databases only | November 11, 2027 | No longer offered for new databases since November 19, 2026 |
+| **MySQL** | 8.4 LTS | Default | April 30, 2029 (Premier) / April 30, 2032 (Extended) | Percona Server; default since December 4, 2026 |
+| **MySQL** | 8.0 | Existing databases only | April 30, 2026 | Past upstream support; existing databases move to 8.4 LTS |
+| **Valkey** | 9 | Default | October 2028+ (9.x track) | Default since December 6, 2026; JSON commands (`JSON.SET`, `JSON.GET`) built in |
+| **Valkey** | 8 | Selectable | March 31, 2030 (8.1 security fixes) | No JSON commands; in-place upgrade to 9 available |
+| **ClickHouse** | 26.8 LTS | Default | August 27, 2027 | Default since December 10, 2026 |
+| **ClickHouse** | 26.3 LTS | Selectable | March 26, 2027 | Previous supported LTS line |
+| **ClickHouse** | 25.8 | Existing databases only | August 29, 2026 | Past upstream support; no longer offered for new databases |
+| **Apache Kafka** | 4.3 | Default | Rolling (latest 3 minor releases) | KRaft mode (no ZooKeeper), running 4.3.2 |
+
+## Version policy
+
+### Which versions are offered
+
+- **Newest supported line is the default.** When a new stable major or LTS line is proven on Raff, it becomes the default for new databases.
+- **Previous supported line stays selectable.** Where an earlier line still receives upstream security fixes, you can pick it at create time when your application needs it.
+- **Nothing past end of support for new databases.** Once upstream stops issuing security fixes for a version, it moves to **Existing databases only** and is no longer offered at create time. Restoring a backup into a new database still runs the version that wrote the backup.
+
+### Minor and security updates
+
+Raff applies newer builds of the version your database runs (security and bug fixes, such as PostgreSQL 18.7 to 18.8 or Kafka 4.3.0 to 4.3.2) automatically inside your weekly one-hour maintenance window:
+
+| Update type | Notice before running | Reminder | Postpone limit |
+|---|---|---|---|
+| Regular update, paid plan | At least 7 days | 1 day before | Up to 3 times, within 14 days of the first planned date |
+| Regular update, free plan | At least 3 days | 1 day before | Up to 3 times, within 14 days of the first planned date |
+| Critical security fix | At least 24 hours | Same notice window | Up to 3 times, within 3 days of the notice |
+
+You can set your own weekly maintenance window on paid plans (or let Raff pick the quietest hour from your traffic), postpone an upcoming update, or run **Update now** at a time you choose. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance).
+
+### Major version upgrades
+
+Raff never upgrades a database to a newer major version automatically while its current version is still supported upstream. You choose when to upgrade:
+
+- **PostgreSQL (16, 17 or 18 to 19):** in place, with a safety backup first and automatic rollback if the upgrade cannot complete. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version).
+- **Valkey (8 to 9):** in place, with a backup first and JSON commands enabled on 9. Once the database has run on Valkey 9, it cannot return to 8 in place. See [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version).
+- **MySQL, ClickHouse and Kafka:** major version moves are done by creating a database on the newer version and copying your data, except when a version reaches end of life.
+
+### End of life
+
+A version that no longer receives upstream security fixes cannot be kept safe. When a version reaches end of life:
+
+- **No extended support tier.** Raff does not keep end-of-life versions running behind an extra fee.
+- **Scheduled move to the next supported version.** Raff schedules a move inside your weekly maintenance window with the same notice, reminder, **Postpone** (up to 3 times inside the notice window), and **Update now** controls as any planned update.
+- **Checked and backed up first.** Before a move runs, Raff checks compatibility and takes a safety backup. If a compatibility check finds an issue, nothing changes and Raff contacts you.
+- **Paused free databases.** A paused free database is not woken for an end-of-life move; it resumes on its current version and the move is planned then with normal notice.
+
+For the current MySQL 8.0 to 8.4 LTS move details, see [When a version reaches the end of its support](/products/store/databases/concepts/updates-and-maintenance#when-a-version-reaches-the-end-of-its-support).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Updates and maintenance" icon="calendar" href="/products/store/databases/concepts/updates-and-maintenance">
+    How the maintenance window, notices, Postpone and Update now work.
+  </Card>
+  <Card title="Manage updates" icon="rocket" href="/products/store/databases/quickstart-guides/manage-updates">
+    Set your window or trigger an update from the dashboard or API.
+  </Card>
+  <Card title="Upgrade PostgreSQL version" icon="arrow-up" href="/products/store/databases/quickstart-guides/upgrade-postgresql-version">
+    In-place major version upgrades for PostgreSQL.
+  </Card>
+  <Card title="Upgrade Valkey version" icon="arrow-up" href="/products/store/databases/quickstart-guides/upgrade-valkey-version">
+    In-place upgrade from Valkey 8 to Valkey 9.
+  </Card>
+</CardGroup>
