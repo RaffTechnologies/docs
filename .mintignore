@@ -5,3 +5,8 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Internal agent instructions (keep out of public docs and llms-full.txt)
+CLAUDE.md
+AGENTS.md
+
