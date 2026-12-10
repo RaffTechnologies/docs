@@ -3,7 +3,7 @@ title: "API Changelog"
 description: "Track all changes to the Raff API"
 ---
 
-<sub>Updated December 6, 2026</sub>
+<sub>Updated December 10, 2026</sub>
 
 # API Changelog
 
@@ -14,6 +14,14 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 ---
 
 ## v1.0.0 (Beta)
+
+### December 10, 2026
+
+**Managed Databases**
+
+- 🟢 **Added**: [Upgrade database](/api-reference/databases/upgrade-database) now upgrades a running Valkey 8 database to Valkey 9 in place (with a backup first and JSON commands enabled), in the dashboard, API, `raff-go` v0.9.1, CLI v0.6.18 and Terraform provider v0.4.16. See [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version).
+- 🔵 **Updated**: new ClickHouse databases default to **26.8 LTS**, with **26.3 LTS** selectable; `25.8` is no longer offered for new databases. New Kafka databases run **4.3.2** (KRaft).
+- 🟣 **Fixed**: turning on [public access](/api-reference/databases/toggle-database-public-access) now finishes opening the public address in the background if it takes longer than usual (`public_access: true` and `public_port: 0` while opening, **Opening** in the dashboard).
 
 ### December 6, 2026
 

@@ -4,7 +4,7 @@ sidebarTitle: Status and health
 description: What each managed database status means, how Raff checks database health, and which events send you an email.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 Raff checks every database all the time: the engine itself, the path your apps use to reach it, its storage and its connections. The status in the dashboard says what it found, in plain words.
 
@@ -16,7 +16,7 @@ Raff checks every database all the time: the engine itself, the path your apps u
 |---|---|---|
 | **Creating** | `pending`, `deploying` | Being set up. A database with public access shows as ready only once its public address accepts connections |
 | **Healthy** | `running` | Answering normally |
-| **Upgrading**, **Downgrading**, **Updating** | `resizing` | A plan, storage, high availability or replica change is being applied, or a planned update to a newer build (**Updating**), with a short restart. Not an outage. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance) |
+| **Upgrading**, **Downgrading**, **Updating** | `resizing` | A plan, storage, high availability or replica change is being applied, or a planned update to a newer build (**Updating**), with a short restart. Not an outage. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance). An upgrade from Valkey 8 to Valkey 9 also shows as **Upgrading** here (`status_message` `Upgrading to Valkey 9`). See [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version) |
 | **Upgrading** | `upgrading` | Moving to a newer major version of PostgreSQL. Offline for part of it; the page header shows the step. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version) |
 | **Maintenance** | `resizing`, `moving` | Raff is moving it to other hardware |
 | **Restoring** | `restoring` | An in-place restore is running |

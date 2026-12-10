@@ -3,7 +3,7 @@ title: "raff_database"
 description: "Manage Raff managed databases with Terraform: PostgreSQL, MySQL, Valkey, ClickHouse, and Kafka, with resizing, high availability, VPC, and public access in place."
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 Manages a **managed database**. The resource waits until the database is running (create timeout 20 minutes). Without `plan_id`, the database is created on the engine's free plan (one per account).
 
@@ -60,7 +60,7 @@ resource "raff_database" "cache" {
 |---|---|---|---|
 | `name` | string | Yes | Display name, unique within the account. Renames in place |
 | `engine` | string | No | `postgres` (default), `mysql`, `valkey`, `clickhouse`, or `kafka`. Changing it replaces the database |
-| `engine_version` | string | No | Major version from [`raff_database_engines`](/reference/terraform/data-sources#raff_database_engines). Defaults to the latest. From provider v0.4.14, raising it on a PostgreSQL database upgrades the database in place; lowering it, or changing it on another engine, is refused. See [Upgrading PostgreSQL](#upgrading-postgresql) |
+| `engine_version` | string | No | Major version from [`raff_database_engines`](/reference/terraform/data-sources#raff_database_engines). Defaults to the latest. From provider v0.4.14, raising it on a PostgreSQL database upgrades the database in place; from v0.4.16, raising it on a Valkey database (8 to 9) does too. Lowering it, or changing it on another engine, is refused. See [Upgrading PostgreSQL](#upgrading-postgresql) and [Upgrading Valkey](#upgrading-valkey) |
 | `plan_id` | int | No | Plan from [`raff_database_plans`](/reference/terraform/data-sources#raff_database_plans). Defaults to the free plan. Changing it resizes in place |
 | `storage_gb` | int | No | Storage in GB. Defaults to the plan's included storage. Grows in place; cannot shrink |
 | `ha_enabled` | bool | No | High availability: a standby that takes over on failure. Toggles in place |
@@ -79,7 +79,7 @@ resource "raff_database" "cache" {
 | `id`, `database_id` | Short database ID used in hostnames and the API |
 | `status` | Database status |
 | `server_version` | Full version the running server reports, e.g. `18.6`. Empty until the first reading after creation |
-| `upgrade_versions` | Major versions this database can be upgraded to, newest first. Empty when there is none (provider v0.4.14) |
+| `upgrade_versions` | Major versions this database can be upgraded to, newest first (PostgreSQL and Valkey). Empty when there is none (provider v0.4.14) |
 | `maintenance_auto` | True while Raff picks the maintenance window (always on the free plan) |
 | `is_free` | True on the free plan. Free databases pause after 7 days without connections |
 | `host`, `port` | Private endpoint, reachable inside the VPC |
@@ -99,6 +99,12 @@ Provider versions before 0.4.14 replace the database when `engine_version` chang
 Raise `engine_version` to one of the versions in `upgrade_versions` and apply. The database is upgraded in place and never replaced: a backup is taken first, the database is offline while it upgrades, and it returns to its version by itself if the upgrade cannot complete (the apply then fails with the reason and the state keeps the old version). The apply waits under the `update` timeout, 30 minutes by default.
 
 `engine_version` cannot be lowered: the plan refuses it. If the database was upgraded outside Terraform, set `engine_version` to the version it is on now, or leave it out. Nothing is upgraded to a newer major version automatically. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version).
+
+## Upgrading Valkey
+
+From provider v0.4.16, raise `engine_version` from `"8"` to `"9"` and apply. The database is upgraded in place and never replaced: a backup is taken first, then the database restarts on Valkey 9, which adds the JSON commands. If Valkey 9 cannot start on the data, the database returns to Valkey 8 by itself (the apply then fails with the reason and the state keeps `"8"`). The apply waits under the `update` timeout.
+
+Once the database has run on Valkey 9, it cannot return to Valkey 8 in place, so the plan refuses `"8"` again. To have a Valkey 8 database, restore a backup from before the upgrade as a new database. See [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version).
 
 ## Maintenance window
 

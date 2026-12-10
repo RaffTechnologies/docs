@@ -4914,11 +4914,15 @@ paths:
         - Managed Databases
       summary: Upgrade to a newer major version
       description: |
-        Upgrade a PostgreSQL database to a newer major version, in place. Other engines are refused.
+        Upgrade a PostgreSQL or Valkey database to a newer major version, in place. Other engines are refused.
 
         <Note>
         Before upgrading, get the versions this database can take from `upgrade_versions` in [Get database](/api-reference/databases/get-database). When it is empty, `upgrade_note` says why.
         </Note>
+
+        Nothing is ever upgraded to a newer major version automatically: only you start it.
+
+        ## PostgreSQL
 
         The upgrade is asynchronous: the call answers at once with the database in status `upgrading`. Poll `GET /api/v1/databases/{database_id}` until `status` is `running`, then read `last_version_upgrade.state`.
 
@@ -4927,7 +4931,24 @@ paths:
         - **If it cannot complete**: the database returns to its version by itself, unchanged. `last_version_upgrade.state` is `failed` and `message` gives the reason.
         - **Afterwards**: extensions are updated, statistics are refreshed and a new backup is taken (`after_upgrade`). A standby and read replicas are rebuilt after the upgrade.
 
-        Nothing is ever upgraded automatically. To go back afterwards, restore a backup whose `before_upgrade` is `true` with `POST /api/v1/databases/{database_id}/restore`: over the database (it returns to the older version) or as a new database.
+        To go back afterwards, restore a backup whose `before_upgrade` is `true` with `POST /api/v1/databases/{database_id}/restore`: over the database (it returns to the older version) or as a new database.
+
+        ## Valkey
+
+        A running Valkey 8 database, on any plan including the free plan, can be upgraded to Valkey 9, which adds JSON documents (the JSON commands such as `JSON.SET` and `JSON.GET`). A Valkey 9 database has no upgrade; new Valkey databases are created on Valkey 9. The address, users, password and data stay the same.
+
+        The call answers at once. While the upgrade runs, the database's `status` is `resizing` and `status_message` is `Upgrading to Valkey 9`. `last_version_upgrade` reports it with the same states as a PostgreSQL upgrade. The upgrade is also the running update in [Get planned updates](/api-reference/databases/get-database-maintenance) (`upcoming`, with `moves_to` `9` and the step in `step_note`), and is listed in its `history` afterwards.
+
+        1. **Backup first**: a backup is taken before anything changes (`backup_type` `before_upgrade`).
+        2. **Restart on Valkey 9**: a single server is offline for a short moment, usually under a minute (seconds on a small database). With high availability the standby moves to Valkey 9 first, then the database switches to it once, then the other server follows.
+        3. **Check**: Raff checks that the database runs Valkey 9 with the JSON commands.
+        4. **Backup after**: a new backup is taken (`after_upgrade`).
+
+        A planned update of the Valkey 8 database is cancelled when the upgrade starts: the upgrade brings those fixes.
+
+        - **If Valkey 9 cannot start on the data**: the database returns to Valkey 8 by itself, unchanged. `last_version_upgrade.state` is `failed` and `message` gives the reason.
+        - **No way back in place**: once the database has run on Valkey 9, it cannot return to Valkey 8, because Valkey 8 cannot read data that Valkey 9 has written. If a later step does not complete, the database stays on Valkey 9 with all its data, `message` says so, and Raff completes the upgrade.
+        - **Backups from before the upgrade** stay available. Restored as a new database, one gives a Valkey 8 database, which you can upgrade to try the upgrade first. Restored over the database, the data returns and the database stays on Valkey 9.
 
         ## Errors
 
@@ -4946,7 +4967,7 @@ paths:
               version: "19"
       responses:
         '200':
-          description: Upgrade started (status `upgrading`)
+          description: Upgrade started (status `upgrading` for PostgreSQL, `resizing` for Valkey)
           content:
             application/json:
               schema:
@@ -4995,7 +5016,7 @@ paths:
       description: |
         A database's planned updates: its weekly maintenance window, the update that is planned or running, and the updates that ran.
 
-        Raff updates a running database to a newer build of the version it runs (security and bug fixes, for example PostgreSQL 18.7 to 18.8). A newer major version is never installed this way: see [Upgrade database](/api-reference/databases/upgrade-database).
+        Raff updates a running database to a newer build of the version it runs (security and bug fixes, for example PostgreSQL 18.7 to 18.8). A newer major version is never installed this way: see [Upgrade database](/api-reference/databases/upgrade-database). A Valkey upgrade you start there also shows here while it runs (`upcoming`, with `moves_to` set), and in `history` afterwards.
 
         - **Notice**: an update is planned for the first window at least 7 days away (3 days on the free plan). A critical security fix is planned for the window's hour on the first day at least 24 hours away.
         - **During the update**: the database's `status` is `resizing` and `status_message` starts with `Updating`. A backup is taken first (Kafka has no backups), then the database restarts on the new build. `expected_seconds` is how long it is expected to refuse connections.
@@ -5214,8 +5235,8 @@ paths:
         Connection details for the database: username, database name, and two endpoints.
 
         - **Private** (`host`, `port`, `connection_uri`): reachable from inside the database's VPC. For PostgreSQL, `port` is the direct port 5432; the pooler is on 6432 of the same host. Use these only when the database has a `vpc_id`; without a VPC there is no private endpoint you can reach.
-        - **Public** (`public_host`, `public_port`, `public_connection_uri`): filled while public access is on.
-        - **Read address** (PostgreSQL with at least one read replica): queries sent there are spread across the replicas, and a write is refused. Private: `read_host`, `read_port` (5433) and `read_connection_uri`, on the same hostname as `host`. Public: `public_read_host` (the hostname with `-ro`), `public_read_port` (5432) and `public_read_connection_uri`, filled while public access is on. All six are empty for a database without read replicas and for other engines.
+        - **Public** (`public_host`, `public_port`, `public_connection_uri`): filled once public access is on and its address is open.
+        - **Read address** (PostgreSQL with at least one read replica): queries sent there are spread across the replicas, and a write is refused. Private: `read_host`, `read_port` (5433) and `read_connection_uri`, on the same hostname as `host`. Public: `public_read_host` (the hostname with `-ro`), `public_read_port` (5432) and `public_read_connection_uri`, filled once public access is on and its address is open. All six are empty for a database without read replicas and for other engines.
 
         The `password` field is empty unless you pass `reveal=true`. TLS is always required: `ca_cert` is the database's certificate authority, for clients that verify the server certificate (the public hostname is in the certificate).
       operationId: getDatabaseConnection
@@ -5348,6 +5369,8 @@ paths:
         `allowlist` restricts which source addresses may connect: up to 20 IPv4 addresses or CIDR ranges. Omit it to keep the stored list; pass `[]` to allow all sources. Re-post `enabled: true` with a new `allowlist` to update the restriction in place.
 
         Turning public access on returns once the public address accepts connections, usually within seconds. Kafka is private only and is refused.
+
+        If the public address is still being opened, the call answers anyway with `public_access` set to `true` and `public_port` set to `0`. The address appears on the database object when it is ready, usually within a few minutes. You do not need to do anything; calling again is harmless.
       operationId: setDatabasePublicAccess
       parameters:
         - $ref: '#/components/parameters/DatabaseIDPath'
@@ -5682,6 +5705,8 @@ paths:
         - **In place**: overwrites this database. A safety backup is taken first, the status is `restoring` while it runs, and `new_database_id` is empty. Data written after the restore point is lost.
 
         A backup whose `before_upgrade` is `true` holds the version from before the database's last upgrade. Restored over the database, it returns the database to that older version and loses everything written since the upgrade. Restored as a new database, it creates that database on the older version.
+
+        Valkey is different. Its backups keep `before_upgrade` `false`; `engine_version` tells which version wrote a backup. A backup taken on Valkey 8 before an upgrade to Valkey 9, restored as a new database, gives a Valkey 8 database. Restored over the database, the data returns and the database stays on Valkey 9.
       operationId: restoreDatabase
       parameters:
         - $ref: '#/components/parameters/DatabaseIDPath'
@@ -14601,7 +14626,7 @@ components:
 
             - Creation: `pending`, then `deploying`, then `running`. A database with public access reports `running` only once its public address accepts connections.
             - `warning`: running with a problem (a component down, storage full). When the database stopped answering, `down_since` is set.
-            - `resizing`: a plan, storage, high availability or replica change is being applied (a short restart, not an outage), or a planned update to a newer build is running (`status_message` starts with `Updating`; see `GET /api/v1/databases/{database_id}/maintenance`).
+            - `resizing`: a plan, storage, high availability or replica change is being applied (a short restart, not an outage), or a planned update to a newer build is running (`status_message` starts with `Updating`; see `GET /api/v1/databases/{database_id}/maintenance`). A Valkey upgrade to a newer major version also shows as `resizing`, with `status_message` `Upgrading to Valkey 9`.
             - `restoring`: an in-place restore is in progress.
             - `upgrading`: being upgraded to a newer major version. `status_message` says the step. The database is offline for part of it.
             - `moving`: Raff is moving the database to other hardware for maintenance.
@@ -14665,11 +14690,11 @@ components:
         public_port:
           type: integer
           description: |
-            The database's own public port on `public_dns_hostname`; `0` when public access is off. For PostgreSQL and ClickHouse, `public_port` and `public_port + 1` (PostgreSQL: pooled and direct; ClickHouse: HTTPS and native). PostgreSQL is also reachable on the standard ports 6543 (pooled) and 5432 (direct), routed by the hostname the client sends over TLS; use `public_port` for old clients that do not send it. The port stays the same when public access is turned off and on again.
+            The database's own public port on `public_dns_hostname`; `0` when public access is off. It is also `0` for a short time after public access is turned on, while the public address is being opened: `public_access` is `true` then, and the port appears when you read the database again. For PostgreSQL and ClickHouse, `public_port` and `public_port + 1` (PostgreSQL: pooled and direct; ClickHouse: HTTPS and native). PostgreSQL is also reachable on the standard ports 6543 (pooled) and 5432 (direct), routed by the hostname the client sends over TLS; use `public_port` for old clients that do not send it. The port stays the same when public access is turned off and on again.
           example: 20104
         public_dns_hostname:
           type: string
-          description: Public endpoint hostname (empty when public access is off)
+          description: Public endpoint hostname (empty when public access is off, and for a short time after it is turned on while the public address is being opened)
           example: a1b2c3d4.public.db.raffusercloud.com
         public_allowlist:
           type: array
@@ -14725,7 +14750,7 @@ components:
           type: array
           items:
             type: string
-          description: Major versions this database can be upgraded to, newest first. Empty when there is none.
+          description: Major versions this database can be upgraded to, newest first. Empty when there is none. PostgreSQL and Valkey (a running Valkey 8 database has `["9"]`); always empty for other engines.
           example: ["19"]
         upgrade_note:
           type: string
@@ -14761,13 +14786,13 @@ components:
             Where the upgrade stands.
 
             - `backing_up`: the backup before the upgrade is running. Nothing has changed yet.
-            - `upgrading`: the database is offline and being upgraded.
-            - `finishing`: up on the new version; extensions are being updated.
-            - `analyzing`: running again; statistics are being refreshed.
+            - `upgrading`: the database is being upgraded. A PostgreSQL database is offline; a Valkey database restarts on the new version.
+            - `finishing`: up on the new version; the last steps are running (PostgreSQL: extensions are being updated).
+            - `analyzing`: PostgreSQL only. Running again; statistics are being refreshed.
             - `done`: the upgrade is complete.
             - `reverting`: the upgrade could not complete and the database is returning to its version.
-            - `failed`: back on its version, unchanged. See `message`.
-            - `undone`: it had succeeded and was later returned to the older version from a backup.
+            - `failed`: back on its version, unchanged. See `message`. For Valkey, `message` can instead say the database stays on Valkey 9 with all its data: once it has run on Valkey 9 it cannot return to Valkey 8, and Raff completes the upgrade.
+            - `undone`: PostgreSQL only. It had succeeded and was later returned to the older version from a backup.
         message:
           type: string
           description: The reason when `state` is `failed`; empty otherwise
@@ -14889,7 +14914,7 @@ components:
 
     DatabaseMaintenance:
       type: object
-      description: A database's planned updates to a newer build of its version, its weekly maintenance window, and the updates and upgrades that ran. When a version reaches the end of its support, the planned update moves the database to the next version instead; `moves_to` says so.
+      description: A database's planned updates to a newer build of its version, its weekly maintenance window, and the updates and upgrades that ran. When a version reaches the end of its support, the planned update moves the database to the next version instead; `moves_to` says so. A Valkey upgrade to a newer major version, which only you start, shows here the same way.
       properties:
         window_day:
           type: integer
@@ -14925,7 +14950,7 @@ components:
             $ref: '#/components/schemas/DatabaseMaintenanceUpdate'
         upgrades:
           type: array
-          description: Upgrades to a newer major version that ended, newest first (PostgreSQL). Empty for other engines.
+          description: Upgrades to a newer major version that ended, newest first (PostgreSQL). Empty for other engines; a Valkey upgrade is listed in `history`.
           items:
             $ref: '#/components/schemas/DatabaseVersionUpgrade'
 
@@ -14952,7 +14977,7 @@ components:
           example: PostgreSQL 18.8
         moves_to:
           type: string
-          description: The version the update moves the database to, such as `8.4`, when the database's version has reached the end of its support (MySQL 8.0 to 8.4). Empty for an update inside the version, which is every other update.
+          description: The version the update moves the database to, such as `8.4`, when the database's version has reached the end of its support (MySQL 8.0 to 8.4). For a Valkey upgrade you started (Valkey 8 to 9), `9`. Empty for an update inside the version, which is every other update.
           example: ""
         state:
           type: string
@@ -14962,7 +14987,7 @@ components:
             - `scheduled`: planned for `scheduled_for`.
             - `running`: being applied. `step_note` says the step.
             - `done`: the database runs the new build.
-            - `failed`: the update did not complete and the database went back to the build it ran before. `message` says what happened. After a failed move to another version (`moves_to`), the database can be back as it was when the move started; `message` then says the time.
+            - `failed`: the update did not complete and the database went back to the build it ran before. `message` says what happened. After a failed move to another version (`moves_to`), the database can be back as it was when the move started; `message` then says the time. After a Valkey upgrade, the database can instead stay on the new version with all its data; `message` then says so.
         step_note:
           type: string
           description: While `running`, the step in plain words, such as `Taking a backup first. Nothing has changed yet.` Empty otherwise.
@@ -15144,7 +15169,7 @@ components:
             trust it; for PostgreSQL, use it with `sslmode=verify-full`.
         public_host:
           type: string
-          description: Public hostname. Empty while public access is off.
+          description: Public hostname. Empty while public access is off or while the public address is being opened.
           example: a1b2c3d4.public.db.raffusercloud.com
         public_port:
           type: integer
@@ -15155,7 +15180,7 @@ components:
           example: 5432
         public_connection_uri:
           type: string
-          description: Ready-to-use URI for the public endpoint (includes the password only when revealed). Empty while public access is off.
+          description: Ready-to-use URI for the public endpoint (includes the password only when revealed). Empty while public access is off or while the public address is being opened.
         read_host:
           type: string
           description: Private hostname of the read address (the same hostname as `host`). PostgreSQL with read replicas, inside the VPC; empty otherwise.
@@ -15405,11 +15430,11 @@ components:
           description: RFC 3339. Earliest point in time a point-in-time restore can target (the same on every backup in the list). Empty when unknown.
         engine_version:
           type: string
-          description: Major version the backup's data is on
+          description: Major version the backup's data is on. For Valkey, the version that wrote the backup (`8` or `9`).
           example: "18"
         before_upgrade:
           type: boolean
-          description: True for a backup made before the database's last upgrade to a newer major version. It holds the older version; restoring it returns to that version.
+          description: True for a backup made before the database's last upgrade to a newer major version. It holds the older version; restoring it returns to that version. PostgreSQL only; always `false` on Valkey backups, where `engine_version` tells the version.
 
     DatabaseUser:
       type: object

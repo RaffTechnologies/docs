@@ -4,13 +4,13 @@ sidebarTitle: Upgrade PostgreSQL version
 description: Upgrade a managed PostgreSQL database to a newer major version in place, with a backup first and an automatic return to its version if the upgrade cannot complete.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 Move a PostgreSQL database to a newer major version, for example from PostgreSQL 18 to PostgreSQL 19. It stays the same database, with the same address and the same connection strings. Raff takes a backup first, and the database is offline for a short time while it upgrades. A move to a newer major version never happens automatically: you start it. Newer builds of the version you run are installed by Raff, see [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance).
 
 ## Before you start
 
-- A running PostgreSQL database. MySQL, Valkey, ClickHouse and Kafka cannot be upgraded in place.
+- A running PostgreSQL database. For Valkey, see [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version). MySQL, ClickHouse and Kafka cannot be upgraded in place.
 - A newer major version on offer for it. **Settings** shows it in **Versions and maintenance**. You can skip versions: 16 to 19 works in one upgrade.
 - A database created on or after November 19, 2026. Databases created before then run an earlier build and cannot be upgraded in place yet. In **Versions and maintenance**, their upgrade button is disabled and shows the reason.
 - To try it first, restore a backup into a new database and upgrade that copy. See [Back up and restore](/products/store/databases/quickstart-guides/back-up-and-restore). Restoring into a new database comes with paid plans.

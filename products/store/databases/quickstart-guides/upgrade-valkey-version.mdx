@@ -1,0 +1,97 @@
+---
+title: "Upgrade Valkey 8 to Valkey 9"
+sidebarTitle: Upgrade Valkey version
+description: Upgrade a managed Valkey 8 database to Valkey 9 in place to get JSON documents, with a backup first and a short restart.
+---
+
+<sub>Updated December 10, 2026</sub>
+
+Move a Valkey 8 database to Valkey 9. Valkey 9 adds JSON documents: the JSON commands such as `JSON.SET` and `JSON.GET`. It stays the same database, with the same address, users, password and data. Raff takes a backup first, then the database restarts on Valkey 9. A move to a newer major version never happens automatically: you start it. Newer builds of the version you run are installed by Raff, see [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance).
+
+## Before you start
+
+- A running Valkey 8 database. New Valkey databases are created on Valkey 9 already. The free plan can upgrade too.
+- No update, backup or other change running on it. **Settings** shows the upgrade in **Versions and maintenance**.
+- Once the database has run on Valkey 9, it cannot return to Valkey 8: Valkey 8 cannot read data that Valkey 9 has written. Check that your application works with Valkey 9 first.
+- To try it first, restore a backup into a new database and upgrade that copy. See [Back up and restore](/products/store/databases/quickstart-guides/back-up-and-restore). Restoring into a new database comes with paid plans.
+
+<Warning>
+**Terraform**: with provider version 0.4.16 or newer, raising `engine_version` on `raff_database` from `"8"` to `"9"` upgrades the database in place. Older provider versions refuse the change, and versions before 0.4.14 replace the database, which deletes its data. Update the provider first.
+</Warning>
+
+## Upgrade from the dashboard
+
+<Steps>
+  <Step title="Open Settings">
+    Open the database and go to **Settings**. In **Versions and maintenance**, the block **New version: Valkey 9** shows the newer version.
+  </Step>
+  <Step title="Start the upgrade">
+    Click **Upgrade to Valkey 9**. The dialog lists the steps.
+  </Step>
+  <Step title="Confirm">
+    Click **Upgrade now**. The status shows **Upgrading**, and **Versions and maintenance** shows the step: first taking a backup, then the restart on Valkey 9, then a check.
+  </Step>
+</Steps>
+
+When the status is **Healthy** again, the database runs Valkey 9.
+
+## Upgrade with the API
+
+Get the versions the database can take from `upgrade_versions` in [Get database](/api-reference/databases/get-database). A running Valkey 8 database has `["9"]`. Then start the upgrade:
+
+```bash
+curl -X POST https://api.rafftechnologies.com/api/v1/databases/a1b2c3d4/upgrade \
+  -H "X-API-Key: $RAFF_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"version": "9"}'
+```
+
+The call answers at once. While the upgrade runs, `status` is `resizing` and `status_message` is `Upgrading to Valkey 9`. Poll `GET /api/v1/databases/{database_id}` until `status` is `running`, then read `last_version_upgrade`:
+
+| Field | Meaning |
+|---|---|
+| `from_version`, `to_version` | `8` and `9` |
+| `state` | `done` when it is complete; `failed` when it did not complete |
+| `message` | The reason when `state` is `failed` |
+| `started_at`, `finished_at` | When it started and finished |
+
+The upgrade also shows in [Get planned updates](/api-reference/databases/get-database-maintenance) as the running update (`upcoming`, with `moves_to` `9` and the step in `step_note`), and in `history` afterwards.
+
+A `400` means `version` is missing or not one of the database's `upgrade_versions`. A `412` means the database cannot be upgraded right now; the message says why. See [Upgrade database](/api-reference/databases/upgrade-database).
+
+From the CLI: `raff database upgrade <database-id> --version 9 --wait`. See [raff database](/reference/cli/database#upgrade).
+
+## What happens during the upgrade
+
+1. **A backup.** Raff takes a backup before anything changes. It is listed in **Backups** as **Before upgrade**. Nothing changes until it is done.
+2. **A restart on Valkey 9.** A single server is offline for a short moment, usually under a minute, and seconds on a small database. With high availability, the standby moves to Valkey 9 first, then the database switches to it once, then the other server follows. Open connections are closed, and your applications reconnect.
+3. **A check.** Raff checks that the database runs Valkey 9 with the JSON commands.
+4. **A new backup**, listed in **Backups** as **After upgrade**.
+
+A planned update of the Valkey 8 database is cancelled when the upgrade starts: the upgrade brings those fixes.
+
+## If the upgrade does not go through
+
+If Valkey 9 cannot start on your data, the database returns to Valkey 8 by itself, unchanged. The reason is shown in the dashboard and in `last_version_upgrade.message` in the API.
+
+Once the database has run on Valkey 9, it stays on Valkey 9. If a later step does not complete, the database keeps running on Valkey 9 with all its data, the message says so, and Raff completes the upgrade.
+
+## Backups from before the upgrade
+
+There is no way back to Valkey 8 in place. Backups from before the upgrade stay available for the plan's backup retention, and in **Backups** each of them carries a **Valkey 8** tag. Click **Restore** on one and choose:
+
+- **Into a new database**: a new Valkey 8 database from that backup. The upgraded database keeps running on Valkey 9.
+- **Overwrite this one**: the data from that backup returns, and the database stays on Valkey 9. Everything written since that backup is lost.
+
+This differs from PostgreSQL, where restoring such a backup over the database returns it to the older version. See [Backups and point-in-time restore](/products/store/databases/concepts/backups-and-restore).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Backups and point-in-time restore" icon="lightbulb" href="/products/store/databases/concepts/backups-and-restore">
+    How backups around an upgrade work.
+  </Card>
+  <Card title="Engines" icon="lightbulb" href="/products/store/databases/concepts/engines">
+    Valkey versions on Raff.
+  </Card>
+</CardGroup>

@@ -4,7 +4,7 @@ sidebarTitle: Backups and point-in-time restore
 description: When Raff backs up managed databases, how long backups are kept, and how restore and point-in-time restore work per engine.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 Raff backs up every managed database every night and keeps the backups in Raff Object Storage, three copies each. PostgreSQL and MySQL also keep a continuous change log, so you can restore to any second, not only to last night.
 
@@ -36,6 +36,15 @@ When you [upgrade PostgreSQL to a newer major version](/products/store/databases
 
 - **Return this database to PostgreSQL 18**: the database goes back to how it was when the backup was made, at the same address. Everything written since the upgrade is lost.
 - **New database on PostgreSQL 18**: a new database on the older version. The upgraded one keeps running.
+
+### Backups around an upgrade (Valkey)
+
+When you [upgrade Valkey 8 to Valkey 9](/products/store/databases/quickstart-guides/upgrade-valkey-version), Raff also takes a backup right before it (**Before upgrade**) and one right after it (**After upgrade**). Backups taken on Valkey 8 carry a **Valkey 8** tag and are kept for the plan's usual retention. Valkey 8 cannot read data that Valkey 9 has written, so the database cannot return to Valkey 8 in place:
+
+- **Restored into a new database**, a backup from before the upgrade gives a Valkey 8 database. The upgraded one keeps running.
+- **Restored in place**, the data from that backup returns and the database stays on Valkey 9.
+
+In the API, a Valkey backup's `engine_version` tells which version wrote it; `before_upgrade` stays `false` on Valkey backups.
 
 ### Free databases
 

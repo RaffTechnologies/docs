@@ -4,7 +4,7 @@ sidebarTitle: Engines
 description: PostgreSQL, MySQL, Valkey, ClickHouse and Kafka on Raff, what each is for, versions, and what is different about each.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 10, 2026</sub>
 
 Raff runs five engines. They share the same dashboard, API, plans and billing; what differs is what each is good at and a few engine-specific details.
 
@@ -34,6 +34,7 @@ For WordPress, Laravel and apps already on MySQL. Version 8.4 LTS (Percona Serve
 The open-source, Redis-compatible in-memory store. A new database runs version 9; version 8 can still be picked at create. Any Redis client works over TLS (`rediss://`).
 
 - Version 9 has JSON documents built in: `JSON.SET`, `JSON.GET` and the other JSON commands work without any setup. Version 8 has no JSON commands.
+- Upgrade in place from 8 to 9 when you choose. There is no way back to 8 in place. See [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version).
 
 - Choose at create what happens when memory is full: **Cache** removes the least recently used keys; **Queue or data** keeps every key and refuses new writes.
 - Snapshots every night; a restore can lose up to a day of keys. A copy made from a snapshot runs the version that wrote it.
@@ -41,7 +42,7 @@ The open-source, Redis-compatible in-memory store. A new database runs version 9
 
 ### ClickHouse
 
-Column-oriented analytics: logs, events, metrics, dashboards over billions of rows. Version 25.8.
+Column-oriented analytics: logs, events, metrics, dashboards over billions of rows. Versions 26.8 LTS (default) and 26.3 LTS.
 
 - Two addresses: HTTPS (8443) for HTTP clients and drivers, native TCP (9440) for `clickhouse-client`.
 - High availability runs two replicas and a coordination service (ClickHouse Keeper). Use `Replicated*` table engines so tables are copied to both.
@@ -69,7 +70,7 @@ Event streaming between services, version 4.3 (KRaft, no ZooKeeper).
 ## Trade-offs
 
 - The engine is fixed after create. To move to another engine, create a new database and copy the data.
-- A PostgreSQL database can move to a newer major version in place; Raff never does it automatically. MySQL, Valkey, ClickHouse and Kafka keep their major version: to move, create a new database and copy the data.
+- A PostgreSQL or Valkey database can move to a newer major version in place; Raff never does it automatically. MySQL, ClickHouse and Kafka keep their major version: to move, create a new database and copy the data.
 - The free plan covers PostgreSQL, MySQL and Valkey. ClickHouse and Kafka start at their smallest paid plan.
 
 ## Related

@@ -4,7 +4,7 @@ sidebarTitle: Manage updates
 description: Set the weekly maintenance window of a managed database, postpone a planned update, or run it now, from the dashboard or the API.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 Raff updates every database to the latest build of its version in a weekly maintenance window, after a notice. Choose the window, move an update that comes at a bad time, or take it now. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance) for how updates work.
 
@@ -66,7 +66,7 @@ curl https://api.rafftechnologies.com/api/v1/databases/a1b2c3d4/maintenance \
 | `upcoming.scheduled_for`, `upcoming.last_date` | When it runs, and the latest time it can be postponed to |
 | `upcoming.postpones_left` | Postpones left, out of 3 |
 | `upcoming.expected_seconds` | How long the database is expected to refuse connections |
-| `upcoming.moves_to` | The version the update moves the database to, such as `8.4`, when its version has reached the end of its support. Empty for every other update |
+| `upcoming.moves_to` | The version the update moves the database to, such as `8.4`, when its version has reached the end of its support, or `9` while an upgrade from Valkey 8 that you started runs. Empty for every other update |
 | `history` | Updates that ran, newest first: `state` `done` or `failed`, `measured_ms` the measured interruption, `message` what happened when it failed, `started_by` `window`, `customer`, `resume` or `support` |
 
 Set the window to Tuesdays, 02:00 to 03:00 UTC:

@@ -4,7 +4,7 @@ sidebarTitle: Updates and maintenance
 description: How Raff keeps managed databases up to date with security and bug fixes, in a weekly maintenance window you choose, with notice, Postpone and Update now.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 Raff keeps every managed database on the latest build of the version it runs: security and bug fixes, for example PostgreSQL 18.7 to 18.8. Each update is announced ahead, runs in the database's weekly maintenance window, and takes a short restart. Your version stays the same and nothing in your app changes.
 
@@ -13,7 +13,7 @@ Raff keeps every managed database on the latest build of the version it runs: se
 ### What Raff updates
 
 - **Newer builds of the same version.** Fixes to the engine and the system it runs on. The major version never changes: a PostgreSQL 18 database stays on PostgreSQL 18.
-- **Not a newer major version.** That can change how your app behaves, so you start it yourself; see [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version). An upgrade also brings the latest fixes, so a planned update is no longer needed after it. The one exception is a version that no longer gets security fixes; see [When a version reaches the end of its support](#when-a-version-reaches-the-end-of-its-support).
+- **Not a newer major version.** That can change how your app behaves, so you start it yourself; see [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version) and [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version). An upgrade also brings the latest fixes, so a planned update is no longer needed after it. A Valkey upgrade cancels the planned update when it starts. The one exception is a version that no longer gets security fixes; see [When a version reaches the end of its support](#when-a-version-reaches-the-end-of-its-support).
 - **A build that restarts nothing.** When a new build changes only a tool that runs beside the database, such as the backup tool, Raff moves to it without a restart and without a notice. It is listed in the history.
 
 ### The maintenance window
