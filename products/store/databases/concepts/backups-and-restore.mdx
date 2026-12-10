@@ -4,21 +4,23 @@ sidebarTitle: Backups and point-in-time restore
 description: When Raff backs up managed databases, how long backups are kept, and how restore and point-in-time restore work per engine.
 ---
 
-<sub>Updated December 7, 2026</sub>
+<sub>Updated December 10, 2026</sub>
 
 Raff backs up every managed database every night and keeps the backups in Raff Object Storage, three copies each. PostgreSQL and MySQL also keep a continuous change log, so you can restore to any second, not only to last night.
 
 ## How it works
 
-### Per engine
+### Retention and recovery by plan
 
-| Engine | Nightly backup (02:00 to 05:00 UTC) | Kept | Restore to any second |
-|---|---|---|---|
-| **PostgreSQL** | Full backup plus continuous WAL | 30 days | Yes, paid plans |
-| **MySQL** | Full backup plus binary log | 30 days | Yes, paid plans |
-| **Valkey** | Snapshot | 30 days | No: last night's snapshot or a manual one |
-| **ClickHouse** | Full backup, plus incremental every 6 hours | 30 backups | No: backup times |
-| **Kafka** | None | | Topics are copied across brokers instead |
+| Plan & engine | Backup schedule (02:00 to 05:00 UTC) | Kept | Restore to any second (PITR) | Restore into a new database | Restore in place |
+|---|---|---|---|---|---|
+| **Paid PostgreSQL** | Nightly full + continuous WAL | 30 days | Yes | Yes | Yes |
+| **Paid MySQL** | Nightly full + continuous binary log | 30 days | Yes | Yes | Yes |
+| **Paid Valkey** | Nightly snapshot + on-disk persistence | 30 days | No (backup times) | Yes | Yes |
+| **Paid ClickHouse** | Daily full + incremental every 6 hours | 30 backups | No (backup times) | Yes | Yes |
+| **Paid Kafka** | None (replicated across 3 brokers with HA) | | No | No | No |
+| **Free PostgreSQL, MySQL, Valkey** | Nightly | 3 days | No | No | Yes |
+| **Deleted database (any engine with backups)** | Stopped at delete | 14 days | Via support only | Via support only | No |
 
 Each database has its own fixed time inside the nightly window. The first backup of a new database runs right after it starts. **Back up now** takes one at any time. If a nightly backup fails, Raff starts another one by itself; a paused database is not backed up again until it is resumed, because nothing in it changes.
 
@@ -49,6 +51,25 @@ In the API, a Valkey backup's `engine_version` tells which version wrote it; `be
 ### Free databases
 
 Free databases are backed up every night, their backups are kept 3 days, and they restore in place. Point-in-time restore and restoring into a new database come with paid plans.
+
+### Recovery walkthrough: undoing an accidental `DELETE`
+
+Suppose a bad migration or wrong `DELETE` runs at 14:32 on a paid PostgreSQL or MySQL database and you want the lost rows back without taking production offline:
+
+<Steps>
+  <Step title="Rewind into a new database">
+    Open the database's **Backups** tab, go to **Restore to a point in time**, enter `14:31` (just before the mistake), choose **Into a new database** (for example `orders-recovery`), and click **Restore**. Your production database stays online.
+  </Step>
+  <Step title="Verify the missing data">
+    Once `orders-recovery` is **Healthy** (usually about a minute), connect to it or open its **SQL** tab and check that the deleted rows or table are intact.
+  </Step>
+  <Step title="Copy the rows back or switch over">
+    Export just the affected table or rows from `orders-recovery` (`pg_dump -t ...` or `mysqldump ...`) and import them into production. If the whole database needs to go back, you can instead switch your app's connection string to `orders-recovery` or run an in-place restore on production.
+  </Step>
+  <Step title="Delete the temporary copy">
+    Once production is verified, delete `orders-recovery` so billing for the recovery copy stops.
+  </Step>
+</Steps>
 
 ## When to use it
 

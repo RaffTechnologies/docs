@@ -26,7 +26,8 @@ For WordPress, Laravel and apps already on MySQL. Version 8.4 LTS (Percona Serve
 
 - One address on port 3306.
 - High availability runs a 3-node cluster (Galera) where every node holds all data.
-- Point-in-time restore from the binary log.
+- Point-in-time restore from the binary log on paid plans.
+- Single-node plans do not force primary keys (`sql_require_primary_key` is off), so WordPress plugins and Laravel migrations run without extra work.
 - Database `defaultdb`, admin user `raffadmin`.
 
 ### Valkey
@@ -37,7 +38,7 @@ The open-source, Redis-compatible in-memory store. A new database runs version 9
 - Upgrade in place from 8 to 9 when you choose. There is no way back to 8 in place. See [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version).
 
 - Choose at create what happens when memory is full: **Cache** removes the least recently used keys; **Queue or data** keeps every key and refuses new writes.
-- Snapshots every night; a restore can lose up to a day of keys. A copy made from a snapshot runs the version that wrote it.
+- Every write is saved to disk so your queue survives a restart (BullMQ, Sidekiq, Laravel Horizon), alongside nightly snapshots kept for 30 days on paid plans (3 days on free). A copy made from a snapshot runs the version that wrote it.
 - High availability adds a standby with automatic failover (Sentinel).
 
 ### ClickHouse
