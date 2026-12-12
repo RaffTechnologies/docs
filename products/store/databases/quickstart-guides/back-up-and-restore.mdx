@@ -4,9 +4,9 @@ sidebarTitle: Back up and restore
 description: Take an on-demand backup, restore a backup into a new database or over the current one, and restore PostgreSQL or MySQL to any second.
 ---
 
-<sub>Updated November 17, 2026</sub>
+<sub>Updated December 12, 2026</sub>
 
-Raff backs up every database every night, between 02:00 and 05:00 UTC. You can also take a backup at any time, restore a backup into a new database while the original keeps running, or overwrite the database with an older state. PostgreSQL and MySQL on paid plans restore to any second in the last 30 days.
+Raff backs up every database every night, between 02:00 and 05:00 UTC. You can also take a backup at any time, restore a backup into a new database while the original keeps running, or overwrite the database with an older state. Paid plans include 7 days of retention and let you choose 14, 30, 60, or 90 days from the **Backups** tab with zero downtime; PostgreSQL and MySQL on paid plans restore to any second within their retention window.
 
 ## Before you start
 
@@ -35,18 +35,38 @@ Open the database, go to **Backups** and click **Back up now**. It appears in th
 
 <Steps>
   <Step title="Pick the moment">
-    In **Restore to a point in time**, use **Rewind to** (**20 minutes ago**, **1 hour ago**, **Yesterday**), the slider, or type a time in **Restore to**. Times are in your local time.
+    Under **Point-in-time recovery**, use **20m ago**, **1h ago**, **Yesterday**, or **Latest**, drag the slider, or type a time in **Target** (your local time).
   </Step>
   <Step title="Choose where and restore">
-    Choose **Into a new database** or **Overwrite this one**, then click **Restore**.
+    Click **Restore...**, choose **Into a new database** or **Overwrite this one**, and confirm.
   </Step>
 </Steps>
 
-You can restore to any second since the oldest backup kept, shown as **Restore to any second since...** at the top of the tab.
+You can restore to any second since the start of your continuous recovery window shown at the top of the tab.
+
+## Download a backup or dump
+
+Both Free and Paid databases can download portable files from the **Backups** tab (available for PostgreSQL, MySQL, Valkey, and ClickHouse).
+
+- **PostgreSQL and MySQL**: click **Prepare dump** at the top of the **Backups** tab. Raff streams a portable `pg_dump` (`.dump`) or gzipped `mysqldump` (`.sql.gz`) file and starts the download automatically when ready (you can also click **Download** under **Downloads** anytime within 24 hours).
+- **Valkey**: click **Download .rdb** on any completed snapshot row to download its `.rdb` file immediately.
+- **ClickHouse**: click **Prepare .tar.gz** on any completed snapshot row to pack it into a `.tar.gz` archive; the download starts automatically when ready, or click **Download** under **Downloads**.
+
+Exported files are kept for 24 hours. Each download link is valid for 15 minutes; click **Download** again any time within 24 hours for a fresh link.
+
+To restore a downloaded dump locally or on another provider:
+
+```bash
+# PostgreSQL (.dump)
+pg_restore --no-owner --no-acl -d postgres://user:pass@host:5432/dbname backup.dump
+
+# MySQL (.sql.gz)
+gunzip -c backup.sql.gz | mysql -h host -u user -p dbname
+```
 
 ## Free databases
 
-Free databases are backed up every night and can be restored over themselves. Restoring into a new database and point-in-time restore come with paid plans.
+Free databases are backed up every night, can be restored over themselves, and can download portable backups and dumps. Restoring into a new database and point-in-time restore come with paid plans.
 
 ## Do it from your tools
 

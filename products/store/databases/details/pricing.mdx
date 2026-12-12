@@ -4,9 +4,9 @@ sidebarTitle: Pricing
 description: Every Raff managed database plan with its monthly price, high availability, read replica and extra storage prices.
 ---
 
-<sub>Updated November 17, 2026</sub>
+<sub>Updated December 12, 2026</sub>
 
-Prices are in USD per database per month, region US East. The free plan has half a vCPU; free databases created before December 4, 2026 keep 1 vCPU and 1 GB (Valkey: 1 vCPU and 512 MB). Backups, monitoring, TLS and traffic are included; there are no egress charges. Pay-as-you-go accounts pay the same by the hour, up to the monthly price. See [Billing model](/products/store/databases/concepts/billing-model).
+Prices are in USD per database per month, region US East. The free plan has half a vCPU; free databases created before December 4, 2026 keep 1 vCPU and 1 GB (Valkey: 1 vCPU and 512 MB). 7-day automated backups (3 days on free plans), monitoring, TLS and traffic are included; there are no egress charges. Pay-as-you-go accounts pay the same by the hour, up to the monthly price. See [Billing model](/products/store/databases/concepts/billing-model).
 
 ## Add-ons
 
@@ -17,6 +17,13 @@ Prices are in USD per database per month, region US East. The free plan has half
 | High availability | +140% of the plan (3 nodes) | Kafka |
 | Read replica | The plan price, per replica | PostgreSQL |
 | Extra storage | \$0.15 per GB per month, in 10 GB steps | All paid plans |
+| Backup retention (7 days) | Included (\$0.00/GB/month) | PostgreSQL, MySQL, Valkey, ClickHouse (paid) |
+| Backup retention (14 days) | \$0.05 per GB per month | PostgreSQL, MySQL, Valkey, ClickHouse (paid) |
+| Backup retention (30 days) | \$0.10 per GB per month | PostgreSQL, MySQL, Valkey, ClickHouse (paid) |
+| Backup retention (60 days) | \$0.18 per GB per month | PostgreSQL, MySQL, Valkey, ClickHouse (paid) |
+| Backup retention (90 days) | \$0.25 per GB per month | PostgreSQL, MySQL, Valkey, ClickHouse (paid) |
+
+Extended backup retention is billed on provisioned disk size (`storage_gb`). Free plans keep backups for 3 days at no charge, and Kafka keeps no backups.
 
 ## PostgreSQL
 

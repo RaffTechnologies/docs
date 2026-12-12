@@ -18,7 +18,7 @@ If you want to keep running MySQL without rewriting your app for PostgreSQL, you
 | **Version** | MySQL 8.4 LTS (Percona Server) | MySQL 8.4 LTS (Percona Server) |
 | **Compute & storage** | 0.5 vCPU, 512 MB RAM, 2 GB storage | 1 vCPU, 1 GB RAM, 25 GB storage |
 | **Idle pause** | Pauses after 7 days without connections; data kept, resumes in about a minute | Never pauses |
-| **Backups** | Nightly, kept 3 days | Nightly + continuous binlogs (point-in-time restore), kept 30 days |
+| **Backups** | Nightly, kept 3 days | Nightly + continuous binlogs (point-in-time restore), kept 7 to 90 days |
 | **Primary keys required** | No (single-node plans do not force `sql_require_primary_key`) | No on single-node plans |
 
 If your Aiven free MySQL holds under 2 GB and occasional idle pause is fine (side projects, staging, bots, personal apps), the Raff Free plan fits directly. If your app needs 24/7 uptime without idle pauses, point-in-time restore, or more than 2 GB of storage, pick the \$7.99/month plan (or upgrade from Free to Paid later in one click without changing your address).

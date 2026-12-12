@@ -44,7 +44,7 @@ Hostnames: `<database_id>.db.raffusercloud.com` (private, in your VPC) and `<dat
 | Allowlist | 20 IPv4 entries | Empty allows any address |
 | Database users | 20 per database | PostgreSQL, MySQL, ClickHouse |
 | Read replicas | Up to 5 | PostgreSQL. One read address for all replicas of a database |
-| Backups | Nightly, between 02:00 and 05:00 UTC, kept 30 days (free plan: 3 days) | Plus on-demand |
+| Backups | Nightly, between 02:00 and 05:00 UTC, kept 7 to 90 days (7 days included on paid plans; free plan: 3 days) | Plus on-demand |
 | Backups after delete | 14 days | Restore through support |
 | Major version upgrades | PostgreSQL and Valkey, in place, started by you | PostgreSQL: several versions in one upgrade (16 to 19); not for databases created before November 19, 2026 yet. Valkey: 8 to 9, no way back to 8 in place. Not for MySQL, ClickHouse or Kafka. Cannot be scheduled for later. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version) and [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version) |
 | Planned updates | Newer builds of the same version, in a weekly one-hour window | Notice 7 days (free plan 3 days, critical security fix 24 hours). Postpone up to 3 times, until 14 days after the first date (security fix: 3 days after the notice). Window set by you or picked by Raff; free plan: picked by Raff. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance) |

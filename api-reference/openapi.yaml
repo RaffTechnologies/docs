@@ -4657,6 +4657,10 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/DatabaseStoragePricing'
+                  backup_retention_pricing:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DatabaseBackupRetentionPricing'
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -4869,9 +4873,10 @@ paths:
         - **Plan**: the new plan must be the same engine. Its included storage sets a floor: storage never shrinks below the new tier's allotment.
         - **Storage**: `storage_gb` can only grow. Omit (or `0`) to keep the current size.
         - **High availability**: set `set_ha: true` and put the desired state in `has_ha`. When `set_ha` is `false` or omitted, HA is unchanged. MySQL high availability is chosen at create: turning it on for a MySQL database without it returns `400`. A MySQL database with high availability can only move to a plan whose `ha_available` is `true` (ask `GET /api/v1/databases/plans?database_id=...`); otherwise the change returns `412` and nothing is changed.
-        - **Read replicas**: `replica_count` is always applied: pass your current count when you are not changing it. PostgreSQL only, 0 to 5; other engines reject a count above 0.
+        - **Read replicas**: `replica_count` is PostgreSQL only, 0 to 5; omit to leave unchanged (other engines reject a count above 0).
+        - **Backup retention**: `backup_retention_days` sets how long automated backups are kept (`7`, `14`, `30`, `60`, or `90` days on paid PostgreSQL, MySQL, Valkey, and ClickHouse databases; `7` days is included, longer windows are billed per GB of `storage_gb`). Changes apply with zero downtime.
 
-        A free database can only move to a paid plan; its size is fixed. The database restarts briefly for plan, high availability and replica changes; growing storage needs no restart. Poll `GET /api/v1/databases/{database_id}` until `status` is back to `running`.
+        A free database can only move to a paid plan; its size is fixed. The database restarts briefly for plan, high availability and replica changes; growing storage and changing backup retention need no restart. Poll `GET /api/v1/databases/{database_id}` until `status` is back to `running`.
 
         ## Billing
 
@@ -5655,6 +5660,123 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+
+  /api/v1/databases/{database_id}/backups/exports:
+    get:
+      tags:
+        - Managed Databases
+      summary: List backup exports
+      description: |
+        List recent downloadable backup exports and portable logical dumps for the database (kept 24 hours).
+      operationId: listDatabaseBackupExports
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      responses:
+        '200':
+          description: Recent backup exports
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  exports:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DatabaseBackupExport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags:
+        - Managed Databases
+      summary: Create backup export
+      description: |
+        Start a downloadable backup export or portable logical dump. Available on both Free and Paid plans for PostgreSQL (`pg_dump` `.dump`), MySQL (`mysqldump` `.sql.gz`), Valkey (instant `.rdb` signed download), and ClickHouse (`.tar.gz` backup archive). Pass `backup_id` for ClickHouse (required) or Valkey (optional; defaults to latest snapshot). Temporary files are kept 24 hours; download URLs are signed for 15 minutes. At most one export runs per database at a time. Kafka is refused.
+      operationId: createDatabaseBackupExport
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                backup_id:
+                  type: string
+                  format: uuid
+                  description: Required for ClickHouse; optional for Valkey (defaults to latest completed snapshot); ignored for PostgreSQL and MySQL live dumps.
+      responses:
+        '201':
+          description: Export started (`running`) or ready immediately (`completed` with `download_url` for Valkey)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  export:
+                    $ref: '#/components/schemas/DatabaseBackupExport'
+                  download_url:
+                    type: string
+                    description: Present immediately for Valkey `.rdb` exports (15-minute signed HTTPS URL)
+                  download_expires_at:
+                    type: string
+                    description: RFC 3339 expiry time of `download_url`
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: Database not running, another export is already running, or no completed backup exists yet
+
+  /api/v1/databases/{database_id}/backups/exports/{export_id}/download:
+    get:
+      tags:
+        - Managed Databases
+      summary: Get backup export download URL
+      description: |
+        Generate a fresh 15-minute signed HTTPS download URL for a completed, unexpired backup export.
+      operationId: getDatabaseBackupExportDownload
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+        - name: export_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Fresh signed download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  export:
+                    $ref: '#/components/schemas/DatabaseBackupExport'
+                  download_url:
+                    type: string
+                    description: "15-minute signed HTTPS URL with `Content-Disposition: attachment`"
+                  download_expires_at:
+                    type: string
+                    description: RFC 3339 expiry time of `download_url`
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: Export is not completed or has expired
 
   /api/v1/databases/{database_id}/resume:
     post:
@@ -12011,6 +12133,24 @@ components:
           description: Maximum storage in GB
           example: 10000
 
+    DatabaseBackupRetentionPricing:
+      type: object
+      description: Automated backup retention tier and per-GB pricing for one engine.
+      properties:
+        engine:
+          $ref: '#/components/schemas/DatabaseEngine'
+        retention_days:
+          type: integer
+          enum: [7, 14, 30, 60, 90]
+          example: 30
+        price_per_gb_month:
+          type: number
+          description: Monthly surcharge per GB of provisioned disk (`storage_gb`)
+          example: 0.10
+        price_per_gb_hour:
+          type: number
+          description: Hourly pay-as-you-go surcharge per GB of provisioned disk
+
     K8sNodePlan:
       type: object
       required:
@@ -14760,6 +14900,13 @@ components:
             - $ref: '#/components/schemas/DatabaseVersionUpgrade'
           nullable: true
           description: The most recent upgrade to a newer major version, or null if there never was one.
+        backup_retention_days:
+          type: integer
+          description: Automated backup retention window in days (`0` for Kafka, `3` on the free plan, or `7`, `14`, `30`, `60`, `90` on paid plans).
+          example: 7
+        backup_retention_grandfathered:
+          type: boolean
+          description: True for legacy paid databases created before configurable retention that keep 30-day backups at $0/mo until retention is changed.
         created_at:
           type: string
           format: date-time
@@ -14862,6 +15009,11 @@ components:
           description: |
             PostgreSQL only. Extensions to turn on before the database is marked running, so it is ready for them the moment you connect. Allowed: `vector` (AI embeddings), `postgis`, `pg_cron`, `pg_trgm`, `pg_stat_statements`, `hstore`, `uuid-ossp`, `citext`, `ltree`, `pgcrypto`, `unaccent`. Other engines or other names are refused with 400. Any other extension the image ships can be turned on later with the extensions endpoint.
           example: ["vector"]
+        backup_retention_days:
+          type: integer
+          enum: [7, 14, 30, 60, 90]
+          default: 7
+          description: Automated backup retention window in days for paid PostgreSQL, MySQL, Valkey, and ClickHouse databases (`7` days is included at $0; `14`/`30`/`60`/`90` are billed per GB of `storage_gb`). Omit for defaults (`7` paid, `3` free, `0` Kafka).
 
     UpdateDatabaseRequest:
       type: object
@@ -14891,7 +15043,11 @@ components:
           description: Desired high availability state. Only applied when `set_ha` is `true`.
         replica_count:
           type: integer
-          description: Desired read replica count. Always applied — pass your current count when not changing it. PostgreSQL only.
+          description: Desired read replica count. Omit (or `-1`) to leave unchanged. PostgreSQL only.
+        backup_retention_days:
+          type: integer
+          enum: [7, 14, 30, 60, 90]
+          description: New automated backup retention window in days (paid PostgreSQL, MySQL, Valkey, ClickHouse only). Applied with zero downtime.
 
     UpgradeDatabaseRequest:
       type: object
@@ -15435,6 +15591,49 @@ components:
         before_upgrade:
           type: boolean
           description: True for a backup made before the database's last upgrade to a newer major version. It holds the older version; restoring it returns to that version. PostgreSQL only; always `false` on Valkey backups, where `engine_version` tells the version.
+
+    DatabaseBackupExport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Export identifier
+        database_id:
+          type: string
+          format: uuid
+          description: Database this export belongs to
+        backup_id:
+          type: string
+          description: Source backup ID when exporting a discrete backup (Valkey or ClickHouse); empty for live logical dumps
+        engine:
+          type: string
+          enum: [postgres, mysql, valkey, clickhouse]
+        format:
+          type: string
+          enum: [pg_dump, mysqldump, rdb, clickhouse_tar]
+          description: "`pg_dump` = PostgreSQL custom dump (`.dump`); `mysqldump` = gzipped MySQL SQL dump (`.sql.gz`); `rdb` = Valkey RDB snapshot (`.rdb`); `clickhouse_tar` = packed ClickHouse backup (`.tar.gz`)"
+        status:
+          type: string
+          enum: [pending, running, completed, failed, expired]
+        filename:
+          type: string
+          example: orders-db-20261211-120000.dump
+        size_bytes:
+          type: integer
+          description: Final file size in bytes (0 while running)
+        error:
+          type: string
+          description: Plain error message when status is `failed`
+        created_at:
+          type: string
+          description: RFC 3339 creation time
+        completed_at:
+          type: string
+          description: RFC 3339 completion time (empty while running)
+        expires_at:
+          type: string
+          description: RFC 3339 expiry time (24 hours after creation)
 
     DatabaseUser:
       type: object

@@ -4,7 +4,7 @@ sidebarTitle: Backups and point-in-time restore
 description: When Raff backs up managed databases, how long backups are kept, and how restore and point-in-time restore work per engine.
 ---
 
-<sub>Updated December 10, 2026</sub>
+<sub>Updated December 12, 2026</sub>
 
 Raff backs up every managed database every night and keeps the backups in Raff Object Storage, three copies each. PostgreSQL and MySQL also keep a continuous change log, so you can restore to any second, not only to last night.
 
@@ -14,15 +14,15 @@ Raff backs up every managed database every night and keeps the backups in Raff O
 
 | Plan & engine | Backup schedule (02:00 to 05:00 UTC) | Kept | Restore to any second (PITR) | Restore into a new database | Restore in place |
 |---|---|---|---|---|---|
-| **Paid PostgreSQL** | Nightly full + continuous WAL | 30 days | Yes | Yes | Yes |
-| **Paid MySQL** | Nightly full + continuous binary log | 30 days | Yes | Yes | Yes |
-| **Paid Valkey** | Nightly snapshot + on-disk persistence | 30 days | No (backup times) | Yes | Yes |
-| **Paid ClickHouse** | Daily full + incremental every 6 hours | 30 backups | No (backup times) | Yes | Yes |
+| **Paid PostgreSQL** | Nightly full + continuous WAL | 7 days (up to 90 days) | Yes | Yes | Yes |
+| **Paid MySQL** | Nightly full + continuous binary log | 7 days (up to 90 days) | Yes | Yes | Yes |
+| **Paid Valkey** | Nightly snapshot + on-disk persistence | 7 days (up to 90 days) | No (backup times) | Yes | Yes |
+| **Paid ClickHouse** | Daily full + incremental every 6 hours | 7 days (up to 90 days, 4/day) | No (backup times) | Yes | Yes |
 | **Paid Kafka** | None (replicated across 3 brokers with HA) | | No | No | No |
 | **Free PostgreSQL, MySQL, Valkey** | Nightly | 3 days | No | No | Yes |
 | **Deleted database (any engine with backups)** | Stopped at delete | 14 days | Via support only | Via support only | No |
 
-Each database has its own fixed time inside the nightly window. The first backup of a new database runs right after it starts. **Back up now** takes one at any time. If a nightly backup fails, Raff starts another one by itself; a paused database is not backed up again until it is resumed, because nothing in it changes.
+Each database has its own fixed time inside the nightly window. Paid PostgreSQL, MySQL, Valkey, and ClickHouse databases include 7 days of retention and can be changed anytime to 14, 30, 60, or 90 days on the **Backups** tab without restarting the database (see [Pricing](/products/store/databases/details/pricing#add-ons)). The first backup of a new database runs right after it starts. **Back up now** takes one at any time. If a nightly backup fails, Raff starts another one by itself; a paused database is not backed up again until it is resumed, because nothing in it changes.
 
 ### Restore into a new database
 
@@ -50,7 +50,20 @@ In the API, a Valkey backup's `engine_version` tells which version wrote it; `be
 
 ### Free databases
 
-Free databases are backed up every night, their backups are kept 3 days, and they restore in place. Point-in-time restore and restoring into a new database come with paid plans.
+Free databases are backed up every night, their backups are kept 3 days, and they restore in place. Point-in-time restore and restoring into a new database come with paid plans. Both Free and Paid databases can download portable backups and dumps.
+
+### Download a backup or dump
+
+Every engine with backups (PostgreSQL, MySQL, Valkey, and ClickHouse) supports downloading a portable file you can store off-platform or restore anywhere, on both Free and Paid plans:
+
+| Engine | What you download | Format | Restore anywhere with |
+|---|---|---|---|
+| **PostgreSQL** | Portable live dump (reads from a standby when HA or replicas exist) | `.dump` (`pg_dump --format=custom`) | `pg_restore --no-owner --no-acl -d <db> file.dump` |
+| **MySQL** | Portable live dump (consistent single-transaction snapshot) | `.sql.gz` (`mysqldump \| gzip`) | `gunzip -c file.sql.gz \| mysql <db>` |
+| **Valkey** | Completed nightly or manual snapshot (instant download) | `.rdb` | Standard Valkey or Redis RDB file |
+| **ClickHouse** | Completed nightly or manual backup packed as one archive | `.tar.gz` | `clickhouse-backup` |
+
+Temporary exported files are stored in Raff Object Storage for **24 hours** and then removed automatically. Every download link is a signed HTTPS URL valid for **15 minutes** (you can request a fresh link as long as the export has not expired). At most one export runs per database at a time.
 
 ### Recovery walkthrough: undoing an accidental `DELETE`
 
