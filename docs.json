@@ -496,7 +496,8 @@
                     "pages": [
                       "products/manage/team-projects/quickstart-guides/invite-member",
                       "products/manage/team-projects/quickstart-guides/change-role",
-                      "products/manage/team-projects/quickstart-guides/remove-member"
+                      "products/manage/team-projects/quickstart-guides/remove-member",
+                      "products/manage/team-projects/quickstart-guides/choose-who-gets-emails"
                     ]
                   },
                   {

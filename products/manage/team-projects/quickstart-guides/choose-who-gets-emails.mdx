@@ -1,0 +1,73 @@
+---
+title: "Choose who gets which email"
+description: Send billing emails to your finance person, server alerts to your operations team and security emails to you, from one grid in Team & Access
+---
+
+<sub>Updated December 14, 2026</sub>
+
+Raff sends seven kinds of email: Billing, Security, Support, Servers, Managed services, Backups, and Maintenance and incidents. The **Notifications** tab in **Team & Access** shows who gets each kind: one row per kind, one column per person on your team.
+
+- **Owners and admins** can change it (`account.settings.manage`).
+- **Anyone who can view account settings** can see it (`account.settings.view`). Members who only belong to a project don't have the tab.
+
+## Who gets each kind before you change anything
+
+| Kind | Goes to |
+|---|---|
+| Billing | The Owner and members with the Billing role. Invoices, payment problems and suspension notices also go to your billing email. |
+| Security | The Owner, and the member the email is about |
+| Support | The person who opened the conversation, and the Owner |
+| Servers, Managed services, Backups, Maintenance and incidents | The Owner, admins, and the members of the resource's project |
+
+In a row nobody has changed, each person also decides for themselves: they switch its optional emails on or off in their own **Settings → Notifications**.
+
+## Change a row
+
+1. Open **Team & Access**, then **Notifications**.
+2. Tick a person to send them that kind of email, or untick them to stop it. The change saves at once.
+
+- **Servers, Managed services, Backups and Maintenance**: a ticked person gets these only for the projects they can open. A member of one project never gets emails about another.
+- **Billing and Security** always keep at least one person. You can't remove the last tick in those rows until you tick someone else.
+- **To undo**, open the **...** menu at the end of the row and click **Reset to default**. The row goes back to the table above, and each person's own switch counts again.
+
+On a phone, the grid shows one block per kind of email.
+
+## Once you change a row, the tick decides
+
+- **A ticked person gets every email of that kind**, the optional ones too.
+- **They can't switch it off in their own Settings.** Their switch shows **Your team chooses who gets these.** To stop their emails, an Owner or Admin unticks them.
+- **Emails with their own switch** keep it, even in a changed row: Raff Guardian's reports and warnings, and the notice that a new database version is available.
+
+Required emails, such as invoices, payment problems, security changes, support replies and failed installs, always go out. Nobody can switch them off, the Owner included. To send them to someone else, change the ticks.
+
+## Send to an address outside your team
+
+1. In the **Other email** cell of a row, click **+ Add**.
+2. Type the address, such as `finance@company.com`.
+
+Raff emails that address a confirm link first. Until someone opens the link, the address shows **waiting** and gets nothing. Each kind of email takes up to 3 extra addresses.
+
+- **To remove an address**, click the **×** next to it. Many emails also carry a **Stop these emails** link, which removes the address the same way.
+- **An address of someone on your team** can't be added here. Tick that person instead.
+
+## What the grid never changes
+
+- **The bell in the dashboard** still shows each notification to everyone who can see the resource. The grid decides email only.
+- **The person a security email is about** always gets it, for example the member whose API key was created.
+- **The person who opened a support conversation** always gets its replies.
+- **Your billing email** (set in **Billing**) always gets invoices, payment problems and suspension notices.
+- **Required emails always reach someone.** If every ticked person in a row leaves the team, the Owner gets those emails again.
+
+## Related
+
+<CardGroup cols={3}>
+  <Card title="Change or remove a member's role" icon="user-gear" href="/products/manage/team-projects/quickstart-guides/change-role">
+    Who can open which project.
+  </Card>
+  <Card title="Invite a member" icon="user-plus" href="/products/manage/team-projects/quickstart-guides/invite-member">
+    Add a teammate who can then get emails.
+  </Card>
+  <Card title="Permissions matrix" icon="table" href="/products/manage/team-projects/details/permissions-matrix">
+    Who can see and change account settings.
+  </Card>
+</CardGroup>
