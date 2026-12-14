@@ -81,6 +81,8 @@ tags:
     description: Create and manage API keys for programmatic access
   - name: Invitations
     description: Create and cancel email-based invitations to join the account or a project
+  - name: Notification Emails
+    description: Choose which team members and extra addresses get each kind of email
 
 paths:
   /health:
@@ -4551,6 +4553,107 @@ paths:
                 $ref: '#/components/schemas/SuccessResponse'
         '404':
           $ref: '#/components/responses/NotFound'
+
+  /api/v1/notifications/routes:
+    get:
+      tags:
+        - Notification Emails
+      summary: List email routes
+      description: |
+        Who gets each kind of email in the account: the team members, one row per kind with the people ticked and any extra addresses. A kind nobody has changed (`customised` false) lists the people its default rule sends to.
+
+        Needs `account.settings.view`.
+      operationId: listNotificationEmailRoutes
+      responses:
+        '200':
+          description: The account's people and one row per kind of email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationEmailRoutes'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Missing `account.settings.view`
+
+  /api/v1/notifications/routes/{category}:
+    put:
+      tags:
+        - Notification Emails
+      summary: Set email routes
+      description: |
+        Send one kind of email to exactly these team members and extra addresses. From then on the ticks decide: a listed member gets that kind's optional emails too and can't turn them off in their own settings. Emails with their own switch (Raff Guardian reports and warnings, new database versions) keep it.
+
+        An extra address gets a confirm email first and nothing else until the link in it is opened (`confirmed` false until then). At most 3 extra addresses per kind. `billing` and `security` keep at least one member. For `servers`, `managed_services`, `backups` and `maintenance`, a member gets emails only about projects they can open.
+
+        Needs `account.settings.manage`.
+      operationId: setNotificationEmailRoutes
+      parameters:
+        - name: category
+          in: path
+          required: true
+          description: The kind of email
+          schema:
+            $ref: '#/components/schemas/NotificationEmailCategory'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetNotificationEmailRoutesRequest'
+            example:
+              user_ids: ["7c1d2a9e-3b4f-4e61-9a0b-5d8e2f1c3b47"]
+              emails: ["finance@company.com"]
+      responses:
+        '200':
+          description: The routes after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationEmailRoutes'
+        '400':
+          description: Unknown kind of email, a user who is not a member, no member left in `billing` or `security`, an invalid address, an address that belongs to a member (send their user ID instead), or more than 3 extra addresses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Missing `account.settings.manage`
+    delete:
+      tags:
+        - Notification Emails
+      summary: Reset email routes
+      description: |
+        Give one kind of email back its default recipients. Its extra addresses are removed, and each member's own settings decide its optional emails again.
+
+        Needs `account.settings.manage`.
+      operationId: resetNotificationEmailRoutes
+      parameters:
+        - name: category
+          in: path
+          required: true
+          description: The kind of email
+          schema:
+            $ref: '#/components/schemas/NotificationEmailCategory'
+      responses:
+        '200':
+          description: The routes after the reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationEmailRoutes'
+        '400':
+          description: Unknown kind of email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Missing `account.settings.manage`
 
   /api/v1/projects/{id}/invitations:
     post:
@@ -12896,6 +12999,99 @@ components:
           type: string
           enum: [active, suspended]
           description: Set `active` to re-enable a suspended member, or `suspended` to disable. `pending` cannot be set directly — that's reserved for invitation flow.
+
+    NotificationEmailCategory:
+      type: string
+      description: A kind of email
+      enum: [billing, security, support, servers, managed_services, backups, maintenance]
+
+    NotificationEmailRoutes:
+      type: object
+      properties:
+        success:
+          type: boolean
+        people:
+          type: array
+          description: Account members by join date, then members of projects only
+          items:
+            type: object
+            properties:
+              user_id:
+                type: string
+                format: uuid
+              email:
+                type: string
+              name:
+                type: string
+              account_role:
+                type: string
+                description: The member's account role, such as `owner`, `admin` or `billing`; empty for a member of projects only
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationEmailRoute'
+
+    NotificationEmailRoute:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/NotificationEmailCategory'
+        label:
+          type: string
+          example: Billing
+        description:
+          type: string
+        customised:
+          type: boolean
+          description: true once someone changed this kind; false while it follows its default rule
+        keeps_person:
+          type: boolean
+          description: true when at least one member must stay (`billing`, `security`)
+        project_based:
+          type: boolean
+          description: true when a member gets these only for projects they can open
+        user_ids:
+          type: array
+          description: The members who get this kind of email
+          items:
+            type: string
+            format: uuid
+        emails:
+          type: array
+          description: Extra addresses outside the team
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+              confirmed:
+                type: boolean
+                description: false until the link in the confirm email is opened; an unconfirmed address gets nothing
+        billing_email:
+          type: string
+          description: For `billing`, the account's billing email, which always gets invoices and payment problems; empty otherwise
+        has_optional:
+          type: boolean
+          description: true when this kind has optional emails that a member's own settings decide while the row is unchanged
+
+    SetNotificationEmailRoutesRequest:
+      type: object
+      required:
+        - user_ids
+      properties:
+        user_ids:
+          type: array
+          description: The members who get this kind of email. Replaces the current list.
+          items:
+            type: string
+            format: uuid
+        emails:
+          type: array
+          maxItems: 3
+          description: Extra addresses outside the team. Replaces the current list; a new address gets a confirm email.
+          items:
+            type: string
+            format: email
 
     ProjectMember:
       type: object

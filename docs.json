@@ -1148,6 +1148,14 @@
                       "api-reference/invitations/create-project-invitation",
                       "api-reference/invitations/cancel-invitation"
                     ]
+                  },
+                  {
+                    "group": "Notification Emails",
+                    "pages": [
+                      "api-reference/notification-emails/list-email-routes",
+                      "api-reference/notification-emails/set-email-routes",
+                      "api-reference/notification-emails/reset-email-routes"
+                    ]
                   }
                 ]
               }

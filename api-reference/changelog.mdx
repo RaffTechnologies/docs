@@ -3,7 +3,7 @@ title: "API Changelog"
 description: "Track all changes to the Raff API"
 ---
 
-<sub>Updated December 10, 2026</sub>
+<sub>Updated December 14, 2026</sub>
 
 # API Changelog
 
@@ -14,6 +14,12 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 ---
 
 ## v1.0.0 (Beta)
+
+### December 14, 2026
+
+**Team & Access: API**
+
+- 🟢 **Added**: choose who gets each kind of email. [List email routes](/api-reference/notification-emails/list-email-routes) shows the team members and extra addresses per kind (`billing`, `security`, `support`, `servers`, `managed_services`, `backups`, `maintenance`); [Set email routes](/api-reference/notification-emails/set-email-routes) sends one kind to exactly the members and up to 3 confirmed addresses you list; [Reset email routes](/api-reference/notification-emails/reset-email-routes) gives it back its default recipients. Needs `account.settings.view` to read and `account.settings.manage` to change.
 
 ### December 10, 2026
 
