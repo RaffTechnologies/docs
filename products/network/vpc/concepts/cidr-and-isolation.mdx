@@ -3,9 +3,9 @@ title: VXLAN, CIDR, and isolation
 description: How Raff VPCs are isolated — every VPC is its own VXLAN segment with a unique VNI, which is why two VPCs can use the same CIDR and still never see each other
 ---
 
-<sub>Updated November 7, 2026</sub>
+<sub>Updated November 23, 2026</sub>
 
-A Raff VPC is a **VXLAN segment**. That's the one fact that explains everything else on this page — the CIDR rules, the overlap behavior, the MTU, the per-region scope. Read this once and the rest of the product makes sense.
+A Raff VPC is a **VXLAN segment**. That's the one fact that explains everything else on this page — the CIDR rules, the overlap behavior, the MTU, how one VPC spans regions. Read this once and the rest of the product makes sense.
 
 ## What VXLAN is
 
@@ -13,7 +13,7 @@ A Raff VPC is a **VXLAN segment**. That's the one fact that explains everything 
 
 Two VMs on the same physical host, two VMs on different hosts, two VMs in different racks — all of them only see traffic carrying their VPC's VNI. The hypervisor drops everything else before it ever reaches the guest.
 
-That 24-bit VNI gives you ~16 million distinct private networks per region. No two VPCs on Raff share a VNI, ever.
+That 24-bit VNI gives you ~16 million distinct private networks. No two VPCs on Raff share a VNI, ever.
 
 ## Why this matters: CIDR overlap is a non-issue
 
@@ -67,9 +67,9 @@ CIDRs must fall inside a private IPv4 block (RFC 1918) or the carrier-grade NAT 
 
 Public IP ranges are rejected at create time. The validator also enforces that the CIDR is correctly aligned — `192.168.1.50/20` is invalid because `/20` starts on a 16-bit boundary; the correct form is `192.168.0.0/20`.
 
-## Region scope and the gateway
+## Regions and the gateway
 
-A VPC lives in **exactly one region**. VMs from another region cannot join it; the VXLAN layer is bounded by the regional underlay.
+A VPC can hold VMs from **every region**. The VXLAN layer runs on one private network that links the US East and EU Central datacenters, so a US and a German VM in one VPC reach each other directly. Between the two regions a round trip takes about 89 ms, and one connection carries about 270 Mbps (about 1 Gbps with several in parallel).
 
 Every VPC has a **gateway** address, `.1`. Each server gets exactly one default route:
 
@@ -99,7 +99,7 @@ To set expectations against AWS-style features:
 | Feature | On Raff? |
 |---|---|
 | **Load balancer as a service** | **Coming soon**: shown under the **Services** tab |
-| **Cross-region VPC** | No — each VPC is regional |
+| **Cross-region VPC** | Yes: one VPC holds VMs of every region |
 | **Transit gateway** | Not available; build a hub VM if you need a star topology |
 | **Custom route tables** | Not exposed; the gateway handles default routing |
 | **VPC endpoints / PrivateLink** | Not today; same-region traffic to Object Storage and Kubernetes is already on the private network |

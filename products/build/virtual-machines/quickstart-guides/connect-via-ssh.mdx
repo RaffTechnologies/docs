@@ -11,11 +11,11 @@ Once a Linux VM is `active`, you have three ways to connect:
 |---|---|---|
 | **Browser terminal** | In the dashboard | One-off checks; no client install |
 | **Direct SSH** | Your machine (terminal or PuTTY) | Daily use, scripts, file transfer |
-| **VNC console** | In the dashboard | Fallback when networking is broken or the VM has no public IP |
+| **VNC console** | In the dashboard | Fallback when networking is broken or the VM has no way out (no public IP and no VPC gateway) |
 
 The dashboard's **Console** button picks the right in-app option automatically:
-- **Public IPv4 exists and SSH not disabled** → SSH browser terminal opens.
-- **No public IPv4, or SSH disabled** → VNC console opens instead.
+- **Public IPv4, or a VPC with a router or firewall appliance, and SSH not disabled** → SSH browser terminal opens.
+- **No public IPv4 and no VPC gateway, or SSH disabled** → VNC console opens instead.
 
 ## 1. Browser terminal (in-app SSH)
 
@@ -156,7 +156,7 @@ Close the browser tab to disconnect.
 - **Connection refused** — the attached security group must allow inbound TCP/22 from your IP.
 - **Permission denied (publickey)** — verify your private key matches the public key uploaded at VM creation; on macOS/Linux make sure the key permissions are `600`.
 - **Connection timed out** — check the VM is `active`, not `passive` or `provisioning`. Confirm the public IPv4 in the dashboard hasn't changed.
-- **No public IP** — use the VNC console, or reach the VM through another VM in the same VPC.
+- **No public IP** — the browser terminal works when the VPC has a router or firewall appliance; otherwise use the VNC console, or reach the VM through another VM in the same VPC.
 - **`REMOTE HOST IDENTIFICATION HAS CHANGED!`** — the VM's host key changed (typically after a Reinstall, factory reset, or new VM at the same IP). Remove the stale line: `ssh-keygen -R <public-ipv4>`, then reconnect (or re-run `ssh-keyscan` for automation).
 
 See [Troubleshooting](/products/build/virtual-machines/troubleshooting) for more.

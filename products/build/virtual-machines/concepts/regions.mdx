@@ -3,9 +3,9 @@ title: Regions
 description: Where Raff servers run, what each region offers, and how regional scope affects networking, IP allocation, and moving a server
 ---
 
-<sub>Updated November 21, 2026</sub>
+<sub>Updated November 23, 2026</sub>
 
-A **region** is a geographic location where Raff operates compute, storage, and networking. The region you pick at VM creation determines where the VM physically lives, which IP ranges it can be assigned, and which VPCs it can join.
+A **region** is a geographic location where Raff operates compute, storage, and networking. The region you pick at VM creation determines where the VM physically lives, and which IP ranges it can be assigned.
 
 ## Available regions
 
@@ -36,8 +36,8 @@ A region is a hard boundary — resources from different regions cannot share ne
 | Scope | Behavior |
 |---|---|
 | **VM location** | The VM's CPU, RAM, and disk physically live in the chosen region's datacenter |
-| **VPC scope** | A VPC and every VM in it must share a region. You can't have one VPC spanning two regions |
-| **VPC peering** | Only two VPCs of the same region can be peered |
+| **VPC scope** | One VPC can hold VMs of every region. Between US East and EU Central a round trip inside the VPC takes about 89 ms |
+| **VPC peering** | Works between VPCs of different regions |
 | **Public IPs** | IPv4 / IPv6 addresses come from region-specific pools. A reserved IP can only attach to VMs in the same region it was reserved in |
 | **Volumes** | A volume can only attach to VMs in its own region |
 | **Object Storage** | Buckets are region-scoped; same-region traffic between VMs and Object Storage is free |
@@ -49,7 +49,7 @@ A region is a hard boundary — resources from different regions cannot share ne
 - **Latency** — pick the region closest to your users: US East for North America, EU Central for Europe. Round-trip time to a region is the floor of how fast your service can respond
 - **What you need** — check the table above: a region must sell everything your service uses
 - **Data residency** — the region determines where your server disks and volumes are stored
-- **Cross-region traffic** — same-region traffic between Raff resources is free; traffic between regions goes over the public internet and counts against egress
+- **Cross-region traffic** — servers in different regions reach each other privately inside one VPC (about 89 ms between US East and EU Central) or over their public IPs. Traffic is free either way
 
 ## Moving a server to a different region
 
@@ -69,7 +69,7 @@ Keep the old VM running until the new one is verified — there's no auto-failov
     Per-plan specs and pricing.
   </Card>
   <Card title="VPC" icon="network-wired" href="/products/network/vpc">
-    Region-scoped private networking.
+    Private networking across regions.
   </Card>
   <Card title="Public IPs" icon="globe" href="/products/network/public-ips">
     Region-scoped IPv4 / IPv6.

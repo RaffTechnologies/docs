@@ -4,7 +4,7 @@ sidebarTitle: Troubleshooting
 description: Common VPC problems — CIDR rejection, IPs that don't talk to each other, DNS not propagating, port forwarding not working, gateway and delete blocks — and the fix for each
 ---
 
-<sub>Updated November 21, 2026</sub>
+<sub>Updated November 23, 2026</sub>
 
 The most-seen issues with Raff VPCs and the fix that resolves each. Most come from one of three categories: **the dashboard rejecting input** (CIDR validation, specific-IP conflicts), **the network not behaving as expected after a change** (DNS lag, MTU surprises, default-route confusion), or **delete/detach blocks** (the safety rules in [Delete a VPC](/products/network/vpc/quickstart-guides/delete-vpc)). If your issue isn't here, contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com).
 
@@ -179,9 +179,8 @@ The most-seen issues with Raff VPCs and the fix that resolves each. Most come fr
     **Possible reasons:**
 
     1. **Already attached to this VPC** — the dropdown only shows VMs not currently in the target VPC. Check the VMs tab.
-    2. **In a different region** — VPCs are region-scoped. A `us-east` VPC can only hold `us-east` VMs; cross-region attach is not possible.
-    3. **VM is in a transient state** — `creating`, `deleting`, `migrating`. Wait for it to settle, then refresh the dropdown.
-    4. **Caching** — close and reopen the dialog, or refresh the page.
+    2. **VM is in a transient state** — `creating`, `deleting`, `migrating`. Wait for it to settle, then refresh the dropdown.
+    3. **Caching** — close and reopen the dialog, or refresh the page.
   </Accordion>
 
   <Accordion title="Specific IP rejected — already in use or in reserved range">
@@ -243,7 +242,6 @@ The most-seen issues with Raff VPCs and the fix that resolves each. Most come fr
     1. **VPC isn't in the Peer with list:** it has no active gateway, or the two VPCs are already peered.
     2. **`both VPCs must have a platform router before peering`:** a VPC with a Firewall Appliance can't be peered. Switch it to the Platform Router.
     3. **`cannot peer VPCs with overlapping CIDR ranges`:** a VPC's range can't change. Create a new VPC with a different range and move the servers to it.
-    4. **`these private networks (VPCs) are in different regions`:** only VPCs of one region can be peered. To link servers in two regions, use the [VPN gateway](/products/network/vpc/quickstart-guides/connect-with-vpn) with a site-to-site tunnel, or their public IPs.
   </Accordion>
 
   <Accordion title="Peered VPCs can't reach each other">

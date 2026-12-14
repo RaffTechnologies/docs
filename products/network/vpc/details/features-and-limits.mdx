@@ -4,7 +4,7 @@ sidebarTitle: Features & limits
 description: VPC features, supported CIDR sizes, MTU, internet gateway options, and platform limits
 ---
 
-<sub>Updated November 21, 2026</sub>
+<sub>Updated December 12, 2026</sub>
 
 ## Features
 
@@ -52,7 +52,7 @@ VPCs without a gateway have no outbound internet — VMs reach the internet only
 ### VPC peering
 - Connects two VPCs of the same account, so their servers reach each other on private IPs
 - Both VPCs need an active **Platform Router**, and their ranges must not overlap
-- Both VPCs must be in the same region
+- Works between VPCs of different regions
 - Doesn't chain: peering A with B and B with C doesn't connect A to C
 - See [Manage a VPC](/products/network/vpc/quickstart-guides/manage-vpc#peering-tab-connect-two-vpcs)
 
@@ -66,7 +66,12 @@ VPCs without a gateway have no outbound internet — VMs reach the internet only
 - A single VM can belong to **multiple VPCs simultaneously** — each VPC gives it a separate NIC
 - A VM can also have one or more public IPs alongside its VPC interfaces
 - Detach is blocked if it would leave the VM with **zero network interfaces**
-- VPCs are region-scoped — only VMs in the same region can attach
+- VMs of every region can join one VPC
+
+### VMs in several regions
+- One VPC can hold VMs in US East and in EU Central. They reach each other on their private IPs
+- Between the two regions a round trip takes about 89 ms. One connection carries about 270 Mbps, several in parallel about 1 Gbps (measured November 23, 2026). VMs of the same region talk at full private-network speed
+- You pick the region of the **Platform Router**, **VPN gateway** and **Firewall Appliance** when you turn them on. The region most of the VPC's VMs are in is selected for you. They stay there when VMs come and go later
 
 ## Pricing
 
@@ -104,7 +109,7 @@ There is **no per-VPC fee, no per-CIDR fee, no per-VNI fee, and no per-DHCP-leas
 | **MTU** | **8950** (fixed, not configurable) |
 | **VPC name length** | Free-form, must be unique per account |
 | **CIDR alignment** | Must match the prefix — `192.168.1.50/20` is rejected, `192.168.0.0/20` is accepted |
-| **Region scope** | Each VPC lives in **one region**: `us-east` or `eu-central` |
+| **Region scope** | A VPC holds VMs of every region: `us-east` and `eu-central` |
 
 ## Region
 
@@ -116,7 +121,6 @@ There is **no per-VPC fee, no per-CIDR fee, no per-VNI fee, and no per-DHCP-leas
 ## What's not available today
 
 - **Load Balancer as a service**: shown as coming soon under the **Services** tab
-- **Cross-region VPCs** — VPCs are regional only
 - **Custom route tables / transit gateway / VPC endpoints** — not on the near-term roadmap
 
 ## See also

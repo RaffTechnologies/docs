@@ -98,9 +98,9 @@ When you click **Console** on the VM detail page:
 
 ```
 ┌─ VM is Linux?
-│   ├─ Public IPv4 + SSH enabled? ──→ Browser SSH terminal
-│   └─ Otherwise                  ──→ VNC console
-└─ VM is Windows?                 ──→ VNC console (always)
+│   ├─ Public IPv4 or VPC gateway, SSH enabled? ──→ Browser SSH terminal
+│   └─ Otherwise                                ──→ VNC console
+└─ VM is Windows?                               ──→ VNC console (always)
 ```
 
 You don't pick — the dashboard chooses based on what's actually reachable. This makes the **Console** button safe as your "I just need to get in" path: it always works as long as the VM is up.
@@ -131,7 +131,7 @@ Walk through which combination to use when things go wrong.
 | Lost both | [Reset password](/products/build/virtual-machines/quickstart-guides/reset-password), then VNC | [Factory reset](/products/build/virtual-machines/quickstart-guides/factory-reset) (preserves volumes/backups) |
 | SSH config locked you out | VNC, fix `sshd_config` | [Recover a locked-out VM](/products/build/virtual-machines/quickstart-guides/recover-locked-vm) |
 | Firewall rule locked you out | VNC, fix UFW/firewalld | (same) |
-| No public IPv4 | VNC | (only option) |
+| No public IPv4 and no VPC gateway | VNC | (only option) |
 | OS won't even boot | VNC + GRUB single-user | Factory reset |
 
 ## Related

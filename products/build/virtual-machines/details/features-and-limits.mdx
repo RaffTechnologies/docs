@@ -30,7 +30,7 @@ import VmAtAGlance from '/snippets/vm-at-a-glance.mdx';
 - **Public IPv4** — every VM gets a public IPv4 address by default
 - **IPv6 support** — optional dual-stack networking
 - **Optional VPC membership** — opt in by picking a VPC at create time, or join one later. A VM doesn't need a VPC to be useful
-- **Shared VPCs** — multiple VMs in the same region can share one VPC for private peer-to-peer traffic
+- **Shared VPCs** — VMs in any region can share one VPC for private peer-to-peer traffic
 - **Reserved Public IPs** — keep a stable public address across VM rebuilds (separate product)
 - **Unlimited bandwidth** — outbound traffic is unmetered and included on every plan; no per-GB egress charge
 
@@ -45,7 +45,7 @@ import VmAtAGlance from '/snippets/vm-at-a-glance.mdx';
 - **SSH key authentication** — upload keys at creation, reuse on reinstall
 - **Password authentication** — alternative; emailed to the account address on reset
 - **Security groups** — stateful firewall rule sets attached to VM network interfaces
-- **Reset password** — generate a new password and have it emailed to your account
+- **Reset password** — generate a new password and have it emailed to your account and to the team member who asked
 - **Browser SSH terminal** — in-app SSH for Linux VMs without a local client
 - **VNC console fallback** — graphical console for Windows VMs and recovery scenarios
 - **Direct SSH and RDP** — connect from any client (`ssh`, PuTTY, Windows App, FreeRDP, Remmina, …)
@@ -110,7 +110,7 @@ See [Account limits](/products/build/virtual-machines/concepts/account-limits) f
 
 | Method | Where it runs | Auto / On demand |
 |---|---|---|
-| Browser SSH terminal | In-app | Auto-selected when public IPv4 + SSH enabled |
+| Browser SSH terminal | In-app | Auto-selected on Linux with a public IPv4 or a VPC gateway, SSH enabled |
 | VNC console | In-app | Auto-selected when SSH unavailable; required for Windows in-app access |
 | Direct SSH | Your machine | On demand |
 | Direct RDP | Your machine | On demand |

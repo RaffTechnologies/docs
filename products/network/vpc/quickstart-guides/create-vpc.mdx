@@ -3,7 +3,7 @@ title: Create a VPC
 description: Open the VPCs tab, click Create VPC, pick a network size (Recommended / Small / Large / Custom), and confirm
 ---
 
-<sub>Updated November 9, 2026</sub>
+<sub>Updated November 23, 2026</sub>
 
 A VPC is a private network you can attach multiple VMs to so they can talk to each other directly. Every VM created without a VPC selection gets its own private VPC; you create a **shared VPC** here when you want two or more VMs on the same private subnet.
 
@@ -15,7 +15,7 @@ This page walks the dashboard create flow. The full concept of why CIDRs can ove
 - A clear idea of how many VMs this VPC will hold (the size you pick today is fixed — no resize)
 
 <Note>
-  **Region.** Every VPC is created in the region your dashboard is currently set to: **`us-east`** or **`eu-central`**. The Create VPC dialog has no region picker, so switch the dashboard's region first if you need the other one. The VPC and every VM you attach to it must share that region. See [Regions](/products/build/virtual-machines/concepts/regions).
+  **Region.** A VPC holds VMs of every region, so the Create VPC dialog asks for none. The VPC records the region your dashboard is set to (**`us-east`** when it shows All regions); that region only places the VPC's gateway while the VPC has no VMs. See [Features and limits](/products/network/vpc/details/features-and-limits#vms-in-several-regions).
 </Note>
 
 
@@ -66,7 +66,7 @@ The VPC is created in seconds and appears in the list. The new row shows:
 
 | Column | Value |
 |---|---|
-| **Name** | What you typed, plus the region (`us-east`) underneath |
+| **Name** | What you typed, plus the region the VPC was created in underneath |
 | **Network** | The chosen CIDR with `0/<usable> IPs` (no VMs yet) |
 | **Gateway** | `No Gateway` until you enable an internet gateway — see [Manage a VPC](/products/network/vpc/quickstart-guides/manage-vpc#internet-gateway) |
 | **DNS** | `8.8.8.8` (Google Public DNS, default) |
@@ -89,7 +89,7 @@ See [Attach a VM](/products/network/vpc/quickstart-guides/attach-vm) for the ful
 | **Name** | ✅ Yes — rename anytime via the row menu or the pencil icon on the detail page |
 | **DNS** | ✅ Yes — change via row menu → Edit DNS, or detail page → Update DNS |
 | **CIDR** | ❌ No — fixed at create. To change, create a new VPC and migrate VMs |
-| **Region** | ❌ No — locked to the dashboard's selected region |
+| **Region** | ❌ No. VMs of every region can join anyway |
 | **VXLAN VNI** | ❌ No — auto-assigned; never visible in the UI |
 
 ## Pricing

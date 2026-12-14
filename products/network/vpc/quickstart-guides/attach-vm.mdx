@@ -3,7 +3,7 @@ title: Attach a VM
 description: Add a VM to an existing VPC — three entry points in the dashboard, all open the same Add VM dialog with auto-assign or specific-IP options
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated November 23, 2026</sub>
 
 Attaching a VM to a VPC adds a private network interface inside that VPC's CIDR. The VM gets an IP from the VPC's range and can immediately reach every other VM on the same VPC at near-line-rate over the private network. The VM keeps any other interfaces it already has (other VPCs, public IPs) — the new interface is added, not swapped.
 
@@ -31,11 +31,11 @@ The dialog has two fields that matter — the VM, and how its IP gets assigned.
 
 ## 1. Pick the Virtual Machine
 
-The **Select a VM** dropdown lists every VM in the same region as this VPC that isn't already attached to it. Pick one. A VM can be in multiple VPCs at once — being in another VPC doesn't remove it from this list.
+The **Select a VM** dropdown lists every VM that isn't already attached to this VPC, in any region. Pick one. A VM can be in multiple VPCs at once — being in another VPC doesn't remove it from this list.
 
 The VPC name is shown right below the dropdown so you can confirm where the VM is going.
 
-VMs in **other regions** never appear here — VPCs are region-scoped, so cross-region attach is impossible. To put a VM on this VPC, it has to live in the same region (`us-east` today).
+A VM in another region than the VPC's other VMs can join. Traffic between US East and EU Central inside the VPC takes about 89 ms per round trip.
 
 ## 2. Choose IP Assignment
 
