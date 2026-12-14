@@ -1,22 +1,23 @@
 ---
-title: Team & Projects
+title: Team & Access
 sidebarTitle: Overview
-description: Team & Projects on Raff — invite members, organize resources into projects, scope access at the account or per-project level, and assign roles
+description: Team & Access on Raff — invite members, organize resources into projects, scope access at the account or per-project level, and assign roles
 icon: users
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
-**Team & Projects** is where you decide who has access to what on your Raff account. It has three pieces, each on its own tab:
+**Team & Access** is where you decide who has access to what on your Raff account. In the dashboard it is under **Access & Security** in the left menu. It has four tabs:
 
 | Tab | What it controls |
 |---|---|
-| **Members** | The people who can sign in to your account — invite, set their access scope, remove |
-| **Projects** | Groupings of resources (VMs, volumes, IPs, VPCs, etc.) used for access control and organization. Every account has a `Default` project you can never delete |
-| **Roles** | The named permission sets you can assign to members at the account or project level |
+| **Members** | Everyone who can reach the account and their role in each project, shown as one grid. Invite people, change a role, remove someone, and see who is still waiting to join |
+| **Projects** | Groupings of resources (servers, volumes, IPs, private networks and more) used for access control and organization. Every account has a `Default` project you can never delete |
+| **Roles** | The sets of permissions you give to people and API keys, in a project or across the account |
+| **API keys** | Keys for scripts, the CLI, Terraform and the MCP server. A key acts with its own roles, not with the roles of the person who made it |
 
 <Frame>
-  ![Team & Projects page Members tab showing two members — serdar@... with Owner badge and "All projects", batuhan@... with Project-only badge and "1 project" — and an Invite Member button](/images/products/manage/team-projects/team-projects-members.png)
+  ![Team & Access page on the Members tab with the line "Everyone who can reach this account, and their role in each project.", the Invite member button and a search box. The grid has the columns Member, Account role, Default and Test: owner@example.com (you) is Owner with "Through Owner" in grey in both projects, and alex@example.com is Member with Operator in Default and Project Member in Test](/images/products/manage/team-projects/team-projects-members.png)
 </Frame>
 
 ## Two separate permission systems — Account and Project
@@ -26,37 +27,31 @@ Raff splits permissions into **two independent systems**. They look similar in t
 | System | Controls | Example permissions |
 |---|---|---|
 | **Account permissions** | Account-wide features — invite members, manage billing, view audit logs, manage account settings, manage account-wide API keys, list of projects, the role catalog itself | `account.members.invite`, `account.billing.manage`, `account.audit.view`, `account.apikeys.create` |
-| **Project permissions** | Resources that live inside a project — servers, VPCs, firewalls, public IPs, snapshots, the project's members, settings, activity and prices | `vm.create`, `vm.guardian`, `firewall.manage`, `project.billing.view`, `project.members.invite` |
+| **Project permissions** | Resources that live inside a project — servers, VPCs, firewalls, public IPs, snapshots, the project's members, settings, activity and spend | `vm.create`, `vm.guardian`, `firewall.manage`, `project.billing.view`, `project.members.invite` |
 
 A member's grants are tracked separately in each system:
 
 - **Account roles** are assigned once per member at the account level — they apply across the whole account
 - **Project roles** are assigned per project — the same member can have `Project Admin` on `customer1` and `Viewer` on `staging`, or no project role at all
 
-**An account role does not grant access to any project's resources.** A member with the `Admin` account role and no project roles can invite members, manage billing, see the list of projects' names — but they cannot list VMs, see VPCs, or open any project's resources. Project access has to be granted explicitly, per project.
+**Other account roles do not grant access to any project's resources.** A member with the `Billing` or `Member` account role and no project roles can see what that role allows (billing, or the list of projects' names), but they cannot list servers, see VPCs or open any project's resources. Project access has to be granted explicitly, per project.
 
-The **Owner** is the only exception: granted automatically at signup with full access in both systems on every project, current and future. Every other member you invite is scoped narrower than that.
+The **Owner** is granted automatically at signup with full access in both systems on every project, current and future. Every other member you invite is scoped narrower than that.
 
-The Members list shows where each member sits with badges:
-
-| Badge | Meaning |
-|---|---|
-| **Owner** | Full account permissions + full project permissions on every project. Granted automatically at signup. One per account |
-| **Account** | Has an account role (Admin / Read-only / Billing / Member). May or may not also have project roles — those are added separately |
-| **Project-only** | No account role at all — only has project roles on specific projects. Useful for customers, contractors, anyone who shouldn't see account-wide info |
+The Members tab shows all of this as one grid: a row per person, a column for their account role, then a column per project with their role there. With 5 or more projects, one **Projects** column sums each person up, and clicking it opens their projects in a side panel. Cells in grey come from the account role and change with it: Owner and Admin show **Through Owner** or **Through Admin** in every project, and Read-only shows **Sees all**. A person with no account role shows **None** in the account role column and has a role only in the projects you gave them.
 
 ## Projects — the unit of access control
 
 Every resource on Raff lives in a **project**. VMs, volumes, public IPs, VPCs, Object Storage buckets — all of them are scoped to one project at creation time. Projects are how access control gets fine-grained.
 
 <Frame>
-  ![Team & Projects Projects tab showing two projects — Default (with Default badge, 0 members, created 1/22/2026) and customer1 (1 member, created 3/23/2026) — and a + Create Project button](/images/products/manage/team-projects/team-projects-projects.png)
+  ![Team & Access page on the Projects tab with the line "Projects keep resources apart. People and keys get a role in each project." and the New project button. The table lists Default (with the Default badge and "Default project for unassigned resources") and Test, each with 1 person, its creation date and a row menu. Default is open, showing alex@example.com with Operator and "Add a person to Default"](/images/products/manage/team-projects/team-projects-projects.png)
 </Frame>
 
 A few things every account should know:
 
 - **Every new account starts with a `Default` project.** It's pre-created at signup and used for any resource you create without picking a project explicitly. The Default project cannot be deleted — it's the always-available fallback.
-- **You can create more projects.** `+ Create Project` from the Projects tab. Use them to isolate customers, environments (`prod` / `staging`), teams, billing entities, anything where access should be partitioned.
+- **You can create more projects.** Click **New project** on the Projects tab. Use them to isolate customers, environments (`prod` / `staging`), teams, billing entities, anything where access should be partitioned.
 - **Single project is fine.** If you don't need access partitioning, leave the Default project as your only project and forget about it. The account works the same way.
 - **Resources never leave their project.** A VM created in `customer1` stays in `customer1`. Today there's no "move to another project" action — recreate elsewhere if you need to relocate.
 
@@ -65,10 +60,10 @@ A few things every account should know:
 The top bar of the dashboard has a **project picker** next to the account name. Members with access to multiple projects use this to scope the dashboard to one project at a time.
 
 <Frame>
-  ![Project switcher dropdown opened from the top bar showing Raff Technologies header with Default (checked) and customer1 listed below](/images/products/manage/team-projects/project-switcher.png)
+  ![Project switcher opened from the top bar: the Raff Technologies account with Default (checked) and Test, and under Other accounts a second account with a Switch button](/images/products/manage/team-projects/project-switcher.png)
 </Frame>
 
-Whatever project is selected here, **every list page in the dashboard filters to that project's resources** — Compute, Networking, Object Storage, all of it. Switch projects and the dashboard re-scopes immediately. The dropdown only lists projects the member actually has a project role on (the Owner sees all of them).
+Whatever project is selected here, **every list page in the dashboard filters to that project's resources** — Compute, Networking, Object Storage, all of it. Switch projects and the dashboard re-scopes immediately. The dropdown lists the projects where the member has a project role; the Owner, Admin and Read-only see all of them. Members of more than one account also see their other accounts here, with **Switch**.
 
 The selected project also determines where new resources land — clicking **+ Create** at the top right while `customer1` is selected creates the new VM / volume / IP inside `customer1`.
 
@@ -76,15 +71,17 @@ The selected project also determines where new resources land — clicking **+ C
 
 | Task | Where |
 |---|---|
-| Invite a new member | **Members** tab → **Invite Member** |
-| Change a member's scope or projects | **Members** tab → row's `⋮` |
-| Remove a member | **Members** tab → row's `⋮` → Remove |
-| Create a new project | **Projects** tab → **+ Create Project** |
-| Rename or delete a project | **Projects** tab → row's `⋮` |
-| Switch the dashboard's view to another project | Top bar → project picker |
-| Generate an API key | **API Keys** in the left sidebar |
+| Invite a new member | **Members** tab, **Invite member** |
+| Change a member's role in the account or a project | **Members** tab, click the cell for that person and project |
+| Give someone already in the account a role in another project | **Members** tab, click **+ Add** in that project's cell |
+| Remove a member | **Members** tab, click their account role cell, **Remove from the account** |
+| Create a new project | **Projects** tab, **New project** |
+| Rename or delete a project | **Projects** tab, the project's `⋯` menu |
+| Create or change a role | **Roles** tab, **New role**, or a role's `⋯` menu |
+| Switch the dashboard's view to another project | Top bar, project picker |
+| Generate an API key | **API keys** tab, **New API key** |
 
-API keys are managed in a separate left-sidebar item, **API Keys**, not on the Team & Projects page. They're tied to your account and inherit the scope you give them at creation.
+The **API Keys** item under **Access & Security** in the left menu opens the same API keys tab.
 
 ---
 
@@ -110,22 +107,22 @@ API keys are managed in a separate left-sidebar item, **API Keys**, not on the T
 ## Browse
 
 <CardGroup cols={3}>
-  <Card title="Quickstart & guides" icon="rocket" href="/products/manage/team-projects/quickstart-guides/invite-member">
-    Members, roles, API keys.
+  <Card title="Members" icon="users" href="/products/manage/team-projects/quickstart-guides/invite-member">
+    Invite people, change a role, remove someone.
   </Card>
-  <Card title="Concepts" icon="lightbulb" href="/products/manage/team-projects/concepts/roles-and-api-keys">
-    Account vs project scope, roles, API key scope.
+  <Card title="Projects" icon="folder" href="/products/manage/team-projects/quickstart-guides/create-a-project">
+    Group resources and decide who reaches them.
   </Card>
-  <Card title="Details" icon="circle-info" href="/products/manage/team-projects/details/permissions-matrix">
-    Permission matrix and limits.
+  <Card title="Roles" icon="shield-halved" href="/products/manage/team-projects/concepts/roles-and-api-keys">
+    What each role allows, and every permission.
+  </Card>
+  <Card title="API keys" icon="key" href="/products/manage/team-projects/quickstart-guides/generate-api-key">
+    Keys for scripts, the CLI, Terraform and MCP.
   </Card>
   <Card title="Troubleshooting" icon="life-ring" href="/products/manage/team-projects/troubleshooting">
     Common access issues.
   </Card>
   <Card title="Authentication" icon="code" href="/authentication">
     API key authentication reference.
-  </Card>
-  <Card title="Changelog" icon="clock-rotate-left" href="/api-reference/changelog">
-    All API updates and changes.
   </Card>
 </CardGroup>

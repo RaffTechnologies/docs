@@ -487,34 +487,39 @@
             "icon": "folder",
             "pages": [
               {
-                "group": "Team & Projects",
+                "group": "Team & Access",
                 "icon": "users",
                 "pages": [
                   "products/manage/team-projects/index",
                   {
-                    "group": "Quickstart & guides",
+                    "group": "Members",
                     "pages": [
                       "products/manage/team-projects/quickstart-guides/invite-member",
                       "products/manage/team-projects/quickstart-guides/change-role",
-                      "products/manage/team-projects/quickstart-guides/remove-member",
+                      "products/manage/team-projects/quickstart-guides/remove-member"
+                    ]
+                  },
+                  {
+                    "group": "Projects",
+                    "pages": [
                       "products/manage/team-projects/quickstart-guides/create-a-project",
                       "products/manage/team-projects/quickstart-guides/delete-a-project",
-                      "products/manage/team-projects/quickstart-guides/generate-api-key",
-                      "products/manage/team-projects/quickstart-guides/rotate-api-key"
+                      "products/manage/team-projects/concepts/projects-and-scoping"
                     ]
                   },
                   {
-                    "group": "Concepts",
+                    "group": "Roles",
                     "pages": [
                       "products/manage/team-projects/concepts/roles-and-api-keys",
-                      "products/manage/team-projects/concepts/projects-and-scoping",
-                      "products/manage/team-projects/concepts/api-keys"
+                      "products/manage/team-projects/details/permissions-matrix"
                     ]
                   },
                   {
-                    "group": "Details",
+                    "group": "API keys",
                     "pages": [
-                      "products/manage/team-projects/details/permissions-matrix"
+                      "products/manage/team-projects/quickstart-guides/generate-api-key",
+                      "products/manage/team-projects/quickstart-guides/rotate-api-key",
+                      "products/manage/team-projects/concepts/api-keys"
                     ]
                   },
                   "products/manage/team-projects/troubleshooting"
@@ -1086,7 +1091,7 @@
                 ]
               },
               {
-                "group": "Team & Projects",
+                "group": "Team & Access",
                 "pages": [
                   {
                     "group": "Members",

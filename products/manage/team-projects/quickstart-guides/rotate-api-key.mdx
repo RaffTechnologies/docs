@@ -1,11 +1,11 @@
 ---
 title: Rotate an API key
-description: Use the Regenerate action to issue a new key value with the same name, scope, and expiration — invalidating the old one — and roll your applications without downtime
+description: Use Regenerate secret to issue a new key value with the same name, roles and expiration, which stops the old one, and roll your applications without downtime
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
-**Rotation** is replacing a key's secret value while keeping its identity (name, role assignments, projects, expiration) the same. The dashboard's **Regenerate** action does this in one click: a new key value is issued, the old value is immediately invalidated, and you copy the new value once.
+**Rotation** is replacing a key's secret value while keeping its identity (name, role assignments, projects, expiration) the same. The dashboard's **Regenerate secret** action does this: a new key value is issued, the old value is immediately invalidated, and you copy the new value once.
 
 This page covers how to rotate, when to rotate, and the no-downtime pattern for switching applications over.
 
@@ -21,17 +21,19 @@ The most common reasons:
 | **Departing team member** generated this key — even if it was scope-narrowed properly, prefer to start fresh | Same-day to following-week |
 | **Prefix changed** — the old prefix shows up in audit-log searches you don't want to see anymore (rare) | Whenever convenient |
 
-If a key is **definitely compromised** and you can't immediately deploy a replacement, **delete** it instead of rotating — see [Delete the key](#delete-the-key-revoke) below. Deletion stops authentication immediately at the cost of dropping every active request.
+If a key is **definitely compromised** and you can't immediately deploy a replacement, **revoke** it instead of rotating: see [Revoke the key](#revoke-the-key) below. Revoking stops authentication at once, at the cost of dropping every active request.
 
-## 1. Open the API Keys list
+## 1. Open the API keys tab
 
-In the left sidebar, open **API Keys**. Find the key by name and look at its row's right-hand actions.
+In **Team & Access**, open the **API keys** tab (the **API Keys** item under **Access & Security** in the left menu opens it too). Find the key by name or prefix and look at the icon buttons at the end of its row.
 
-The 🔄 **Regenerate** icon (cycle arrows) is the rotation action. Click it. A new key value is a new credential, so it asks for your two-factor code, as creating a key does.
+The **Regenerate secret** icon (cycle arrows) is the rotation action. Click it.
 
 ## 2. Confirm regeneration
 
-A confirmation dialog asks you to type the key's name (or click confirm — depending on the dialog version). Once you proceed, the **API Key Created** dialog opens with the **new key value** — same shape as the post-create dialog.
+The **Regenerate API Key?** dialog says the current secret stops working at once and that the key's name, roles and projects stay the same. Confirm it. A new secret is a new credential, so it asks for your two-factor code, as creating a key does.
+
+The **New API Key Secret** dialog then shows the **new key value**, once.
 
 <Warning>
 **The old key is invalidated immediately when you confirm regeneration.** Any in-flight or new requests using the old key value start failing with `401 Unauthorized` the moment you click confirm. There is no overlap window — see the [no-downtime pattern](#no-downtime-rotation-pattern) below to avoid an outage.
@@ -50,11 +52,11 @@ Same:
 
 Changes:
 
-- **Key value** — `raff_<old-suffix>` → `raff_<new-suffix>`
-- **Key prefix shown in the list** — the new prefix replaces the old one
-- **Last Used** — resets to `Never` until the new key starts being used
+- **Key value**: `raff_<old-suffix>` → `raff_<new-suffix>`
+- **Key prefix shown in the list**: the new prefix replaces the old one
+- **Last used**: resets to `Never` until the new key starts being used
 
-If you need to change the **role** or **project access**, regenerate doesn't help — that's frozen on the key. The fix is to **delete this key and create a new one** with the right scope.
+If you need to change the **roles** of a key, regenerating doesn't help: it keeps them. Make a new key with the roles you need and revoke the old one.
 
 ## No-downtime rotation pattern
 
@@ -62,39 +64,39 @@ Because regenerate has no overlap window, the simplest no-downtime rotation uses
 
 1. **Create a new key** ([Generate an API key](/products/manage/team-projects/quickstart-guides/generate-api-key)) with the same scope as the one you want to rotate. Give it a slightly different name (`Production CI v2`).
 2. **Deploy the new key** to every system that uses the old one — secret store update, app redeploy, CI variable change.
-3. **Wait** for the deploy to roll out everywhere — check **Last Used** on both keys; once the new key has a recent `Last Used` and the old key doesn't, the deploy is complete.
-4. **Delete the old key** from its row's red trash icon. Any straggling traffic to the old key starts failing immediately, but at this point everything has switched over.
+3. **Wait** for the deploy to roll out everywhere. Check **Last used** on both keys; once the new key has a recent **Last used** and the old key doesn't, the deploy is complete.
+4. **Revoke the old key** with the red **Revoke key** icon on its row. Any straggling traffic to the old key starts failing immediately, but at this point everything has switched over.
 
 This adds one step over Regenerate but eliminates the no-overlap-window risk. For production rotations, this pattern is worth the extra step.
 
 For low-stakes rotations (dev environments, single-process scripts), Regenerate in place is fine — the few seconds of `401` errors during the deploy don't matter.
 
-## Delete the key (revoke)
+## Revoke the key
 
-To **stop a key from authenticating immediately** without issuing a replacement, click the 🗑️ **Delete** icon on the row. A confirmation asks you to type the name; once confirmed, the key is gone and any request using it returns `401`.
+To **stop a key from authenticating immediately** without issuing a replacement, click the red **Revoke key** icon on its row and confirm in the **Revoke API Key** dialog. From then on, any request using the key returns `401`. Revoking needs `account.apikeys.revoke`, which only the Owner holds by default.
 
-Use Delete when:
+Revoke a key when:
 
 - The key is definitely compromised and you can't roll out a replacement quickly enough
 - The integration that owned the key is decommissioned
 - You created a key by mistake (wrong scope, wrong name) and want to start over
 
-Deletion is final. There's no recovery — the key value cannot be retrieved, and the audit-log entries continue to reference the deleted key by ID. Recreate from scratch if you need an equivalent key.
+Revoking is final. There's no recovery: the key cannot be turned back on, and audit-log entries keep referring to the revoked key by ID. Recreate from scratch if you need an equivalent key.
 
 ## What about existing requests in flight?
 
-Both **Regenerate** and **Delete** invalidate the old key the moment they complete. Any HTTP request that's already established a TCP connection but hasn't yet sent its `X-API-Key` header will fail with `401`. Long-running connections (WebSockets, streaming responses) continue if the auth was already validated, but reconnecting will fail.
+Both **Regenerate secret** and **Revoke key** invalidate the old key the moment they complete. Any HTTP request that's already established a TCP connection but hasn't yet sent its `X-API-Key` header will fail with `401`. Long-running connections (WebSockets, streaming responses) continue if the auth was already validated, but reconnecting will fail.
 
-In practice this means: rotation/deletion drops to the floor any traffic mid-flight at the moment you click confirm. Plan rotations during low-traffic windows, or use the no-downtime pattern above.
+In practice this means: rotating or revoking drops to the floor any traffic mid-flight at the moment you click confirm. Plan rotations during low-traffic windows, or use the no-downtime pattern above.
 
 ## Audit logging
 
-Every regeneration and deletion is recorded in the account audit log:
+Every regeneration and revocation is recorded in the account audit log:
 
 | Event | What it captures |
 |---|---|
-| `apikey.update` (Regenerate) | Who clicked Regenerate, when, which key (by ID and name), the old prefix, the new prefix |
-| `apikey.delete` | Who clicked Delete, when, which key (by ID and name), the prefix at deletion time |
+| `apikey.update` (Regenerate secret) | Who regenerated it, when, which key (by ID and name), the old prefix, the new prefix |
+| `apikey.delete` | Who revoked it, when, which key (by ID and name), the prefix at revocation time |
 
 If you ever need to prove "this key was rotated on date X by member Y", the audit log has it. Account members with `account.audit.view` (Owner, Admin and Read-only by default) can read these entries.
 

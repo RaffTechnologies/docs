@@ -5,7 +5,7 @@ description: "Manage Raff projects with Terraform — the access-control contain
 
 <sub>Updated May 8, 2026</sub>
 
-Manages a Raff **project** — the access-control unit that owns every resource. See [Team & Projects — Projects](/products/manage/team-projects#projects--the-unit-of-access-control) for the model. Every account starts with a `Default` project that cannot be deleted.
+Manages a Raff **project** — the access-control unit that owns every resource. See [Team & Access: Projects](/products/manage/team-projects#projects--the-unit-of-access-control) for the model. Every account starts with a `Default` project that cannot be deleted.
 
 ## Example
 
@@ -49,7 +49,7 @@ resource "raff_project" "customer_acme" {
 The API key used by the provider needs:
 
 - **`account.projects.create`** — to create new projects (Owner, Admin)
-- **`account.projects.manage`** — to update existing projects (Owner, Admin)
+- **`account.projects.manage`** — to update existing projects (Owner, Admin). `project.settings.manage` in that project (Project Admin) also updates name, description and default region; billing tag and budget need `account.projects.manage`
 - **`account.projects.delete`** — to delete projects (**Owner only by default**; Admin does NOT include this — needs a Custom role)
 
 If `terraform apply` fails with `403 Forbidden` on a project resource, the key's role is missing the relevant permission.

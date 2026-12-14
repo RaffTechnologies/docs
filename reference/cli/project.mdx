@@ -5,7 +5,7 @@ description: "Manage projects from the CLI — list, get, create, update, delete
 
 <sub>Updated May 10, 2026</sub>
 
-The `raff project` command group manages projects — the access-control unit that owns every resource. See [Team & Projects — Projects](/products/manage/team-projects#projects--the-unit-of-access-control) for the model.
+The `raff project` command group manages projects — the access-control unit that owns every resource. See [Team & Access: Projects](/products/manage/team-projects#projects--the-unit-of-access-control) for the model.
 
 ## Subcommand index
 
@@ -115,9 +115,10 @@ Remove a member from the current project. Pass `--force` to skip the confirmatio
 
 | Command | Required permission |
 |---|---|
-| `list`, `get` | `account.projects.view` (Owner, Admin, Member all have it) |
+| `list` | `account.projects.view` (Owner, Admin, Member all have it) |
+| `get` | `account.projects.view`, or `project.settings.view` in that project |
 | `create` | `account.projects.create` (Owner, Admin) |
-| `update` | `account.projects.manage` (Owner, Admin) |
+| `update` | `account.projects.manage` (Owner, Admin), or `project.settings.manage` in that project (Project Admin; name, description and default region only) |
 | `delete` | `account.projects.delete` (**Owner only by default**; Admin does NOT include this) |
 | `member list`, `member get` | `project.members.view` (project-scoped) |
 | `member add`, `member update`, `member remove` | `project.members.manage` (project-scoped — Project Admin) |

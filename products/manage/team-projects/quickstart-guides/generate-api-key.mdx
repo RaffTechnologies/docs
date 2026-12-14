@@ -3,22 +3,22 @@ title: Generate an API key
 description: Create an API key with the same Account / Project role model used for members — pick an Account Role, pick projects and a Project Role (skipped when Owner is chosen), set expiration, and copy the key once
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 API keys are how scripts, CI pipelines, Terraform, and any non-interactive automation authenticates against Raff. They use the **same role-based permission model as members** — you give a key an Account Role and (unless you picked Owner) a Project Role applied to one or more projects. The same `account.*` and `project.*` permission catalog applies; the key carries a frozen snapshot of that role's permissions when it's used.
 
 This page walks the dashboard create flow.
 
-## Open the API Keys page
+## Open the API keys tab
 
-API keys live under their own sidebar item, **API Keys** (not on the Team & Projects page). Open it from the left navigation, then click **+ Create API Key**.
+API keys are a tab on the Team & Access page. Open **Team & Access** and the **API keys** tab; the **API Keys** item under **Access & Security** in the left menu opens the same tab. Click **New API key**.
 
-Creating a key asks for your **two-factor code** (one code counts for 10 minutes). An API key can add SSH keys to your servers without a code, so making one needs it. Without two-factor authentication on your account, set it up first in **Settings**.
+Creating a key asks for your **two-factor code** (one code counts for 3 hours). An API key can add SSH keys to your servers without a code, so making one needs it. Without two-factor authentication on your account, set it up first in **Settings**.
 
-## The Create API Key dialog
+## The New API key dialog
 
 <Frame>
-  ![Create API Key dialog with subtitle "Create a new API key with specific permissions for programmatic access.", a Name field with placeholder "e.g., Production API Key", a Step 1 - Account Access section with the Account Role dropdown set to Owner (21 permissions), a Manage Roles link, an info banner "Full access — this key will have owner-level permissions across all projects. No project selection needed.", an Expiration dropdown set to "Never expires", and a Permissions Preview section showing "Account Permissions (Owner) - 21 permissions". Cancel and Create Key buttons at the bottom.](/images/products/manage/team-projects/api-key-create-owner.png)
+  ![New API key dialog with the name "CI deploy key", Step 1 Account Access with the Account Role set to Owner (22 permissions) and a Manage Roles link, a Full access note saying the key gets owner-level permissions across all projects and needs no project selection, Expiration "Never expires", and a Permissions Preview with Account Permissions (Owner), 22 permissions. Cancel and Create Key buttons at the bottom](/images/products/manage/team-projects/api-key-create-owner.png)
 </Frame>
 
 The dialog is shaped to match the Account/Project permission model:
@@ -33,32 +33,33 @@ The dialog is shaped to match the Account/Project permission model:
 
 ## 1. Name
 
-Type a descriptive label. The name shows up in the API Keys list, in audit-log entries when the key is used, and in invoice line items if the key creates billable resources.
+Type a descriptive label. The name shows up on the API keys tab, in audit-log entries when the key is used, and in invoice line items if the key creates billable resources.
 
 Pick a name that tells you immediately *what owns this key* — `Backups Lambda`, `Terraform Prod`, `On-call dashboard`. Avoid vague names like `key1`.
 
 ## 2. Step 1 — Account Role
 
-This determines the key's `account.*` permissions. The dropdown lists every account-scope role in your account (System + Custom).
+This determines the key's `account.*` permissions. The dropdown lists the account-scope roles in your account (System + Custom) that you can give: the account Owner sees all of them, anyone else sees only roles whose permissions they hold themselves. Only the Owner can give a key the Owner role. An Admin, for example, sees Admin and Member:
 
 <Frame>
-  ![Account Role dropdown opened, showing four options with permission counts: Admin (15 permissions), Billing (2 permissions), Member (3 permissions), and Owner (21 permissions) with a checkmark indicating it's the current selection](/images/products/manage/team-projects/api-key-account-role-dropdown.png)
+  ![New API key dialog with the Account Role dropdown open as an Admin sees it: Admin (16 permissions) and Member (3 permissions), the roles whose permissions an Admin holds](/images/products/manage/team-projects/api-key-account-role-dropdown.png)
 </Frame>
 
-The four System options at a glance (see [Permissions matrix](/products/manage/team-projects/details/permissions-matrix) for full detail):
+The five System options at a glance (see [Permissions matrix](/products/manage/team-projects/details/permissions-matrix) for full detail):
 
 | Option | When to pick |
 |---|---|
-| **Owner** *(21 permissions — full access)* | The key needs to do everything the Owner can — including managing members, billing, audit, every project. **Step 2 is skipped** because Owner already covers all projects |
-| **Admin** *(15)* | Account management except destructive actions and billing — useful for an ops-automation key that creates projects, invites members, generates other keys |
+| **Owner** *(22 permissions — full access)* | The key needs to do everything the Owner can — including managing members, billing, audit, every project. **Step 2 is skipped** because Owner already covers all projects |
+| **Admin** *(16)* | Account management except destructive actions and billing — useful for an ops-automation key that creates projects, invites members, generates other keys |
 | **Billing** *(2)* | A key for an accounting integration that pulls invoices and updates payment methods — nothing else |
 | **Member** *(3)* | The narrowest account role — view projects, members, settings. Useful as a base for a key that lives mostly in projects |
+| **Read-only** *(24)* | Sees every project, the audit log and billing, and changes nothing. For a monitoring or reporting script |
 
 The **Manage Roles** link in the top-right of this section opens the Roles tab in a new context so you can review or create Custom roles before finalizing the key.
 
 ### When you pick Owner — Step 2 disappears
 
-The screenshot above (Owner selected) shows what's special about Owner: **the dialog hides Step 2 entirely** because Owner means "everything in every project, current and future." A blue banner makes this explicit:
+The screenshot above (Owner selected) shows what's special about Owner: **the dialog hides Step 2 entirely** because Owner means "everything in every project, current and future." A note makes this explicit:
 
 > **Full access** — this key will have owner-level permissions across all projects. No project selection needed.
 
@@ -69,7 +70,7 @@ This is the right choice for a small team's single power key, or a setup-time bo
 Pick anything other than Owner in Step 1 and a new section appears: **Step 2 - Resource Access**.
 
 <Frame>
-  ![Create API Key dialog with Account Role set to Admin and Step 2 - Resource Access visible. Projects section shows "Select which projects this API key can access" with two unchecked checkboxes — Default (Default badge) and customer1. Below, Project Role dropdown labeled "Select a project role" with helper text "Determines what resources this key can manage in the selected projects. The same role is applied to all selected projects."](/images/products/manage/team-projects/api-key-step2-empty.png)
+  ![New API key dialog named "CI deploy key" with Account Role set to Admin (16 permissions) and Step 2 Resource Access visible: the Projects list ("Select which projects this API key can access.") with Default (Default badge) and Test unticked, and the Project Role dropdown ("Select a project role") with the line "Determines what resources this key can manage in the selected projects. The same role is applied to all selected projects."](/images/products/manage/team-projects/api-key-step2-empty.png)
 </Frame>
 
 Step 2 has two fields:
@@ -77,20 +78,20 @@ Step 2 has two fields:
 | Field | What goes here |
 |---|---|
 | **Projects** | Tick every project the key should be able to reach. Tick zero, and the key has only its account-level permissions (no project-resource visibility). Tick one or many — the same Project Role applies to all of them |
-| **Project Role** | Pick a Project Role (System: `Project Admin`, `Operator`, `Project Member`, `Viewer`; or any Project-scoped Custom role). The dropdown shows the permission count next to each name |
+| **Project Role** | Pick a Project Role (System: `Project Admin`, `Operator`, `Project Member`, `Viewer`; or any Project-scoped Custom role). The dropdown lists only the roles you can give in every project you ticked: a role can hold only permissions you hold there, through your account role or your own role in that project. It shows the permission count next to each name |
 
 The helper text under Project Role spells out the constraint that's worth highlighting: *"Determines what resources this key can manage in the selected projects. The same role is applied to all selected projects."* You **cannot give the key different roles on different projects** in one create. If you need that, create one key per role — narrower scope is better security anyway.
 
 A typical filled-in Step 2:
 
 <Frame>
-  ![TODO: retake (Admin 16, Operator 53 permissions). Create API Key dialog Step 2 with both Default and customer1 checked, showing "2 projects selected", Project Role set to Operator (29 permissions), Expiration "Never expires", and a Permissions Preview at the bottom showing two collapsed rows: Account Permissions (Admin) - 15 permissions, and Project Permissions (Operator) - 29 permissions](/images/products/manage/team-projects/api-key-step2-filled.png)
+  ![New API key dialog, Step 2 Resource Access with the Default project ticked and "1 project selected", Project Role set to Operator (53 permissions), Expiration "Never expires", and a Permissions Preview with two collapsed rows: Account Permissions (Admin) 16 permissions and Project Permissions (Operator) 53 permissions. Cancel and Create Key buttons at the bottom](/images/products/manage/team-projects/api-key-step2-filled.png)
 </Frame>
 
 The example above creates a key with:
 
 - **Account access:** `Admin` (16 permissions: full account management except destructive operations and billing). Admin also holds every project permission in every project, so this key works in every project, not only the two picked.
-- **Project access:** `Operator` on **both** the Default project and customer1 (53 permissions per project: manage servers, VPCs, firewalls, IPs and more, but no delete)
+- **Project access:** `Operator` on the Default project (53 permissions per project: manage servers, VPCs, firewalls, IPs and more, but no delete)
 
 For a key that works only in the picked projects, give it the `Member` account role or an Account-scoped Custom role. Broad enough to do real work, narrow enough that a leak isn't catastrophic.
 
@@ -117,14 +118,14 @@ The bottom of the dialog has a **Permissions Preview** — a collapsed summary o
 - `Account Permissions (<role>) — N permissions`
 - `Project Permissions (<role>) — N permissions` *(when Step 2 is filled)*
 
-Click the chevron next to each row to expand and see the exact permission list — the same view shown in the role-detail dialog, just inline. Use this to verify the key has what it needs *and nothing more* before you click Create.
+Click the chevron next to each row to expand it and see the exact permission list, the same permissions the role shows on the Roles tab. Use this to verify the key has what it needs *and nothing more* before you click Create.
 
 If you realize the preview is missing a permission — for example, the key needs `vm.console` and the Project Role you picked doesn't include it — **don't toggle the permission directly here.** That's not how the dialog works. The fix is to:
 
 1. Cancel the create
 2. Either pick a different Project Role that includes the missing permission, or
-3. Open Roles → **+ Create Role** to build a Custom role with exactly the permissions you need
-4. Come back to Create API Key and pick the Custom role
+3. Open the **Roles** tab and click **New role** to build a custom role with exactly the permissions you need
+4. Come back to **New API key** and pick the custom role
 
 This is the **centralized role system** working as designed: every grant — to a member or to a key — references a role definition. To change what a key can do, you change the role (and every key/member using it changes with it), or you create a new role and re-issue.
 
@@ -147,34 +148,35 @@ Every Raff API key starts with the **`raff_`** prefix followed by a long random 
 - **GitHub Actions** — Repo Settings → Secrets → New secret
 - **Doppler** / **HashiCorp Vault** / **Kubernetes Secret** — same pattern, your tool's CLI
 
-Click **Done** when you've safely copied it. The new key now appears in the API Keys list.
+Click **Done** when you've safely copied it. The new key now appears on the API keys tab.
 
-## After creation — the API Keys list
+## After creation: the API keys tab
 
 <Frame>
-  ![API Keys list page with breadcrumb Home > Api Keys, page title "API Keys", subtitle "Create and manage API keys for programmatic access", and a + Create API Key button on the right. The table has columns Name, Key Prefix, Account Role, Project Access, Expires, Last Used, Created. One row visible: Test / raff_17d70fcf... / Admin / customer1 (Project Admin) Default (Project Admin) / Never / Never / 5/5/2026 — with Regenerate (cycle icon) and Delete (red trash) actions on the right.](/images/products/manage/team-projects/api-keys-list.png)
+  ![API keys tab with the line "Keys for scripts, the CLI, Terraform and the MCP server. A key acts with its own roles, not yours." and the New API key button. Two keys in a grid with the columns Account role, Default, Test, Expires, Last used and Created: Old CI key (None, Expired Nov 16, 2026) and Terraform (Admin, Project Admin in Default, Through Admin in Test, never expires), each with a Regenerate button and a red Revoke button](/images/products/manage/team-projects/api-keys-list.png)
 </Frame>
 
-The list is the at-a-glance summary of everything in your account. Each column:
+The tab opens with the line *"Keys for scripts, the CLI, Terraform and the MCP server. A key acts with its own roles, not yours."* The list is a grid like the Members tab, one row per key:
 
 | Column | What it shows |
 |---|---|
-| **Name** | The label you typed at create time |
-| **Key Prefix** | The first ~12 characters of the key — enough to identify it in audit logs without exposing the secret. The full key is gone forever after the create dialog closes |
-| **Account Role** | The Account Role you picked in Step 1 (e.g. `Admin`, `Owner`, or your Custom role name) |
-| **Project Access** | A badge per project the key has access to, with the Project Role shown in parentheses — e.g. `customer1 (Project Admin)`, `Default (Project Admin)`. Owner-keys show `All projects` instead. Empty when the key has no project access |
-| **Expires** | The chosen expiration — `Never` for never-expires, or a date for any time-bounded option. Past-due keys show `Expired` |
-| **Last Used** | When the key last authenticated a request. `Never` for unused keys; otherwise a relative timestamp like `2 hours ago` |
-| **Created** | When the key was generated |
+| **Key** | The name you typed at create time, and the key prefix under it: the first characters of the key, enough to recognize it without exposing the secret |
+| **Account role** | The account role you picked in Step 1 (for example `Admin`, `Owner` or a custom role) |
+| **One column per project** | The key's role in that project. **Through Owner** or **Through Admin** when it comes from the account role, **Sees all** for Read-only, and `—` when the key has no role there |
+| **Expires** | `Never`, or the date. Expired keys show the date in red |
+| **Last used** | When the key last authenticated a request, or `Never` |
+| **Created** | When the key was made |
 
-Each row also has two actions on the right:
+Key roles are read-only in the grid. To give a key other roles, make a new key and revoke the old one. A key never holds more than the person who made it: you can only give it roles whose permissions you hold yourself.
 
-| Action | Icon | What it does |
-|---|---|---|
-| **Regenerate** | 🔄 cycle | Rotates the key — issues a new key value (with the same name, scope, and expiration) and immediately invalidates the old key. Use when the key may be compromised, when you're rotating per policy, or when you want to extend a key's life past its current expiration. See [Rotate an API key](/products/manage/team-projects/quickstart-guides/rotate-api-key) |
-| **Delete** | 🗑️ red trash | Permanently revokes the key. The key value is deleted; any in-flight requests using it fail with a `401`. Cannot be undone — recreate from scratch if you delete by mistake |
+Each row also has two icon buttons on the right:
 
-The list refreshes when you create, regenerate, or delete a key. **Last Used** updates a few seconds after a successful API call from the key.
+| Action | What it does |
+|---|---|
+| **Regenerate secret** | Rotates the key: issues a new secret with the same name, roles and expiration, and stops the old one at once. It asks for your two-factor code. See [Rotate an API key](/products/manage/team-projects/quickstart-guides/rotate-api-key) |
+| **Revoke key** (red) | Revokes the key after you confirm in the **Revoke API Key** dialog. Requests using it fail with `401`. This cannot be undone. Needs `account.apikeys.revoke`, which only the Owner holds: for everyone else the button stays in place, greyed, and says which permission it needs |
+
+**Last used** updates a few seconds after a successful API call from the key.
 
 ## How API keys authenticate
 
@@ -196,7 +198,7 @@ For account-only operations (members, billing, etc.), `X-Project-ID` is omitted 
 
 ## What you cannot do today
 
-- **Edit a key's permissions after create** — to change a key's access, rotate it. The key's role at create-time is frozen on the key record
+- **Change a key's roles after create**: make a new key with the roles you need and revoke the old one. Regenerating keeps the same roles
 - **Assign different Project Roles to different projects in the same key** — one Project Role applies to every selected project. Create separate keys when projects need different scopes
 - **Recover the full key after the create dialog closes** — only the prefix is preserved. If you lose the key, rotate to a new one
 - **Extend the expiration** — if a key is about to expire, rotate to a new key with a fresh expiry

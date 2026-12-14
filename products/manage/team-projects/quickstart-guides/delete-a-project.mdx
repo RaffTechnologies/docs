@@ -1,50 +1,50 @@
 ---
 title: Edit or delete a project
-description: Open the project's row menu to rename it, change its description (Edit Project), or delete it — with the hard rule that the Default project can never be deleted
+description: Open the project's menu to rename it, change its description (Edit), or delete it. The Default project can never be deleted
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
-The Projects tab gives every project the same `⋮` row menu with two actions — **Edit Project** and **Delete**. This page covers both.
+On the Projects tab every project has a `⋯` menu with **Edit** and **Delete** (the Default project has no Delete). This page covers both.
 
 ## Open the row menu
 
-In **Team & Projects → Projects**, find the project and click the `⋮` on the right of its row.
+In **Team & Access**, open the **Projects** tab, find the project and click the `⋯` on the right of its row.
 
 <Frame>
-  ![Projects tab with the row context menu opened on the customer1 project, showing Edit Project (pencil icon) and Delete (red, trash icon)](/images/products/manage/team-projects/project-row-menu.png)
+  ![Projects tab with the row menu open on the Test project: Edit, and Delete greyed with the line "Needs account.projects.delete" (the view of an Admin, who may rename but not delete)](/images/products/manage/team-projects/project-row-menu.png)
 </Frame>
 
 | Action | What it does |
 |---|---|
-| **Edit Project** | Opens a dialog to rename the project and/or change its description |
-| **Delete** | Permanently deletes the project. Disabled / blocked for the `Default` project (see below) and any project with attached resources |
+| **Edit** | Opens the **Edit Project** dialog to rename the project or change its description |
+| **Delete** | Permanently deletes the project. Needs `account.projects.delete`, which only the Owner holds: for everyone else the action stays in the menu, greyed, with the line *Needs account.projects.delete*. Not offered on the `Default` project, and refused for a project that still holds resources (see below) |
 
 ## Edit a project — rename and description
 
-Click **Edit Project**. The dialog is the same shape as Create New Project, prefilled with the current values:
+Click **Edit**. The **Edit Project** dialog has the same fields as Create New Project, filled with the current values, and a **Save Changes** button:
 
 | Field | Editable? |
 |---|---|
-| **Name** | Yes — type a new name and save. The change applies immediately; the project picker, the Members list, and every API response that returns the project name update on next page load |
-| **Description** | Yes — free-form, no length cap |
+| **Name** | Yes. The change applies at once; the project picker, the Members grid and every API response that returns the project name show it on the next page load |
+| **Description** | Yes. Free-form, no length cap |
 
-The project's **identifier** (the lowercase label shown under the display name on the row) **does not change** when you rename. Resources keep their stable identifier; only the display name changes. This means automation that references a project by its UUID is unaffected by renames.
+The project's **ID does not change** when you rename it; only the name does. Automation that refers to a project by its ID is not affected by a rename.
 
-You can rename the **Default** project too — the orange `Default` badge stays attached even after a rename, because Default is determined by the project's role in the account (the always-available fallback), not by its name.
+You can rename the **Default** project too. The `Default` pill stays after a rename, because Default is determined by the project's role in the account (the always-available fallback), not by its name.
 
 ## Delete a project
 
-Click **Delete** from the row's `⋮` menu. A confirmation dialog asks you to type the project name to proceed.
+Click **Delete** in the project's `⋯` menu. The **Delete project** dialog asks you to confirm and warns that this cannot be undone.
 
 ### Two hard rules
 
 <Warning>
-**The `Default` project cannot be deleted, ever.** It's the always-available fallback project for resources created without an explicit project, and the platform never lets you remove it. The Delete option is hidden / disabled on the Default row.
+**The `Default` project cannot be deleted, ever.** It's the always-available fallback project for resources created without an explicit project, and the platform never lets you remove it. The Default project's menu has no Delete item.
 </Warning>
 
 <Warning>
-**A project must be empty before deletion.** If any VM, VPC, public IP, Object Storage bucket, snapshot, or other resource still belongs to the project, the Delete action is blocked. The dashboard shows the blocking resources; clear them before retrying.
+**A project must be empty before deletion.** A project is deleted only when nothing is left in it: servers, volumes, databases, clusters, apps, functions, buckets, networks and IPs. If anything is left, the delete is refused; clear it and try again.
 </Warning>
 
 ### Clearing a project before delete
@@ -62,7 +62,7 @@ Once the project is empty, retry the Delete action.
 
 When a project is successfully deleted:
 
-- **Member project-role grants** on this project are removed. Members who had only this project as their Project Access end up as account-only members (or with no access at all if they had no other grants).
+- **Roles in this project** are removed. People whose only role was in this project keep their account role, or are left with no access if they had none.
 - **Audit-log entries** referencing the project are kept for compliance — the entries continue to exist, just refer to a project ID that no longer resolves to a current project.
 - **The project's name** is freed for reuse — you can immediately create another project with the same name.
 
@@ -70,14 +70,14 @@ The deletion is final. There's no soft-delete or recovery window today.
 
 ## Who can edit / delete projects
 
-A member needs the right account permission to use these actions:
+A member needs the right permission to use these actions:
 
 | Action | Required permission | Holders |
 |---|---|---|
-| **Edit Project** | `account.projects.manage` | Owner, Admin, plus any Custom account role that includes it |
+| **Edit** | `account.projects.manage`, or `project.settings.manage` in that project (name, description and default region only) | Owner, Admin, the Project Admin of that project, plus any Custom role that includes either |
 | **Delete Project** | `account.projects.delete` | Owner only by default — `Admin` does not include `account.projects.delete` (look at the Admin role's permission list and you'll see this one is OFF). To delegate, create a Custom account role with `account.projects.delete` enabled |
 
-If the actions are missing or greyed out for you, your account role doesn't include the permission — ask the Owner or someone with the right permission, or have them grant you a Custom role.
+If an item is greyed for you, it says which permission it needs. Ask the Owner or someone with that permission, or have them give you a custom role that includes it.
 
 ## Related
 
@@ -89,6 +89,6 @@ If the actions are missing or greyed out for you, your account role doesn't incl
     How project scope affects resources and API calls.
   </Card>
   <Card title="Permissions matrix" icon="table" href="/products/manage/team-projects/details/permissions-matrix">
-    Which roles include `account.projects.manage` and `account.projects.delete`.
+    Which roles include `account.projects.manage`, `project.settings.manage` and `account.projects.delete`.
   </Card>
 </CardGroup>

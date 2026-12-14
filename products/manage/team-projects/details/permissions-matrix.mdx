@@ -3,11 +3,11 @@ title: Permissions matrix
 description: Every permission on Raff and which built-in role holds it, for the account roles (Owner, Admin, Read-only, Billing, Member) and the project roles (Project Admin, Operator, Project Member, Viewer)
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
 This page lists every permission on Raff and the built-in roles that hold it. The model behind it is on [Roles, scopes, and the Owner](/products/manage/team-projects/concepts/roles-and-api-keys); read it first if you haven't.
 
-Raff has **90 permissions**: 22 account permissions and 68 project permissions. Every account comes with **9 System roles**. You cannot change a System role, but you can start a Custom role from one.
+Raff has **90 permissions**: 22 account permissions and 68 project permissions. Every account comes with **9 built-in roles**. You cannot change a built-in role, but you can copy one to a new custom role.
 
 ## Account Roles
 
@@ -43,7 +43,7 @@ Owner, Admin and Read-only reach every project, current and future, without a pr
 | | `account.apikeys.create`: create API keys | ✅ | ✅ | | | |
 | | `account.apikeys.manage`: manage API keys | ✅ | ✅ | | | |
 | | `account.apikeys.revoke`: revoke API keys | ✅ | | | | |
-| **Billing** | `account.billing.view`: balance, invoices, cards, and every price and spend total | ✅ | | ✅ | ✅ | |
+| **Billing** | `account.billing.view`: balance, invoices, cards, and every account spend total | ✅ | | ✅ | ✅ | |
 | | `account.billing.manage`: pay, add cards, set Apps and Functions spend caps | ✅ | | | ✅ | |
 | **Audit** | `account.audit.view`: the audit log of the whole account | ✅ | ✅ | ✅ | | |
 | **Tags** | `account.tags.manage`: create, rename and delete account tags and link firewalls to them | ✅ | ✅ | | | |
@@ -67,10 +67,10 @@ The last column shows what the **Read-only** account role holds in every project
 
 | Category | Permission | Project Admin | Operator | Project Member | Viewer | Read-only (account) |
 |---|---|:-:|:-:|:-:|:-:|:-:|
-| **Project** | `project.settings.view`: view project settings | ✅ | ✅ | ✅ | ✅ | ✅ |
-| | `project.settings.manage`: manage project settings | ✅ | | | | |
+| **Project** | `project.settings.view`: view this project's details | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `project.settings.manage`: rename and describe this project, and set its default region | ✅ | | | | |
 | | `project.activity.view`: see who did what in this project | ✅ | ✅ | ✅ | ✅ | ✅ |
-| | `project.billing.view`: see prices, spend per resource and the project's monthly total (no balance, cards or invoices) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | `project.billing.view` (Project spend: view): see what the project's resources have cost so far and its subscriptions (no balance, cards or invoices) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Members** | `project.members.view`: view project members | ✅ | ✅ | | ✅ | ✅ |
 | | `project.members.invite`: add members to the project | ✅ | | | | |
 | | `project.members.manage`: manage project member roles | ✅ | | | | |
@@ -120,9 +120,9 @@ The last column shows what the **Read-only** account role holds in every project
 
 ## Rules Worth Knowing
 
-- **A permission brings its view.** A role with `vm.power` also holds `vm.view`. The role editor shows the view switched on and locked ("Comes with vm.power"), and Raff adds it when the role is saved.
-- **Some work needs a second permission.** Creating a server with backups also needs `backup.create`, with extra storage `volume.create`, with a firewall `firewall.view`, in an existing private network `vpc.view`, and with a new private network `vpc.create`. Putting a firewall on a server from the server's page needs `vm.manage` and `firewall.view`; connecting a server to a private network needs `vm.manage` and `vpc.view`. The role editor names what is missing and offers to turn it on.
-- **Prices follow `project.billing.view`.** Without it, the dashboard, the API, the CLI and the MCP server leave out the prices, costs and spend of that project's resources. The API leaves the fields out of its answers, and the CLI prints `hidden`. Plan prices in the catalog stay open to everyone.
+- **A permission brings its view.** A role with `vm.power` also holds `vm.view`. Under **Details** the role editor shows the view ticked and locked ("Needed by vm.power"), and Raff adds it when the role is saved.
+- **Some work needs a second permission.** Creating a server or a Kubernetes cluster needs only its create permission for what it makes new (a new private network, backups, extra storage). Using something that already exists needs its view permission in that resource's project: an existing private network `vpc.view`, a firewall `firewall.view`, a reserved IP `vm.view`, and for an app linked to an existing database `databases.view`. Putting a firewall on a server from the server's page needs `vm.manage` and `firewall.view`; connecting a server to a private network needs `vm.manage` and `vpc.view`. Deleting a server together with its volumes needs `volume.delete`, and with its private network `vpc.delete`. A VPN gateway or a peering is checked in the private network's own project. The role editor names what is missing, with an **Add it** link.
+- **Spend follows `project.billing.view`.** Without it, the dashboard, the API, the CLI and the MCP server leave out what that project's resources have cost and its subscriptions. The API leaves the fields out of its answers, and the CLI prints `hidden`. Prices are shown to everyone who can see the resource, and plan prices in the catalog are open to everyone.
 - **Account money needs an account role.** The account balance, cards and invoices are never part of a project role: they need `account.billing.view`. So do the Apps usage total, the Functions account totals and the amount of a spend cap. Changing an Apps or Functions spend cap needs `account.billing.manage`.
 - **Raff Guardian and Raff Keep.** Reading what they report needs `vm.view`. Every change made inside a server through them needs `vm.guardian`: settings, approvals, commands, Windows users and passwords, updates, MetaTrader terminals and Raff Keep logins. Licences (Remote Desktop users, Microsoft Office, SQL Server) need `vm.manage` and `account.billing.manage`. Turning Raff support access on or off needs `account.settings.manage` (Owner, Admin).
 - **Activity.** `account.audit.view` reads the audit log of the whole account. `project.activity.view` reads the events of that one project.
@@ -140,24 +140,24 @@ The last column shows what the **Read-only** account role holds in every project
 | **Finance or bookkeeper** | Billing | None: never sees workloads |
 | **External customer** | None | Project Admin on their own project, nothing else |
 
-The "External customer" setup uses the **Project-only** scope you see on the Members list: no account role, project roles only. Use it for white-labeled hosting, multi-tenant isolation, or anyone who should see nothing outside their project.
+The "External customer" setup has no account role, only project roles: on the Members grid their account role cell shows **None**. Use it for white-labeled hosting, multi-tenant isolation, or anyone who should see nothing outside their project.
 
-## What You Can't Change About System Roles
+## What you can't change about built-in roles
 
-System roles are read-only. The role view shows their switches and a summary of what the role can and cannot do, but accepts no change. Specifically:
+Built-in roles open read-only: the role page shows their levels and a summary of what the role can do, and accepts no change. Specifically:
 
-- You can't add or remove a permission of a System role
-- You can't rename or delete a System role
-- You **can** duplicate a System role into a Custom role and edit the copy (`⋮` > **Duplicate**)
-- When you create a project role, **Start from** fills the switches with Viewer, Operator or Project Admin
+- You can't add or remove a permission of a built-in role
+- You can't rename or delete a built-in role
+- You **can** copy a built-in role to a custom role and edit the copy (`⋯`, **Copy to a new role**, on the Roles tab or on the role's page). Owner can't be copied
+- When you create a project role, **Start from** fills the levels with Viewer, Project Member, Operator or Project Admin
 
-The Read-only account role is the only account role that holds project permissions. A Custom account role holds account permissions only.
+The Read-only account role is the only account role that holds project permissions. A custom account role holds account permissions only.
 
 ## Limits
 
 | Item | Limit |
 |---|---|
-| **System roles** | 9, fixed: Owner, Admin, Read-only, Billing, Member (account) and Project Admin, Operator, Project Member, Viewer (project). The Roles tab lists 8; the Owner shows on the Members tab |
+| **Built-in roles** | 9, fixed: Owner, Admin, Read-only, Billing, Member (account) and Project Admin, Operator, Project Member, Viewer (project). The Roles tab lists all 9 |
 | **Custom roles per account** | No hard cap published |
 | **Roles per member** | At most one account role, plus one role in each project |
 | **Members per account** | No hard cap published |

@@ -1,83 +1,85 @@
 ---
 title: Change or remove a member's role
-description: Re-scope an existing member by changing their account role or any of their per-project roles, or remove a single grant entirely without removing the member from the account
+description: Change a member's account role or their role in any project from the Members grid, or remove one role without removing the member from the account
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
-A member's access on Raff is built from up to two kinds of grants — one **account role** (optional) and one **project role per project** they're added to. This page walks the dashboard flow for changing or removing any of those grants without re-inviting the member.
+A member's access on Raff is built from up to two kinds of grants: one **account role** (optional) and one **role per project** they are in. This page shows how to change or remove any of them from the Members grid, without inviting the member again.
 
-If you want to remove the member from the account entirely (instead of just adjusting one of their grants), see [Remove a member](/products/manage/team-projects/quickstart-guides/remove-member). The actions on this page are the granular per-grant ones.
+To remove someone from the account entirely, see [Remove a member](/products/manage/team-projects/quickstart-guides/remove-member).
 
-## Open the member's row
+## The Members grid
 
-In **Team & Projects → Members**, find the member and click the chevron on the left of their row to expand. The expanded row shows two sections — **Account Access** and **Project Access** — each independently manageable.
+In **Team & Access**, open the **Members** tab. Each row is a person. The **Account** group holds their account role, and the **Projects** group has one column per project. Each cell shows that person's role there. The member and their account role stay in view while the project columns scroll sideways. Use the search box to find someone by name or email. On a phone, the grid becomes one card per person.
 
-The Account Access section shows the member's account role (if any). The Project Access section lists every project they have a role on. Each grant has its own `⋮` menu.
+With 5 or more projects, the project columns become one **Projects** column that sums up each person, such as **3 of 20**. Click it to open a side panel with every project and the person's role in each, with a search box from 9 projects on. The cells in the panel work like the cells in the grid.
+
+Click a cell to open its menu. The menu is titled with the person and the place, for example *Priya in Test*, lists every role you can give there with its description, and ticks the current role.
+
+<Frame>
+  ![Members grid with the menu of alex@example.com's Default cell open, titled "alex in Default": Operator ticked as the current role, then Project Admin, Project Member and Viewer with their descriptions, and "Remove from Default" in red](/images/products/manage/team-projects/project-row-change-remove-menu.png)
+</Frame>
 
 ## Change or remove a project role
 
-On the **Project Access** section, click the `⋮` next to any project row.
-
-<Frame>
-  ![Expanded member row for batuhan with Project-only badge. Account Access section shows "No account-level access. This user can only access specific projects below." with Add to Account button. Project Access section shows one row — customer1 with Project-operator role badge — and the ⋮ menu opened revealing two actions: Change Role (people-cog icon) and Remove (red, trash icon)](/images/products/manage/team-projects/project-row-change-remove-menu.png)
-</Frame>
-
-The menu has two actions:
+Click the person's cell in that project's column.
 
 | Action | What happens |
 |---|---|
-| **Change Role** | Opens a role picker prefilled with the current role. Pick any **Project role** — System (`Project Admin`, `Operator`, `Project Member`, `Viewer`) or any Project-scoped Custom role you've created. Save. The new role applies immediately on the member's next page load |
-| **Remove** | Removes the member's grant on **this project only**. They keep all their other grants. If this was their only project grant *and* they have no account role, removing it leaves them as a member with no access — they'll see an empty dashboard until you grant them something else. The member is **not deleted** — to remove them entirely, see [Remove a member](/products/manage/team-projects/quickstart-guides/remove-member) |
+| **Pick another role** | The new role applies at once: the built-in project roles (`Project Admin`, `Operator`, `Project Member`, `Viewer`) or your custom project roles |
+| **Remove from Test** (red, with the project's name) | After you confirm, they lose their role in **this project only** and keep all their other access. If this was their only project and they have no account role, they are left with no access until you give them something else. To remove them from the account, see [Remove a member](/products/manage/team-projects/quickstart-guides/remove-member) |
 
-Both actions affect **only the project on this row**. To change a member's role on a different project, open that project's row in the same Project Access section.
+A change in one cell affects only that project.
 
-## Change or remove an account role
+## Change an account role
 
-The Account Access section works the same way for the member's account role. If they have one, the section shows the role with a `⋮` menu offering:
+Click the person's cell in the **Account role** column and pick another account role: `Admin`, `Read-only`, `Billing`, `Member` or a custom account role. Only an Owner also sees `Owner`, and giving it asks you to confirm first, because an Owner has full control of the account.
 
-| Action | What happens |
-|---|---|
-| **Change Role** | Pick a different account role — `Admin`, `Read-only`, `Billing`, `Member`, or any Account-scoped Custom role. Only an Owner also sees `Owner` |
-| **Remove** | Removes their account role. The member keeps all their project roles; their badge on the Members list flips to **Project-only** |
+The red item in this menu, **Remove from the account**, removes the person from the account and every project, not just their account role. See [Remove a member](/products/manage/team-projects/quickstart-guides/remove-member).
 
-If the member has no account role, the section shows the **Add to Account** button instead. Clicking it grants an account role with no email — same flow as the post-invite expansion in [Invite a member](/products/manage/team-projects/quickstart-guides/invite-member#after-they-accept--adding-more-access).
+If the person has no account role, the cell shows **None**. Click it and pick an account role to give them one, with no email.
 
-## Adding a project after invite
+## Give a role in another project
 
-The **+ Add to Project** button in the Project Access header isn't a "change role" action — it's the equivalent of granting access to an additional project after the member has already accepted an invite. Pick a project and a project role; the member gains that grant immediately, no email step.
+In a project where the person has no role, their cell shows **+ Add**. Click it and pick a role: they get it at once, with no email. This is how a member who started with one project ends up in three. See [Invite a member](/products/manage/team-projects/quickstart-guides/invite-member) for the first invitation.
 
-This is how a member who started with one project ends up on three — invite once, add to more projects as their responsibilities grow.
+## Grey cells
+
+Some cells can't be clicked, and say why when you hover or tap them:
+
+- **Through Owner** or **Through Admin**: the account role already holds every permission in every project, so there is nothing to set per project. Change the account role instead.
+- **Sees all**: a Read-only account role sees every project and changes nothing. To let them change things, change their account role.
+- **Your own row**: you can't change your own role. Ask the Owner or another admin.
+- **The Owner's row**, unless you are an Owner yourself.
+- **Actions you lack permission for** stay visible but greyed, with a reason such as *Needs account.members.manage*.
 
 ## Effects of a change
 
 | Change | When it takes effect |
 |---|---|
-| **Promote** (more permissions) | The member sees the new permissions on next page load — open dashboards refresh, new resources become visible |
-| **Demote** (fewer permissions) | The member loses access immediately; if they had a page open that they no longer have access to, the next API call fails with `403` and the page redirects |
-| **Remove a project grant** | The project disappears from their project picker, all of its resources become invisible to them on next load |
-| **Remove an account role** | They lose account-wide visibility (members list, billing if they had it, etc.) but keep all their project access |
+| **More permissions** | The member sees the new permissions on their next page load |
+| **Fewer permissions** | The member loses access at once; if they had a page open that they no longer have access to, the next request fails with `403` |
+| **Remove from a project** | The project disappears from their project picker, and its resources become invisible to them on next load |
 
-API keys created by the member **inherit their current access** — so changing the member's roles also changes what their existing keys can do. Rotate keys after a demotion if you want to make sure no key has more access than the member currently does.
+API keys the member made keep their own roles: changing the member's roles does not change what those keys can do. See the **API keys** tab to review or revoke them.
 
 ## Restrictions
 
-A few rules the dashboard enforces:
-
-- **You can't change your own roles** — a member with permission to manage members can change other members' roles, but not their own. Ask another account-role holder (or the Owner) for self-promotions.
-- **You can't change the Owner's roles** — the Owner has full access by definition; the role picker isn't shown for the Owner row.
-- **You can't remove the only `account.members.manage` holder** — the dashboard prevents you from removing or demoting the last member who could manage other members. There has to be at least one path back to inviting/managing.
+- **You can't change your own role.** Ask another member who can manage members, or the Owner.
+- **Only an Owner changes an Owner's role.** Other members see the Owner's row greyed.
+- **The last Owner stays an Owner.** An account always keeps at least one active Owner.
 
 ## Related
 
 <CardGroup cols={3}>
   <Card title="Invite a member" icon="user-plus" href="/products/manage/team-projects/quickstart-guides/invite-member">
-    Add a teammate at account or project scope.
+    Add a teammate to a project or the whole account.
   </Card>
   <Card title="Remove a member" icon="user-minus" href="/products/manage/team-projects/quickstart-guides/remove-member">
     Remove the member from the account entirely.
   </Card>
   <Card title="Roles, scopes, and the Owner" icon="lightbulb" href="/products/manage/team-projects/concepts/roles-and-api-keys">
-    The Account vs Project model.
+    The account and project model.
   </Card>
 </CardGroup>

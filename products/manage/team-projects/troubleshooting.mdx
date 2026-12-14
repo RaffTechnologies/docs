@@ -1,42 +1,42 @@
 ---
-title: Team & Projects troubleshooting
+title: Team & Access troubleshooting
 sidebarTitle: Troubleshooting
-description: Common Team & Projects problems — invitation never arrived, role changes not taking effect, API keys still authenticating after a member leaves, the Owner question, lost-access recovery, and the rules behind permission denied errors
+description: Common Team & Access problems — invitation never arrived, role changes not taking effect, API keys still authenticating after a member leaves, the Owner question, lost-access recovery, and the rules behind permission denied errors
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 7, 2026</sub>
 
-The most-seen issues with Team & Projects on Raff and the fix for each. If your issue isn't here, contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com) with the affected member's email or API key prefix, the exact error message, and what you've already tried.
+The most-seen issues with Team & Access on Raff and the fix for each. If your issue isn't here, contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com) with the affected member's email or API key prefix, the exact error message, and what you've already tried.
 
 ## Invitations
 
 <AccordionGroup>
   <Accordion title="The invited member says they never received the email">
     **First, check the dashboard:**
-    - Members tab → look for the row with the invited email. Its status should be `Pending` (gray badge). If the row is missing, the invite wasn't actually sent — re-send via [Invite a member](/products/manage/team-projects/quickstart-guides/invite-member)
-    - If the row exists, the email left Raff's side. The likely problem is delivery
+    - On the Members tab, look under **Waiting to join** for the invited email. If it isn't there, the invitation wasn't sent: send it again with [Invite a member](/products/manage/team-projects/quickstart-guides/invite-member)
+    - If it is there, the email left Raff's side. The likely problem is delivery
 
     **Common delivery issues:**
     - Spam / junk folder — search for `support@rafftechnologies.com` or `noreply@rafftechnologies.com` in the recipient's mailbox
     - Corporate email filter blocking unknown senders — recipient's IT may need to allowlist `rafftechnologies.com`
-    - Typo in the email address — Members row shows what was actually sent. Cancel the invite and re-send with the correct email
+    - Typo in the email address: **Waiting to join** shows the address it went to. Cancel the invitation and send a new one to the right address
     - Disposable / role-based addresses (e.g. `info@`, `noreply@`) — some mail servers reject these silently
 
-    **Reinvite the member:** there's no in-place "resend" action. The workflow is **cancel + re-invite**:
-    1. Members tab → `Pending` row's `⋮` → **Cancel Invitation** — the old email's link stops working
-    2. Click **+ Invite Member**, enter the same email, send again — fresh token, fresh email
+    **Invite the member again:** there is no resend button. Cancel and invite again:
+    1. On the Members tab, under **Waiting to join**, click **Cancel invitation** on their row. The old email's link stops working
+    2. Click **Invite member**, enter the same email and send it again. A fresh link goes out
 
-    This is the *reinvite* pattern. It's the same flow when fixing a typo'd email or changing the invite scope (Account vs Project).
+    The same steps fix a mistyped email or change what the invitation gives (one project or the whole account).
   </Accordion>
 
   <Accordion title="The invitation link says `Invitation expired`">
     Pending invites have a fixed lifetime (typically a few days). If the recipient waited too long, the link is dead.
 
     **Fix — the reinvite workflow:**
-    1. Members tab → `Pending` row's `⋮` → **Cancel Invitation** (the old expired link is killed)
-    2. Click **+ Invite Member** and send a fresh invite to the same email
+    1. On the Members tab, under **Waiting to join**, click **Cancel invitation** on their row
+    2. Click **Invite member** and send a fresh invitation to the same email
 
-    There's no in-place "resend" action — cancel + re-invite is the only path.
+    There is no resend button: cancel and invite again is the only way.
 
     To prevent expired-invitation friction at scale, send invites only when the recipient is ready to accept that day, or use API key flows (no expiry on the invitation step) for automated/programmatic access.
   </Accordion>
@@ -48,9 +48,9 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
   </Accordion>
 
   <Accordion title="Can I cancel a pending invitation?">
-    Yes. Members tab → `Pending` row's `⋮` → **Cancel Invitation**. The link in the email stops working immediately. The row disappears from Members.
+    Yes. On the Members tab, under **Waiting to join**, click **Cancel invitation** on their row and confirm. The link in the email stops working at once, and the row disappears.
 
-    Cancelling and re-inviting is the right pattern when you need to change the invite scope (Account vs Project) — the Invite dialog locks the scope choice once sent, so a fresh invite is the way to switch.
+    Cancel and invite again when you need to change what the invitation gives (**One project** or **The whole account**): a sent invitation can't be changed.
   </Accordion>
 </AccordionGroup>
 
@@ -58,19 +58,19 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
 
 <AccordionGroup>
   <Accordion title="A member can sign in but sees an empty Compute / Networking / Object Storage page">
-    **Likely cause:** they have an **account role** (so they can sign in and see account-level settings) but **no project role** on any project — so resources are invisible to them.
+    **Likely cause:** they have an account role that reaches no project (**Billing**, **Member** or a Custom account role) and **no project role** on any project, so resources are invisible to them.
 
-    The Account vs Project domains are independent on Raff. An `Admin` account role doesn't grant access to project resources; only project roles do. See [Roles, scopes, and the Owner](/products/manage/team-projects/concepts/roles-and-api-keys#two-domains-account-vs-project) for the model.
+    The Account vs Project domains are independent on Raff. Only Owner, Admin (every project permission) and Read-only (every view permission) reach every project; every other account role needs a project role per project. See [Roles, scopes, and the Owner](/products/manage/team-projects/concepts/roles-and-api-keys#two-domains-account-vs-project) for the model.
 
-    **Fix:** open the member's row, expand it, click **+ Add to Project**, pick the project they should access, pick the project role. They see resources on next page load.
+    **Fix:** on the Members grid, click **+ Add** in their row under the project they should reach and pick a project role. They see its resources on their next page load.
   </Accordion>
 
   <Accordion title="A member sees `403 — permission denied` on a specific action they expected to have">
     The member has a role, but the role doesn't include the specific permission for that action.
 
     **Diagnose:**
-    - Find the member on the Members tab → expand their row → see their account role and per-project roles
-    - Open the **Roles** tab → click the eye icon on whichever role is being checked → look for the missing permission in the role-detail view
+    - Find the member on the Members grid: their row shows their account role and their role in each project
+    - Open the **Roles** tab, open that role from its `⋯` menu, and click **Details** under the product to find the missing permission
     - The permission name follows `<domain>.<resource>.<action>` (e.g. `vm.delete`, `account.billing.manage`)
 
     **Fix options:**
@@ -80,7 +80,7 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
 
     Most "missing permission" issues are confusion between domains — see [Permissions matrix](/products/manage/team-projects/details/permissions-matrix) for which role grants which permission.
 
-    Some work needs two permissions. Creating a server with backups also needs `backup.create`; putting a firewall on a server from its page needs `vm.manage` and `firewall.view`. The [Permissions matrix](/products/manage/team-projects/details/permissions-matrix#rules-worth-knowing) lists every pair.
+    Some work needs two permissions. Creating a server with an existing firewall also needs `firewall.view`; putting a firewall on a server from its page needs `vm.manage` and `firewall.view`. The [Permissions matrix](/products/manage/team-projects/details/permissions-matrix#rules-worth-knowing) lists every pair.
   </Accordion>
 
   <Accordion title="A button is greyed out and says &quot;Needs vm.guardian&quot;">
@@ -89,12 +89,12 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
     **Fix:** give the member a role that holds that permission in the server's project, or add it to their Custom role. `vm.guardian` (work inside servers through Raff Guardian and Raff Keep) is part of Project Admin and Operator.
   </Accordion>
 
-  <Accordion title="Prices are missing, or the CLI prints &quot;hidden&quot;">
-    The role lacks `project.billing.view` in that resource's project. Without it, the dashboard leaves out the resource's price, cost and spend, the API leaves those fields out of its answers, and the CLI prints `hidden`. Plan prices in the catalog stay visible.
+  <Accordion title="Spend is missing, or the CLI prints &quot;hidden&quot;">
+    The role lacks `project.billing.view` (Project spend: view) in that resource's project. Without it, the dashboard leaves out what the resource has cost so far and its subscription, the API leaves those fields out of its answers, and the CLI prints `hidden`. Prices always show.
 
-    Account totals (the Apps usage total, the Functions account totals, spend caps), the balance, cards and invoices need `account.billing.view`, an account permission.
+    Account totals (the Apps usage total, the Functions account totals, spend caps), the balance, cards and invoices need `account.billing.view`, an account permission. The Billing page needs it too: Project spend: view does not open it.
 
-    **Fix:** every System project role holds `project.billing.view`. Add it to the member's or key's Custom project role, or give them `Billing` or `Read-only` at the account level for account money.
+    **Fix:** every built-in project role holds `project.billing.view`. Add it to the member's or key's Custom project role, or give them `Billing` or `Read-only` at the account level for account money.
   </Accordion>
 
   <Accordion title="A member's permissions changed but the change isn't taking effect for them">
@@ -111,12 +111,12 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
     2. **The role assigned to the key was deleted** — keys whose role was deleted fail closed
     3. **The key was rotated or deleted** — the old value stops authenticating immediately
 
-    **Diagnose:** go to the **API Keys** page, find the key by its prefix (`raff_<first 8 chars>` is shown). Confirm:
-    - Is the key still listed? If not, it was deleted
-    - Has its `Last Used` field updated recently? If not, it's not authenticating
-    - What's the role assignment? Is the role still valid?
+    **Diagnose:** open the **API keys** tab in Team & Access and find the key by its prefix (`raff_<first 8 chars>` is shown). Confirm:
+    - Is the key still listed? If not, it was revoked
+    - Has **Last used** changed recently? If not, it's not authenticating
+    - What roles does its row show? Is the role still there?
 
-    **Fix:** rotate the key (Regenerate) to mint a new value, or recreate with the right role. See [Rotate an API key](/products/manage/team-projects/quickstart-guides/rotate-api-key).
+    **Fix:** rotate the key (**Regenerate secret**) to get a new value, or make a new key with the right role and revoke the old one. See [Rotate an API key](/products/manage/team-projects/quickstart-guides/rotate-api-key).
   </Accordion>
 </AccordionGroup>
 
@@ -124,31 +124,25 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
 
 <AccordionGroup>
   <Accordion title="The Owner has left the company / can't access the account anymore">
-    Only one Owner per account, and the Owner can't be removed via the dashboard.
+    An Owner can't be removed from the dashboard, and the last Owner can't be changed to another role.
 
     **Fix:** contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com) with:
     - Proof of authorization to make this change (often the Owner's signed letter to the support team or board minutes for organizational accounts)
     - The new Owner's email (already a member of the account, ideally with `Admin` account role)
 
-    Support transfers the Owner badge after verification. The previous Owner can then be removed normally.
+    After verification, support makes the new member an Owner. The previous Owner can then be removed normally.
   </Accordion>
 
-  <Accordion title="`Cannot remove the last account.members.manage holder`">
-    The platform refuses to leave the account stranded with no one able to manage members.
-
-    **Fix:** grant `account.members.manage` to at least one other member first:
-    - Via a System role (`Admin` includes it)
-    - Or via a Custom account role with that permission enabled
-
-    Then retry the original removal. The account always has at least one member-manager.
+  <Accordion title="The Owner's row is greyed and I can't change it">
+    Only an Owner changes an Owner's role. For everyone else, the Owner's account role cell is greyed and says so. An account also always keeps at least one active Owner.
   </Accordion>
 
-  <Accordion title="I'm the only member-manager and I want to leave the team">
-    Same rule as above — grant the permission to someone else first, then they remove you. If there's no one else suitable, contact support to coordinate the handoff (e.g. transfer Owner to a new hire, or close the account if shutting down).
+  <Accordion title="I'm the Owner and I want to leave the team">
+    Make another member an Owner first: click their account role cell on the Members grid and pick `Owner`. That Owner can then change your role and remove you. If there's no one suitable, contact support to arrange the handover, or to close the account if you are shutting down.
   </Accordion>
 
   <Accordion title="Can I have two Owners?">
-    Yes. Only an Owner can make another member an Owner: on the Members tab, expand the member, open **Account Access** > `⋮` > **Change Role** and pick `Owner`. The last active Owner can't be demoted or suspended. If you want redundancy without a second Owner, use two `Admin` members (Admin has 16 of the 22 account permissions and excludes billing, `account.projects.delete` and a few other destructive operations).
+    Yes. Only an Owner can make another member an Owner: on the Members grid, click the member's account role cell and pick `Owner`. The last active Owner can't be demoted or suspended. If you want redundancy without a second Owner, use two `Admin` members (Admin has 16 of the 22 account permissions and excludes billing, `account.projects.delete` and a few other destructive operations).
   </Accordion>
 </AccordionGroup>
 
@@ -156,13 +150,12 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
 
 <AccordionGroup>
   <Accordion title="A removed member's API key is still authenticating">
-    **Expected behavior, not a bug.** API keys carry their own role assignment — removing the member who created the key does **not** invalidate the key.
+    **Expected, if the key was left unchecked.** API keys carry their own roles. When you remove a member, the remove dialog lists the keys they made with checkboxes: checked keys are revoked, unchecked keys keep working.
 
     **Fix as part of offboarding:**
-    - Open the **API Keys** page
-    - Filter / sort by Created By to find keys owned by the departed member
-    - **Rotate** keys you want to keep (mints a new value, invalidates the old)
-    - **Delete** keys that are no longer needed
+    - Open the **API keys** tab in Team & Access
+    - **Rotate** keys you want to keep (**Regenerate secret** gives a new value and stops the old one)
+    - **Revoke** keys that are no longer needed
 
     Build this into your offboarding runbook. See [Remove a member](/products/manage/team-projects/quickstart-guides/remove-member#cleaning-up-after-removal) for the full checklist.
   </Accordion>
@@ -181,25 +174,27 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
   <Accordion title="I lost the full key value after the create dialog closed">
     Raff stores only a hash of the key — the full value is unrecoverable after you close the create dialog.
 
-    **Fix:** rotate the key (Regenerate) — issues a new value with the same role/expiration. Copy this one immediately to your secret manager. The old (lost) value is invalidated by the rotation.
+    **Fix:** rotate the key (**Regenerate secret**). It issues a new value with the same roles and expiration. Copy this one immediately to your secret manager. The old (lost) value is invalidated by the rotation.
   </Accordion>
 </AccordionGroup>
 
 ## Roles and Custom-role pitfalls
 
 <AccordionGroup>
-  <Accordion title="I created a Custom role but I can't find it in the dropdown">
-    Two scopes for roles — Account and Project. Custom roles only appear in the dropdown that matches their scope:
-    - Account-scoped Custom role → only in the Account Role dropdown
-    - Project-scoped Custom role → only in the Project Role dropdown
+  <Accordion title="I created a custom role but I can't find it in the list">
+    A role is used either in **Projects** or in **The account**, chosen when you create it. It appears only in the matching lists:
+    - A role used in the account: only where you pick an account role
+    - A role used in projects: only where you pick a role in a project
 
-    **Fix:** confirm the scope you picked at create time matches where you're trying to use the role. If wrong, **delete the role and recreate** with the correct scope — scope is locked after creation.
+    It is also greyed or missing where it holds permissions you don't have yourself.
+
+    **Fix:** check the role's table on the Roles tab (**Project roles** or **Account roles**). If it is in the wrong one, use **Copy to a new role** and choose the other **Used in**. **Used in** can't be changed on an existing role.
   </Accordion>
 
-  <Accordion title="I edited a System role to add a permission and the change didn't save">
-    System roles **cannot be edited**. The toggles render in the role-detail view but submitting changes is blocked.
+  <Accordion title="I can't change a built-in role">
+    Built-in roles **cannot be edited**. They open read-only.
 
-    **Fix:** click the row's `⋮` → **Duplicate** to clone the System role into a Custom role. Edit the Custom role freely. Reassign affected members from the System role to the Custom one.
+    **Fix:** click **Copy to a new role** (in the role's `⋯` menu or on its page) to make a custom role from it. Change the copy, then give it to the people who held the built-in role.
   </Accordion>
 
   <Accordion title="A role I deleted shows up in audit logs but says `unknown role`">
@@ -216,12 +211,12 @@ The most-seen issues with Team & Projects on Raff and the fix for each. If your 
     Project visibility is governed by your project roles. The project picker in the top bar only shows projects you have a role on.
 
     **Fix:**
-    - If you're the **Owner** or have an account role with `account.projects.view` — open Team & Projects → **Projects** tab to see every project regardless of project-role grants
-    - If you're a **Project-only** member — you only see projects on which you have a project role. Ask an account-role holder to add you to the project you need
+    - If you're the **Owner** or have an account role with `account.projects.view`: open **Team & Access**, **Projects** tab, to see every project whatever your project roles
+    - If you have **no account role**: you only see projects where you have a project role. Ask someone who manages members to give you a role in the project you need
   </Accordion>
 
   <Accordion title="I can't delete the Default project">
-    The **Default project cannot be deleted, ever**. It's the always-available fallback project for any resource created without an explicit project. The Delete option is hidden / disabled on its row.
+    The **Default project cannot be deleted, ever**. It's the always-available fallback project for any resource created without an explicit project. Its `⋯` menu has no Delete item.
 
     See [Edit or delete a project](/products/manage/team-projects/quickstart-guides/delete-a-project#two-hard-rules) for the full rule and workarounds.
   </Accordion>
