@@ -3,13 +3,13 @@ title: Create a Firewall Group
 description: Walk the Create Firewall Group dialog — name, description, optional template, then build the inbound and outbound rule lists, save, and attach to a VM
 ---
 
-<sub>Updated November 5, 2026</sub>
+<sub>Updated December 14, 2026</sub>
 
 A **Firewall Group** is a named bundle of inbound and outbound rules that you attach to a VM's public IP. This page walks the dashboard create flow. Read [Inbound vs outbound, layers, and rule format](/products/network/firewall/concepts/inbound-vs-outbound) first if you haven't — it explains protocol/port/IP formats, the system Default Firewall layer, and which ports you can never open.
 
 ## Open the Firewall tab
 
-In the left sidebar, click **Networking** → switch to the **Firewall** tab. The page shows the system **Raff Default Firewall** card at the top and **Your Firewall Groups** below.
+In the left sidebar, click **Networking** → switch to the **Firewall** tab. The page shows the system **Raff Default Firewall** card at the top and your own firewall groups in the table below it.
 
 <Frame>
   ![Firewall tab showing Raff Default Firewall (System) at the top with View Rules, and Your Firewall Groups section with a + Create Firewall Group button and one row "Web Server" 2 in / 1 out, 14 days ago](/images/products/network/firewall/firewall-tab.png)
@@ -94,7 +94,7 @@ Up to **40 outbound rules** per group.
 
 ## 6. Click Create Firewall Group
 
-The dialog closes, the group appears in **Your Firewall Groups** with `Rules: <inbound count> in / <outbound count> out`, **VMs: None** until you attach one, and **Created: just now**.
+The dialog closes, the group appears in the table with `Rules: <inbound count> in / <outbound count> out`, **VMs: None** until you attach one, and **Created: just now**.
 
 ## 7. Attach to a VM
 
