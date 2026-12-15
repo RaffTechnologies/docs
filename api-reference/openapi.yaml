@@ -4949,7 +4949,7 @@ paths:
       tags:
         - Managed Databases
       summary: Update database name or clone expiry
-      description: Update the display name of a database and/or extend, set, or clear (`clear_expiry: true`) the auto-delete timer on a cloned database. Clearing expiry promotes a temporary clone to a permanent database and enables nightly backups.
+      description: "Update the display name of a database and/or extend, set, or clear (`clear_expiry: true`) the auto-delete timer on a cloned database. Clearing expiry promotes a temporary clone to a permanent database and enables nightly backups."
       operationId: updateDatabase
       parameters:
         - $ref: '#/components/parameters/DatabaseIDPath'
