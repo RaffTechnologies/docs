@@ -4713,6 +4713,46 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/v1/databases/extensions:
+    get:
+      tags:
+        - Managed Databases
+      summary: List extension catalog by major version
+      description: |
+        Returns all supported PostgreSQL extensions along with the default version shipped in each offered PostgreSQL major (`19`, `18`, `17`, `16`).
+      operationId: listDatabaseExtensionCatalog
+      parameters:
+        - name: engine
+          in: query
+          description: Database engine identifier (defaults to `postgres`)
+          schema:
+            type: string
+            default: postgres
+      responses:
+        '200':
+          description: Extension catalog grouped with versions by major
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  engine:
+                    type: string
+                    example: postgres
+                  majors:
+                    type: array
+                    items:
+                      type: string
+                    example: ["19", "18", "17", "16"]
+                  extensions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DatabaseExtensionCatalogItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   /api/v1/databases/plans:
     get:
       tags:
@@ -4908,8 +4948,8 @@ paths:
     patch:
       tags:
         - Managed Databases
-      summary: Rename database
-      description: Update the display name of a database. Connection endpoints are based on the immutable `database_id` and do not change.
+      summary: Update database name or clone expiry
+      description: Update the display name of a database and/or extend, set, or clear (`clear_expiry: true`) the auto-delete timer on a cloned database. Clearing expiry promotes a temporary clone to a permanent database and enables nightly backups.
       operationId: updateDatabase
       parameters:
         - $ref: '#/components/parameters/DatabaseIDPath'
@@ -5958,6 +5998,41 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/databases/{database_id}/clone:
+    post:
+      tags:
+        - Managed Databases
+      summary: Create temporary clone
+      description: |
+        Create a temporary clone of a database that automatically deletes itself after a TTL (`ttl_hours`, default `24`, max `720`) or at an explicit `expires_at` timestamp (RFC 3339). Nightly scheduled backups are disabled while `expires_at` is set. Pay-as-you-go accounts provision directly and bill hourly; subscription accounts pay upfront for the selected temporary window via checkout (`402 checkout_required` if called directly without checkout). Use `PATCH /api/v1/databases/{database_id}` with `ttl_hours`, `expires_at`, or `clear_expiry: true` to extend or promote the clone.
+      operationId: cloneDatabase
+      parameters:
+        - $ref: '#/components/parameters/DatabaseIDPath'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloneDatabaseRequest'
+      responses:
+        '201':
+          description: Temporary clone created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  database:
+                    $ref: '#/components/schemas/Database'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Payment required on subscription accounts (use checkout for prepaid temporary clone)
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -15103,6 +15178,13 @@ components:
         backup_retention_grandfathered:
           type: boolean
           description: True for legacy paid databases created before configurable retention that keep 30-day backups at $0/mo until retention is changed.
+        parent_database_id:
+          type: string
+          description: Short `database_id` of the source instance if this database was created as a clone.
+        expires_at:
+          type: string
+          format: date-time
+          description: Auto-delete timestamp (RFC 3339) for expiring temporary clones. Empty or omitted on permanent databases.
         created_at:
           type: string
           format: date-time
@@ -15213,13 +15295,57 @@ components:
 
     UpdateDatabaseRequest:
       type: object
-      required:
-        - name
+      description: Provide at least one of `name`, `ttl_hours`, `expires_at`, or `clear_expiry`.
       properties:
         name:
           type: string
           description: New display name
           example: orders-db-v2
+        ttl_hours:
+          type: integer
+          minimum: 1
+          maximum: 720
+          description: Reset clone auto-delete lifetime to `ttl_hours` hours from now (clones only)
+        expires_at:
+          type: string
+          format: date-time
+          description: Explicit auto-delete timestamp (RFC 3339, at least 1 minute and at most 30 days ahead; clones only)
+        clear_expiry:
+          type: boolean
+          description: Set to `true` to promote a temporary clone to a permanent database with nightly backups
+
+    CloneDatabaseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Clone display name (defaults to `<source>-clone`)
+        ttl_hours:
+          type: integer
+          minimum: 1
+          maximum: 720
+          description: Auto-delete lifetime in hours (default `24` if both `ttl_hours` and `expires_at` are omitted)
+        expires_at:
+          type: string
+          format: date-time
+          description: Explicit RFC 3339 auto-delete timestamp (mutually exclusive with `ttl_hours`)
+        backup_id:
+          type: string
+          format: uuid
+          description: Optional completed backup ID to clone from
+        pitr_timestamp:
+          type: string
+          format: date-time
+          description: Optional RFC 3339 point-in-time recovery target (PostgreSQL / MySQL)
+        plan_id:
+          type: integer
+          description: Optional paid plan ID override (defaults to source database plan)
+        ha_enabled:
+          type: boolean
+          description: Enable high availability on the clone (default `false`)
+        public_access:
+          type: boolean
+          description: Enable public access on the clone (default `false`)
 
     ScaleDatabaseRequest:
       type: object
@@ -15718,6 +15844,35 @@ components:
         version:
           type: string
           description: Installed version (empty when not installed)
+        available_version:
+          type: string
+          description: Default version shipped by this instance's PostgreSQL image
+        update_available:
+          type: boolean
+          description: True when installed version differs from `available_version`
+        curated:
+          type: boolean
+          description: Hand-picked extension surfaced at the top of the list
+
+    DatabaseExtensionCatalogItem:
+      type: object
+      description: Extension metadata and default version across supported PostgreSQL major lines.
+      properties:
+        name:
+          type: string
+          example: vector
+        display_name:
+          type: string
+          example: pgvector
+        description:
+          type: string
+        curated:
+          type: boolean
+        versions_by_major:
+          type: object
+          additionalProperties:
+            type: string
+          example: {"19": "0.8.7", "18": "0.8.7", "17": "0.8.7", "16": "0.8.7"}
 
     DatabaseSlowQuery:
       type: object

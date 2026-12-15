@@ -4,7 +4,7 @@ sidebarTitle: Turn on extensions
 description: Turn on pgvector, PostGIS, pg_cron, pg_trgm and other PostgreSQL extensions on a Raff managed database.
 ---
 
-<sub>Updated November 19, 2026</sub>
+<sub>Updated December 15, 2026</sub>
 
 PostgreSQL extensions add features to the database: `vector` for AI embeddings, `postgis` for maps and location data, `pg_cron` for scheduled jobs, `pg_trgm` for fuzzy search and many more. Turning one on takes a second and needs no restart.
 
@@ -44,6 +44,27 @@ PostgreSQL extensions add features to the database: `vector` for AI embeddings, 
 
 Extensions that can reach the server's files or run untrusted languages are not offered.
 
+## Extension versions by PostgreSQL major
+
+Versions below reflect the current Raff PostgreSQL images. You can query live availability across majors via `GET /api/v1/databases/extensions?engine=postgres`.
+
+| Extension | PG 16 | PG 17 | PG 18 | PG 19 | Notes |
+|---|---|---|---|---|---|
+| `vector` | `0.8.7` | `0.8.7` | `0.8.7` | `0.8.7` | pgvector embeddings |
+| `postgis` | `3.7.0` | `3.7.0` | `3.7.0` | `3.7.0` | Geospatial (`postgis_topology`, `postgis_raster`, `postgis_sfcgal` also `3.7.0`) |
+| `pg_cron` | `1.6` | `1.6` | `1.6` | `1.6` | In-database cron scheduler |
+| `pg_trgm` | `1.6` | `1.6` | `1.6` | `1.6` | Trigram text search |
+| `pg_stat_statements` | `1.10` | `1.11` | `1.12` | `1.13` | Slow query statistics |
+| `pgaudit` | `16.1` | `17.1` | `18.0` | `19.0` | Audit logging |
+| `hstore` | `1.8` | `1.8` | `1.8` | `1.8` | Key-value column type |
+| `uuid-ossp` | `1.1` | `1.1` | `1.1` | `1.1` | UUID generation |
+| `citext` | `1.6` | `1.6` | `1.8` | `1.8` | Case-insensitive text |
+| `ltree` | `1.2` | `1.3` | `1.3` | `1.3` | Hierarchical tree paths |
+| `pgcrypto` | `1.3` | `1.3` | `1.4` | `1.4` | Hashing and encryption |
+| `unaccent` | `1.1` | `1.1` | `1.1` | `1.1` | Accent-folding dictionary |
+
+When you upgrade a PostgreSQL database to a newer major version in place, installed extensions that are missing on the target major are caught before the upgrade starts, and surviving extensions are updated after the upgrade.
+
 ## PostGIS and pg_cron
 
 `postgis` and `pg_cron` are in every PostgreSQL database created on or after November 19, 2026. A database created before that date does not list them, and neither does a copy restored from its backups. To use them with older data, create a new database and copy the data over with `pg_dump` and `pg_restore`.
@@ -63,7 +84,7 @@ Read-only and read-write users cannot schedule jobs.
 
 ## Do it from your tools
 
-- **API**: [List](/api-reference/databases/list-database-extensions) and [turn on or off](/api-reference/databases/set-database-extension)
+- **API**: [List](/api-reference/databases/list-database-extensions), [compare across PostgreSQL majors](/api-reference/databases/list-extension-catalog), and [turn on or off](/api-reference/databases/set-database-extension) (`GET /api/v1/databases/extensions?engine=postgres`)
 - **CLI**: [`raff database extensions`](/reference/cli/database)
 - **Terraform**: the `extensions` argument of [`raff_database`](/reference/terraform/raff_database)
 

@@ -4,7 +4,7 @@ sidebarTitle: Back up and restore
 description: Take an on-demand backup, restore a backup into a new database or over the current one, and restore PostgreSQL or MySQL to any second.
 ---
 
-<sub>Updated December 12, 2026</sub>
+<sub>Updated December 15, 2026</sub>
 
 Raff backs up every database every night, between 02:00 and 05:00 UTC. You can also take a backup at any time, restore a backup into a new database while the original keeps running, or overwrite the database with an older state. Paid plans include 7 days of retention and let you choose 14, 30, 60, or 90 days from the **Backups** tab with zero downtime; PostgreSQL and MySQL on paid plans restore to any second within their retention window.
 
@@ -44,6 +44,22 @@ Open the database, go to **Backups** and click **Back up now**. It appears in th
 
 You can restore to any second since the start of your continuous recovery window shown at the top of the tab.
 
+## Create a temporary expiring clone
+
+For testing migrations, debugging a bug against production data, or running heavy reporting queries without touching the live database, create a temporary clone that automatically deletes itself when its timer expires:
+
+<Steps>
+  <Step title="Start from Backups">
+    In **Backups**, click **Temporary clone** (or click **Restore** on a specific backup / PITR point and keep **Temporary clone (auto-deletes)** selected).
+  </Step>
+  <Step title="Pick a lifetime">
+    Choose an auto-delete timer (**2h**, **12h**, **24h**, **3d**, or **7d**) and optionally enable public access. Nightly scheduled backups are off while temporary. Subscription accounts pay upfront at checkout for the selected temporary window (no recurring subscription), while pay-as-you-go accounts bill hourly while running.
+  </Step>
+  <Step title="Extend or keep permanently">
+    Any temporary clone shows a header bar with its remaining time and a link back to its parent database. Click **Extend +24h** to extend the expiry window, or **Keep permanently** to remove the timer, start a monthly subscription (or PAYG hourly billing on PAYG accounts), and enable automatic nightly backups.
+  </Step>
+</Steps>
+
 ## Download a backup or dump
 
 Both Free and Paid databases can download portable files from the **Backups** tab (available for PostgreSQL, MySQL, Valkey, and ClickHouse).
@@ -70,9 +86,9 @@ Free databases are backed up every night, can be restored over themselves, and c
 
 ## Do it from your tools
 
-- **API**: [List](/api-reference/databases/list-database-backups), [create](/api-reference/databases/create-database-backup) and [restore](/api-reference/databases/restore-database)
+- **API**: [List](/api-reference/databases/list-database-backups), [create](/api-reference/databases/create-database-backup), [restore](/api-reference/databases/restore-database), and [clone](/api-reference/databases/clone-database)
 - **CLI**: [`raff database backups`, `raff database restore`](/reference/cli/database)
-- **AI assistant**: `create_backup`, `restore_backup`
+- **AI assistant**: `create_backup`, `restore_backup`, `clone_database`, `update_database_expiry`
 
 ## Next steps
 

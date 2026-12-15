@@ -810,7 +810,8 @@
                     "pages": [
                       "api-reference/databases/list-database-backups",
                       "api-reference/databases/create-database-backup",
-                      "api-reference/databases/restore-database"
+                      "api-reference/databases/restore-database",
+                      "api-reference/databases/clone-database"
                     ]
                   },
                   {
@@ -826,6 +827,7 @@
                   {
                     "group": "Configuration",
                     "pages": [
+                      "api-reference/databases/list-extension-catalog",
                       "api-reference/databases/list-database-extensions",
                       "api-reference/databases/set-database-extension",
                       "api-reference/databases/list-database-parameters",
