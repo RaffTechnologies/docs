@@ -4,7 +4,7 @@ sidebarTitle: How it works
 description: What runs on your Windows server, how Raff Guardian reports to Raff, how changes reach it, and how signed releases keep it safe.
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Raff Guardian has two parts: a small agent that runs as a Windows service on your server, and Raff's side, which reads its reports, decides what needs doing and shows everything in the dashboard. The agent only connects out to Raff. It never opens a port on your server.
 
@@ -12,7 +12,7 @@ Raff Guardian has two parts: a small agent that runs as a Windows service on you
 
 ### The agent on your server
 
-The installer puts the agent in `C:\Program Files\Raff\Guardian` and its data in `C:\ProgramData\Raff\Guardian`, and runs it as the **RaffGuardian** Windows service. The service starts with Windows, and Windows restarts it if it fails. The **Server** card on the Overview shows how much processor and memory Raff Guardian itself uses.
+The installer puts the agent in `C:\Program Files\Raff\Guardian` and its data in `C:\ProgramData\Raff\Guardian`, and runs it as the **RaffGuardian** Windows service. The service starts with Windows, and Windows restarts it if it fails. The **Raff Guardian** section of **Settings** shows how much processor and memory Raff Guardian itself uses.
 
 ### Its own key
 

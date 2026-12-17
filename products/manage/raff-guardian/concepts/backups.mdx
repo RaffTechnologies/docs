@@ -4,9 +4,9 @@ sidebarTitle: Backups
 description: How Raff Guardian answers "Is my data safe?" from Raff Backups, snapshots and the backups that run inside your server, the warnings it gives, and what it never reads.
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
-Raff Guardian answers "Is my data safe?" in the **Backups** part of the server's **Updates and backups** tab, with the Raff Backups facts under **Details**. It reads Raff Backups and snapshots from Raff, and the backups that run inside the server from the server itself. It never changes your backups: it shows, warns and offers.
+Raff Guardian answers "Is my data safe?" in the **Backups** section of the server's **Updates and backups** tab, with the Raff Backups facts under **Details**. It reads Raff Backups and snapshots from Raff, and the backups that run inside the server from the server itself. It never changes your backups: it shows, warns and offers.
 
 ## How it works
 
@@ -24,11 +24,11 @@ Raff Guardian also looks for backups that run inside the server and reports them
 | Windows | The SQL Server nightly backup of the Raff Keep SQL Server template | The newest backup file's time, how many there are, and that they are kept on the server's own disk |
 | Linux | restic, Borg, Duplicity, rclone, rsnapshot, Timeshift, Kopia, Duplicati, UrBackup and Bacula, run by a systemd timer or cron; a database dump (pg_dump, mysqldump, mariadb-dump, mongodump) run by cron | For a timer: the last run, whether it worked and the next run. For a cron job: only that it is set, because cron keeps no result |
 
-A program Raff Guardian does not recognise is not shown. Choose **I back up another way** (in the **…** beside the answer) and Raff Guardian stops warning that the server has no backup.
+A program Raff Guardian does not recognise is not shown. Click **I Back Up Another Way** and Raff Guardian stops warning that the server has no backup. **Warn Me Again**, under **Your Own Backup**, brings the warning back.
 
 ### "This folder is my backup"
 
-If a script or a database dump writes your backups to a folder on the server, name that folder under **Your own backup**, **I back up myself**. Raff Guardian then reads how old its newest file is, how many files it holds, their size, and whether the folder is on the server's own disk. It never opens the files and never reads their names. You can name up to 5 folders on a server. Home folders and the whole disk cannot be named.
+If a script or a database dump writes your backups to a folder on the server, name that folder with **Choose Folder** under **Your Own Backup**. **Take Off** removes it again. Raff Guardian then reads how old its newest file is, how many files it holds, their size, and whether the folder is on the server's own disk. It never opens the files and never reads their names. You can name up to 5 folders on a server. Home folders and the whole disk cannot be named.
 
 ### Warnings
 
@@ -40,7 +40,7 @@ If a script or a database dump writes your backups to a folder on the server, na
 | This server has no backup | No Raff Backups, no snapshot of the last 30 days and nothing recognised inside the server | No, in the bell only |
 | Your domain controller has no recent backup | A domain controller (Active Directory) has no system state backup of the last 7 days | Yes |
 
-Each warning has its own email switch in **Settings**, under **Backups**. A warning closes by itself once a good backup comes. If you turn a backup off yourself, Raff Guardian notes it once in Activity and does not warn about it or turn it back on.
+Each warning has its own email switch in **Settings**, **Notices**, under **Backups**. A warning closes by itself once a good backup comes. If you turn a backup off yourself, Raff Guardian notes it once in Activity and does not warn about it or turn it back on.
 
 ### The weekly summary
 

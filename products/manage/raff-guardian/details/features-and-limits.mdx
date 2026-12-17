@@ -4,7 +4,7 @@ sidebarTitle: Features & limits
 description: Supported systems, network needs, timings and every limit of Raff Guardian in one place.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 The facts about Raff Guardian in one place.
 
@@ -40,7 +40,7 @@ The facts about Raff Guardian in one place.
 | Item | Value |
 |---|---|
 | Report | Every minute; full state every 15 minutes |
-| Windows protection check | Every hour, or at once with **Check now** |
+| Windows Checks | Every hour, or at once with **Check Now** |
 | Windows users | Checked every minute, sent when they change and every 15 minutes |
 | Apps | Listed daily and when they change |
 | Not reporting | After 5 minutes without a report |
@@ -73,23 +73,23 @@ The facts about Raff Guardian in one place.
 | Never blocked | Allowed addresses, Raff's browser console, private and reserved ranges | |
 | New port warnings | From Raff Guardian's 7th hour on the server | Only for a program started by hand, run from a temporary or a user's folder, or not recognised. A Windows service, an IIS site, a container, a Raff Keep app or an app in the apps list gets one Activity line per port instead |
 
-## Secure this server
+## Extra Protection
 
-**Secure this server** on the **Security** tab proposes, in one approval, each of these steps that is not in place yet. Each step is also its own row under **Hardening** in **Settings**, and each has its own **Undo** under **Show details**, which puts back the exact values the server had before.
+**Extra Protection** on the **Security** tab lists six steps you can add. They are your choice: leave one off if your work needs it. Each has its own **Turn On** and **Turn Off**, and **Turn Off** puts back the exact values the server had before. **Secure This Server** proposes the steps that are not in place yet in one approval. Each step is also its own row under **Hardening** in **Settings**.
 
-| Step | What changes | Could it break something | Undo |
+| Step | What changes | Could it break something | Can you turn it off here |
 |---|---|---|---|
-| Remote Desktop only from your address | Only the address your browser uses, and the browser console, reach Remote Desktop | Yes, if your address changes. Press **Keep it** within 10 minutes; if you do not, the earlier list comes back by itself | Yes |
-| Network Level Authentication on | Remote Desktop checks the password before it shows the sign-in screen | Only very old Remote Desktop programs | No: Raff Guardian never turns it off. You can turn it off in Windows (System Properties, Remote) |
-| SMB 1 off | The old Windows file sharing goes off, after the next restart | Devices older than 2007 | Yes |
-| Windows Firewall on | Every network type blocks what no rule opens. Each app that listens at that moment gets its own rule first | An app that starts later needs its port opened under **Apps** | Yes |
-| Name broadcasting off | LLMNR, and NetBIOS on the public network card, stop answering name lookups | Windows servers of one private network that find each other by name without DNS | Yes |
-| Old encryption off | TLS 1.0, TLS 1.1 and SSL 3.0 go off for the programs that serve connections, after the next restart | Old SQL Server clients, accounting programs and payment terminals | Yes |
+| Remote Desktop from your addresses only | Only the address your browser uses, and the browser console, reach Remote Desktop | Yes, if your address changes. Press **Yes, I can connect** within 10 minutes; if you do not, the earlier list comes back by itself | Yes |
+| Network Level Authentication | Remote Desktop checks the password before it shows the sign-in screen | Only very old Remote Desktop programs | No: Raff Guardian never turns it off. You can turn it off in Windows (System Properties, Remote) |
+| Stop SMB 1 | The old Windows file sharing goes off, after the next restart | Devices older than 2007 | Yes |
+| Windows Firewall | Every network type blocks what no rule opens. Each app that listens at that moment gets its own rule first | An app that starts later needs its port opened under **Open Ports** | Yes |
+| Stop name broadcasting | LLMNR, and NetBIOS on the public network card, stop answering name lookups | Windows servers of one private network that find each other by name without DNS | Yes |
+| Stop old encryption | TLS 1.0, TLS 1.1 and SSL 3.0 go off for the programs that serve connections, after the next restart | Old SQL Server clients, accounting programs and payment terminals | Yes |
 
-- The one approval leaves out **Old encryption off** (press it on its own if you want it) and, on a server with a private network, **Name broadcasting off**. Remote Desktop comes last.
-- A value your company sets by Group Policy is never written: the step reads "set by your company policy".
-- On a domain controller (Active Directory), name broadcasting off leaves NetBIOS on, Windows Firewall opens the directory ports to the private network only, and **Remote Desktop only from your address** also lets your private network in.
-- If a step is changed back in Windows, Raff Guardian tells you under **Security** and never applies it again on its own.
+- The one approval leaves out **Stop old encryption** (turn it on by itself if you want it) and, on a server with a private network, **Stop name broadcasting**. Remote Desktop comes last.
+- A value your company sets by Group Policy is never written: the step reads "Set by your company policy".
+- On a domain controller (Active Directory), name broadcasting off leaves NetBIOS on, Windows Firewall opens the directory ports to the private network only, and **Remote Desktop from your addresses only** also lets your private network in.
+- If a step is changed back in Windows, the step reads **Changed back**, and Raff Guardian never applies it again on its own. **Apply Again** puts it back.
 - Uninstalling Raff Guardian leaves these settings as they are.
 
 ## Maintenance and power
@@ -114,8 +114,8 @@ The facts about Raff Guardian in one place.
 | New password | At least 20 characters |
 | Show a new password again | For 10 minutes after you first see it |
 | New password nobody opened | Deleted after 24 hours |
-| New account name (Add a user) | At most 20 characters |
-| Add a user, Switch off, Switch on | Accounts of this server only; not on a domain controller (Active Directory) |
+| New account name (**Add an Account**) | At most 20 characters |
+| **Add an Account**, **Switch Off**, **Switch On** | Accounts of this server only; not on a domain controller (Active Directory) |
 | Never switched off | The built-in Administrator, the last administrator that is switched on, and accounts that run services or scheduled tasks |
 
 ## Questions and Activity
@@ -131,10 +131,10 @@ The facts about Raff Guardian in one place.
 
 On **Watch only**, Raff Guardian changes nothing. These need **Raff manages everything** or **Ask me before changes**:
 
-- Installing Windows updates, also with **Install now**.
-- Blocking addresses, and **Block now**.
+- Installing Windows updates, also with **Install and Restart Now**.
+- Blocking addresses, also with **Block an Address**.
 - Changing who can reach Remote Desktop.
-- Applying a step of **Secure this server** (undoing one, and **Keep it**, work in every mode).
+- Turning on a step of **Extra Protection** (turning one off, and **Yes, I can connect**, work in every mode).
 - Restarting a service, freeing disk space, updating Microsoft Defender's definitions, quick scans.
 - **Restart** and **Shut down** through Raff Guardian (on Watch only they use the standard way).
 

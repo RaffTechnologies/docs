@@ -5,7 +5,7 @@ description: Raff Guardian looks after your servers from the inside. It blocks a
 icon: shield-check
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Raff Guardian is a small program Raff installs on your server to look after it. It watches the server every minute and does the work a server needs every day: it blocks attackers, installs updates, restarts what stops and frees disk space. You decide how much it may do on its own, and every change it makes is recorded in **Activity** with what it was before and after.
 
@@ -36,7 +36,7 @@ Raff Guardian is named for that job. It stays on the server, watches over it day
 - **Blocks attackers in seconds.** An address that fails to sign in 8 times in 15 minutes is blocked at the server's own firewall. You choose the number, from 5 to 200. It counts Remote Desktop, and SSH when OpenSSH Server is installed.
 - **Keeps you from being locked out.** Raff Guardian takes over Windows' account lockout, so bots guessing passwords block their own address instead of locking your accounts.
 - **Limits who can reach Remote Desktop**, if you ask, to the addresses you list. The browser console always works.
-- **Secures the server in one approval.** **Secure this server** turns on Network Level Authentication and Windows Firewall, turns off SMB 1 and name broadcasting, and limits Remote Desktop to your address, each step with its own **Undo**. If you do not confirm the Remote Desktop change within 10 minutes, it goes back by itself.
+- **Adds extra protection, if you want it.** **Secure This Server**, under **Extra Protection** on the **Security** tab, turns on Network Level Authentication and Windows Firewall, turns off SMB 1 and name broadcasting, and limits Remote Desktop to your address, in one approval. You can turn each one on or off by itself. If you do not confirm the Remote Desktop change within 10 minutes, it goes back by itself.
 - **Warns about what you did not add**: a new administrator, or a remote access app you did not install.
 - **Checks Windows' defences** every hour: the firewall, Microsoft Defender and Remote Desktop settings. It keeps Defender's definitions current and runs quick scans.
 

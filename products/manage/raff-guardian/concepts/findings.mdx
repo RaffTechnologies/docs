@@ -4,9 +4,9 @@ sidebarTitle: Findings
 description: What each Raff Guardian finding means, its severity, what Raff Guardian does about it and how it closes.
 ---
 
-<sub>Updated November 19, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
-A finding is a problem Raff Guardian sees on the server, such as low disk space, a stopped service or Windows Firewall turned off. Open findings are listed in **Needs attention** on the Guardian tab's **Overview**. Each closes by itself once the problem is gone.
+A finding is a problem Raff Guardian sees on the server, such as low disk space, a stopped service or Windows Firewall turned off. Open findings are in one line under the server's tabs, for example "3 things to look at": click **Show** to list them. Each closes by itself once the problem is gone.
 
 ## How it works
 
@@ -18,11 +18,11 @@ A finding is a problem Raff Guardian sees on the server, such as low disk space,
 | **Needs attention** | Worth fixing soon. |
 | **Info** | Good to know. |
 
-Each finding shows when it started ("since"). Windows protection findings have **Show details** with "How to fix".
+Each finding shows when it started ("since"). Click a finding for why it matters and how to fix it. The state behind the security findings is under **Windows Checks** on the **Security** tab.
 
 ### What Raff Guardian does about a finding
 
-- Some findings have a button that fixes them, such as **Install now**, **Restart now**, **Free space**, **Restart service**, **Update now**, **Scan now** or **Block now**. On **Auto**, Raff Guardian presses it for you; on **Ask me**, it proposes it in the **Queue**. See [Modes and permissions](/products/manage/raff-guardian/concepts/modes-and-permissions).
+- Some findings have a button that fixes them, such as **Install and restart**, **Restart now**, **Free space**, **Restart the service**, **Update definitions**, **Scan now** or **Block it**. On **By itself**, Raff Guardian presses it for you; on **Asks you first**, it proposes it in the **Queue**. See [Modes and permissions](/products/manage/raff-guardian/concepts/modes-and-permissions).
 - Some findings can be marked as known. **This is expected** on a new administrator or an open port, and **This is mine** on a remote access app or a new port, close the finding and stop the warning for that item.
 - The rest tell you what to fix yourself.
 
@@ -30,7 +30,7 @@ Each finding shows when it started ("since"). Windows protection findings have *
 
 | Finding | Severity | Opens when | Button |
 |---|---|---|---|
-| Security updates waiting | Needs attention | Windows Update reports at least one security update waiting | **Install now** |
+| Security updates waiting | Needs attention | Windows Update reports at least one security update waiting | **Install and restart** |
 | Restart needed to finish updates | Needs attention | Windows needs a restart to finish installing | **Restart now** |
 | Server not healthy after updates | Critical | The server did not come back healthy within 25 minutes of an update install or restart | Restore offer in the Queue |
 
@@ -40,7 +40,7 @@ Each finding shows when it started ("since"). Windows protection findings have *
 |---|---|---|---|
 | Low disk space on (drive) | Needs attention | A drive has less than 15% free | **Free space** |
 | Very low disk space on (drive) | Critical | A drive has less than 5% free | **Free space** |
-| (service) service not running | Needs attention | A watched service that starts automatically is not running. Not while Raff Guardian installs, changes or removes SQL Server, Microsoft Office or Remote Desktop: their services stop and start during that work, so Raff Guardian waits for the first report after it ends | **Restart service** |
+| (service) service not running | Needs attention | A watched service that starts automatically is not running. Not while Raff Guardian installs, changes or removes SQL Server, Microsoft Office or Remote Desktop: their services stop and start during that work, so Raff Guardian waits for the first report after it ends | **Restart the service** |
 | Windows not activated | Needs attention | Windows is not activated | |
 | Windows evaluation edition | Needs attention | Windows runs an evaluation edition, on a server that is not a domain controller | |
 | Domain controller on a trial edition | Critical | A domain controller (Active Directory) runs an evaluation edition, which Windows cannot change to a full licence there; the finding names the day the trial ends. See [Domain controllers](/products/manage/raff-guardian/concepts/domain-controllers) | |
@@ -55,7 +55,7 @@ Each finding shows when it started ("since"). Windows protection findings have *
 | Threat Microsoft Defender has not removed | Critical | Microsoft Defender detected a threat it has not removed | |
 | Windows Firewall off | Critical | Windows Firewall is off, or lets every inbound connection in, for a network the server uses (every network the server is on) | |
 | Domain controller to confirm | Needs attention; Critical, with an email, when the server became a domain controller while Raff Guardian was on it | A server is a domain controller (Active Directory), which keeps the accounts and passwords of everyone in your company, and you have not confirmed it | **Yes, this is our domain controller** |
-| Microsoft Defender definitions out of date | Needs attention | Definitions are more than 3 days old | **Update now** |
+| Microsoft Defender definitions out of date | Needs attention | Definitions are more than 3 days old | **Update definitions** |
 | No recent Microsoft Defender scan | Needs attention | No finished scan in 7 days | **Scan now** |
 | Remote Desktop without Network Level Authentication | Needs attention | Remote Desktop is on without Network Level Authentication | |
 | SMB version 1 on | Needs attention | The SMB version 1 server or client is on | |
@@ -63,10 +63,10 @@ Each finding shows when it started ("since"). Windows protection findings have *
 | No account lockout | Needs attention | Windows never locks accounts, on a server not in a domain, and Raff Guardian has not taken the lockout over | |
 | New administrator account | Needs attention | An account joined Administrators that was not there in Raff Guardian's first 6 hours on the server | **This is expected** |
 | Port (port) open to every address | Needs attention | A risky port is open to any address: FTP, SSH, Telnet, Windows RPC, file sharing, SQL Server, MySQL, PostgreSQL, VNC, Windows Remote Management, Redis, Elasticsearch or MongoDB. Remote Desktop is never one | **This is expected** |
-| New port (port) open to everyone | Needs attention | After Raff Guardian's first 6 hours on the server, a program starts listening on a port everyone on the internet can reach, and it is a program started by hand, one run from a temporary folder or a user's folder, or one Raff Guardian does not recognise. A port of a Windows service, an IIS site, a container, a Raff Keep app or an app in the server's apps list is never warned of: **Activity** gets one line instead, such as "Your IIS site shop now listens on port 8081, open to everyone." The risky ports above, and a domain controller's directory ports, are never new ports | **This is mine**; to close the port, use **Close it under Ports** in the row's menu |
+| New port (port) open to everyone | Needs attention | After Raff Guardian's first 6 hours on the server, a program starts listening on a port everyone on the internet can reach, and it is a program started by hand, one run from a temporary folder or a user's folder, or one Raff Guardian does not recognise. A port of a Windows service, an IIS site, a container, a Raff Keep app or an app in the server's apps list is never warned of: **Activity** gets one line instead, such as "Your IIS site shop now listens on port 8081, open to everyone." The risky ports above, and a domain controller's directory ports, are never new ports | **This is mine**; to close the port, use **Open Ports** on the **Security** tab |
 | Remote access app (name) | Needs attention (Info if it was there when Raff Guardian first listed the apps) | A remote access app is installed or running that you have not confirmed | **This is mine** |
 | Certificate expiring | Needs attention | A machine certificate expires within 30 days | |
-| Remote Desktop attack from (address) | Critical | Many failed Remote Desktop sign-ins from one address in 15 minutes; on a domain controller every kind of sign-in counts. An address inside your private network is named as one of your own servers with an old saved password | **Block now** |
+| Remote Desktop attack from (address) | Critical | Many failed Remote Desktop sign-ins from one address in 15 minutes; on a domain controller every kind of sign-in counts. An address inside your private network is named as one of your own servers with an old saved password | **Block it** |
 | SSH password guesses | Needs attention | 10 or more SSH password guesses in 15 minutes | |
 
 ### Apps
@@ -98,12 +98,12 @@ A finding closes when Raff Guardian sees the problem is gone, for example after 
 
 ## When to use it
 
-- Check **Needs attention** after installing Raff Guardian: the first checks often find settings worth fixing.
+- Check the line under the server's tabs after installing Raff Guardian: the first checks often find settings worth fixing.
 - Use **This is expected** only for items you know about, such as a port your app needs open to everyone.
 
 ## Trade-offs / limits
 
-- Windows protection is checked every hour, so a change you make can take up to an hour to show. **Check now** on **Windows protection** checks at once.
+- Windows is checked every hour, so a change you make can take up to an hour to show. **Check Now** on the **Security** tab checks at once.
 - Administrators already in the group during Raff Guardian's first 6 hours on the server count as known and raise no finding.
 
 ## Related

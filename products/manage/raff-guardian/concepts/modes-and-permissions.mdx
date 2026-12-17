@@ -1,12 +1,12 @@
 ---
 title: Raff Guardian modes and permissions
 sidebarTitle: Modes and permissions
-description: What Raff manages everything, Ask me before changes and Watch only do, and the Auto, Ask me and Off setting of every Raff Guardian action.
+description: What Raff manages everything, Ask me before changes and Watch only do, and the By itself, Asks you first and Off setting of every Raff Guardian action.
 ---
 
-<sub>Updated November 21, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
-Every server with Raff Guardian has one mode, and every action Raff Guardian can take has its own setting: **Auto**, **Ask me** or **Off**. The mode sets the defaults for all actions at once; you change single actions only when you want to.
+Every server with Raff Guardian has one mode, and every action Raff Guardian can take has its own setting: **By itself**, **Asks you first** or **Off**. The mode sets the defaults for all actions at once; you change single actions only when you want to.
 
 ## How it works
 
@@ -20,25 +20,25 @@ Every server with Raff Guardian has one mode, and every action Raff Guardian can
 
 A server you install Raff Guardian on from its Guardian tab starts on **Watch only**. A server where you added Raff Guardian on the create page starts in the mode you picked there. A reinstall keeps the mode the server had.
 
-### Auto, Ask me and Off
+### By itself, Asks you first and Off
 
-- **Auto**: Raff Guardian does it on its own and records it in Activity.
-- **Ask me**: Raff Guardian prepares the change and waits in the **Queue** for **Approve** or **Decline**. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
+- **By itself**: Raff Guardian does it on its own and records it in Activity.
+- **Asks you first**: Raff Guardian prepares the change and waits in the **Queue** for **Approve** or **Decline**. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
 - **Off**: never, not even when you press its button.
-- **When you press**: the actions Raff Guardian never takes by itself (adding users, new passwords, the licences, the buttons on services, packages and sites) show **When you press** in place of **Ask me**. They run only when you press their button; **Off** stops them.
+- **When you press**: the actions Raff Guardian never takes by itself (adding users, new passwords, the licences, the buttons on services, packages and sites) show **When you press** in place of **Asks you first**. They run only when you press their button; **Off** stops them.
 
-When you start an action yourself, for example **Install now** or **Unblock**, that counts as your yes. Only **Off** stops it.
+When you start an action yourself, for example **Install and Restart Now** or **Unblock**, that counts as your yes. Only **Off** stops it.
 
 ### Every action and its default
 
 | Group | Action | Raff manages everything | Ask me before changes | Choices |
 |---|---|---|---|---|
-| Updates | Install Windows updates on your schedule | Auto | Ask me | Auto, Ask me, Off |
+| Updates | Install Windows updates on your schedule | By itself | Asks you first | By itself, Asks you first, Off |
 | Updates | Restore the pre-update snapshot | Always asks | Always asks | Fixed |
-| Security | Block attacking addresses | Auto | Auto | Auto, Ask me, Off |
-| Security | Change who can reach Remote Desktop | Ask me | Ask me | Auto, Ask me, Off |
-| Security | Update Microsoft Defender's definitions | Auto | Ask me | Auto, Ask me, Off |
-| Security | Start Microsoft Defender quick scans | Auto | Ask me | Auto, Ask me, Off |
+| Security | Block attacking addresses | By itself | By itself | By itself, Asks you first, Off |
+| Security | Change who can reach Remote Desktop | Asks you first | Asks you first | By itself, Asks you first, Off |
+| Security | Update Microsoft Defender's definitions | By itself | Asks you first | By itself, Asks you first, Off |
+| Security | Start Microsoft Defender quick scans | By itself | Asks you first | By itself, Asks you first, Off |
 | Users | Sign out Windows users | When you press | When you press | When you press, Off |
 | Users | Unlock Windows users | When you press | When you press | When you press, Off |
 | Users | New passwords for Windows users | When you press | When you press | When you press, Off |
@@ -46,22 +46,22 @@ When you start an action yourself, for example **Install now** or **Unblock**, t
 | Users | Switch Windows users off | When you press | When you press | When you press, Off |
 | Users | Switch Windows users back on | When you press | When you press | When you press, Off |
 | Licences | Activate Windows with Raff's licence | When you press | When you press | When you press, Off |
-| Power | Restart the server | Auto | Ask me | Auto, Ask me, Off |
-| Power | Force off when Windows does not shut down | Ask me | Ask me | Ask me, Off |
-| Power | Hard restart when Windows does not restart | Ask me | Ask me | Ask me, Off |
-| Maintenance | Restart a stopped service | Auto | Ask me | Auto, Ask me, Off |
-| Maintenance | Free disk space | Auto | Ask me | Auto, Ask me, Off |
-| Hardening | Network Level Authentication on | Auto | Ask me | Auto, Ask me, Off |
-| Hardening | SMB 1 off | Auto | Ask me | Auto, Ask me, Off |
-| Hardening | Windows Firewall on for every network type | Ask me | Ask me | Ask me, Off |
-| Hardening | Name broadcasting off | Ask me | Ask me | Ask me, Off |
-| Hardening | Old encryption off | Ask me | Ask me | Ask me, Off |
-| Commands | Answer questions about this server | Auto | Auto | Auto, Off |
+| Power | Restart the server | By itself | Asks you first | By itself, Asks you first, Off |
+| Power | Force off when Windows does not shut down | Asks you first | Asks you first | Asks you first, Off |
+| Power | Hard restart when Windows does not restart | Asks you first | Asks you first | Asks you first, Off |
+| Maintenance | Restart a stopped service | By itself | Asks you first | By itself, Asks you first, Off |
+| Maintenance | Free disk space | By itself | Asks you first | By itself, Asks you first, Off |
+| Hardening | Network Level Authentication on | By itself | Asks you first | By itself, Asks you first, Off |
+| Hardening | SMB 1 off | By itself | Asks you first | By itself, Asks you first, Off |
+| Hardening | Windows Firewall on for every network type | Asks you first | Asks you first | Asks you first, Off |
+| Hardening | Name broadcasting off | Asks you first | Asks you first | Asks you first, Off |
+| Hardening | Old encryption off | Asks you first | Asks you first | Asks you first, Off |
+| Commands | Answer questions about this server | On | On | On, Off |
 | Raff Guardian | Keep Raff Guardian up to date | Always on | Always on | Fixed |
 
-Under **Raff manages everything**, what still asks is short: who can reach Remote Desktop, restoring the pre-update snapshot, forcing the server off or hard restarting it, and the Windows Firewall, name broadcasting and old encryption steps of **Secure this server**. The **When you press** actions run only when you press the button.
+Under **Raff manages everything**, what still asks is short: who can reach Remote Desktop, restoring the pre-update snapshot, forcing the server off or hard restarting it, and the Windows Firewall, name broadcasting and old encryption steps of **Extra Protection**. The **When you press** actions run only when you press the button.
 
-### What each action does on Auto
+### What each action does by itself
 
 - **Install Windows updates**: in your update window, with a snapshot first and a check after the restart. See [Windows updates](/products/manage/raff-guardian/concepts/windows-updates).
 - **Restart the server**: restarts Windows when it asks for a restart outside an update install, during your update window, at most once a day. At other times it asks. Your own **Restart** always works.
@@ -69,7 +69,7 @@ Under **Raff manages everything**, what still asks is short: who can reach Remot
 - **Free disk space**: when a drive runs low, removes Windows temp files, the recycle bin and the Delivery Optimization cache, at most once a day per drive. It never touches files Windows Update still needs.
 - **Block attacking addresses**: see [Automatic blocking and lockout](/products/manage/raff-guardian/concepts/automatic-blocking).
 - **Update Microsoft Defender's definitions** and **Start Microsoft Defender quick scans**: when the definitions are more than 3 days old, or Defender has not scanned for 7 days. A quick scan takes a few minutes and uses some CPU.
-- **Network Level Authentication on** and **SMB 1 off**: Raff Guardian turns each on once, when it is not on yet. If you or another tool change it back later, Raff Guardian tells you and never changes it again on its own. See [Secure this server](/products/manage/raff-guardian/details/features-and-limits#secure-this-server).
+- **Network Level Authentication on** and **SMB 1 off**: Raff Guardian turns each on once, when it is not on yet. If you or another tool change it back later, Raff Guardian tells you and never changes it again on its own. See [Extra Protection](/products/manage/raff-guardian/details/features-and-limits#extra-protection).
 
 ### What Watch only still does
 
@@ -77,11 +77,13 @@ On **Watch only**, Raff Guardian changes nothing on its own and refuses changes,
 
 - It keeps itself up to date.
 - You can still unblock an address, add a Windows user, switch one off or on, sign out, unlock or set a new password for a Windows user, and press the Windows licence buttons.
-- You can still undo a step of **Secure this server**, and press **Keep it** for a new Remote Desktop list.
+- You can still turn off a step of **Extra Protection**, and press **Yes, I can connect** after a Remote Desktop change.
 - When a licence ends (not paid by day 10, or ended by you), Raff Guardian still takes Raff's licence back: Raff's Remote Desktop licence pack, and Office or Visio with Raff's key. Activity says so. Nothing of SQL Server is removed.
 - It answers your questions about the server.
 
-Choosing **Watch only** cancels everything queued and stops what is running as soon as it safely can. It also gives Windows its own account lockout back. Your per-action choices are kept for when you leave Watch only.
+Choosing **Watch only** cancels everything queued and stops what is running as soon as it safely can. It also gives Windows its own account lockout back. When Raff support sets **Watch only** during a visit, blocking attackers and the lockout keep working, and your own setting comes back when the visit ends. Your per-action choices are kept for when you leave Watch only.
+
+Raff support follows these choices too during a visit you allowed: an action set to **Asks you first** waits in the **Queue** as "Raff support asks to ..." until someone on your team approves it, and one set to **Off** is refused. See [Let Raff support help](/products/manage/raff-guardian/quickstart-guides/let-raff-support-help).
 
 On **Watch only**, **Restart** and **Shut down** in the server's power menu use the standard way instead of Raff Guardian. See [Restart or shut down the server](/products/manage/raff-guardian/quickstart-guides/restart-or-shut-down-the-server).
 
@@ -100,8 +102,8 @@ On **Watch only**, **Restart** and **Shut down** in the server's power menu use 
 
 ## Trade-offs / limits
 
-- On **Ask me**, a proposal waits until you answer it or for 7 days, then expires. Raff Guardian closes it earlier when the problem goes away.
-- On **Watch only**, Raff Guardian does not block attackers, so Windows' own account lockout applies again.
+- On **Asks you first**, a proposal waits until you answer it or for 7 days, then expires. Raff Guardian closes it earlier when the problem goes away.
+- On **Watch only** you choose, Raff Guardian does not block attackers, so Windows' own account lockout applies again. Raff support's **Watch only** during a visit keeps blocking them.
 - An action an older Raff Guardian cannot do yet shows a line saying so. Raff Guardian updates itself, so this clears on its own.
 
 ## Related

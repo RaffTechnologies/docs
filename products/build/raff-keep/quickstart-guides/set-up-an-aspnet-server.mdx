@@ -3,7 +3,7 @@ title: Set up an ASP.NET server
 description: Buy a ready-made ASP.NET server with Raff Keep. Choose the sites, their domains, extra .NET versions, SQL Server Express, Raff Guardian and who can reach Remote Desktop and publishing, then pay.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 An ASP.NET server from Raff Keep is a Windows Server 2025 server with IIS, the .NET 10 hosting bundle and Web Deploy, ready for your ASP.NET site or API. Each site gets its own application pool and folder, and a free Let's Encrypt certificate as soon as its domain points at the server. You answer one setup page, pay at checkout, and Raff does the rest.
 
@@ -25,7 +25,7 @@ An ASP.NET server from Raff Keep is a Windows Server 2025 server with IIS, the .
     </Frame>
   </Step>
   <Step title="Setup: sites, domains, .NET and SQL Server">
-    - **How many sites or APIs**: 1 to 20. Each site gets its own application pool and folder. Site 1 also answers on the server's address. You can add sites and domains later on the server's page.
+    - **How many sites or APIs**: 1 to 20. Each site gets its own application pool and folder. Site 1 also answers on the server's address. You can add sites and domains later on the **ASP.NET** tab of the server's page.
     - **Domains**: optional, one per site, such as `app.example.com`. A domain can belong to one site only. Point each domain's A record at the server's address once you have it: Raff Keep checks every 15 minutes for 7 days and gets each certificate as soon as the domain points at the server.
     - **Email for Let's Encrypt**: optional. Let's Encrypt only adds the address to its mailing list; Raff Keep renews the certificates automatically.
     - **Also install**: **.NET 9** and **.NET 8**, for an app that still needs them. .NET 10 is always installed. Microsoft ends support for both on 10 November 2026, after which they get no security fixes.
@@ -58,12 +58,12 @@ An ASP.NET server from Raff Keep is a Windows Server 2025 server with IIS, the .
   <Step title="Raff Guardian: how Raff looks after it">
     The **Raff Guardian** group shows **How Raff looks after it**, set to **Raff manages everything**. Click the row to choose **Ask me before changes**, **Watch only** or **Install only** instead.
 
-    Raff Guardian also sets up publishing for each site: its own Web Deploy login and a publish profile you download from the dashboard. Without it (**Install only**) you publish as your admin login instead. See [Kept by Raff](/products/build/raff-keep/concepts/raff-guardian-choice) and [Publish an ASP.NET site](/products/build/raff-keep/quickstart-guides/publish-an-aspnet-site).
+    Raff Guardian also sets up publishing for each site: its own Web Deploy login and a publish profile you download from the server's **ASP.NET** tab. Without it (**Install only**) you publish as your admin login instead. See [Kept by Raff](/products/build/raff-keep/concepts/raff-guardian-choice) and [Publish an ASP.NET site](/products/build/raff-keep/quickstart-guides/publish-an-aspnet-site).
   </Step>
   <Step title="Access: Remote Desktop, publishing, name and password">
     - **Allow Remote Desktop and publishing from**: **Any address** (default), **Only my address** (your IPv4 address and the browser console in the dashboard) or **Addresses I choose** (up to 20 IPv4 addresses or ranges).
       - Remote Desktop: any address keeps it open, protected by an admin login nobody can guess, a lockout after 10 failed sign-ins for 15 minutes, network level authentication and Raff Guardian blocking attackers. With addresses, only they and the browser console reach it.
-      - Publishing with Web Deploy (port 8172) answers only the addresses listed. With **Any address**, publishing stays off until you turn it on from the server's page.
+      - Publishing with Web Deploy (port 8172) answers only the addresses listed. With **Any address**, publishing stays off until you turn it on from the **ASP.NET** tab of the server's page.
     - **Server name**: starts as `windows-iis-01`. 3 to 63 letters, digits or hyphens.
     - **Built-in Administrator password**: type one or click **Generate**. It needs 12 to 128 characters, at least 2 uppercase letters, at least 2 digits, at least 1 of `@+-_.,!` and no other symbols, and no runs like `aaa` or `123` or common words.
 

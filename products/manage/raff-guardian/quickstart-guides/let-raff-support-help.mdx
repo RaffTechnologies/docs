@@ -4,7 +4,7 @@ sidebarTitle: Let Raff support help
 description: Allow Raff support to look at your server and fix common problems through Raff Guardian, for 1, 7 or 30 days, and see every time they did.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 When you ask Raff support for help, they can work on your server through Raff Guardian, but only after you allow it. You choose for how long, you can turn it off at any time, and every visit is listed for you.
 
@@ -16,42 +16,78 @@ When you ask Raff support for help, they can work on your server through Raff Gu
 ## Turn on Raff support access
 
 <Steps>
-  <Step title="Open the Raff support access card">
-    Open the server under **Virtual Machines**, click **Guardian**, then **Security**. The **Raff support access** card shows whether it is on.
+  <Step title="Open Help From Raff Support">
+    Open the server under **Virtual Machines**, click **Guardian**, then **Settings**. **Help From Raff Support** shows whether it is on.
   </Step>
   <Step title="Choose for how long">
-    Next to **Turn on for** (or **Change to**, when it is on), click **1 day**, **7 days** or **30 days**. The card then reads "On until ..." with the time it ends by itself.
+    On **Let Raff support check this server**, click **Turn On**, then **1 day**, **7 days** or **30 days**. It then reads "On until ..." with the time it ends by itself. To change the time later, open the **...** menu and click **For how long**.
   </Step>
 </Steps>
 
-To end it early, click **Turn off** on the same card. Raff support's open visit ends at once.
+To end it early, click **Turn Off** on the same row. Raff support's open visit ends at once.
 
-On a server **Kept by Raff**, access is on while Raff Keep manages the server: "On while Raff Keep manages this server." You can turn it off under **Settings**, **Help from Raff**, on the server's Raff Keep page.
+On a server **Kept by Raff**, access is on while Raff Keep manages the server: "On while Raff Keep manages it". You can turn it off in the same place, on the server's Raff Keep page.
+
+## Let Raff support sign in
+
+The same section has **Let Raff support sign in to this server**. It is on by default on a server **Kept by Raff** and off on every other server. While it is on, a senior Raff engineer can sign in to the server with Remote Desktop during a visit you allowed:
+
+- Your team gets an email and a notice in the dashboard before the sign-in is made, and **Activity** says "Raff support signed in to your server as a temporary administrator until ..." with the visit's reason.
+- If the server is set to **Ask me before changes**, or you set it to **Watch only**, the sign-in waits in the **Queue** on the **Guardian** tab: "Raff support asks to sign in to your server as a temporary administrator until ...", with the reason. Nothing is made until someone on your team clicks **Approve**. Under **Raff manages everything** it is made right away.
+- On a **domain controller** the sign-in always waits for your yes, whatever the setting. It is a temporary domain administrator that can manage every user and computer of your domain, so the request says so: "Raff support asks to sign in to your domain controller ... as a temporary domain administrator until ...". On a server that is only a member of a domain, the sign-in is a local account as on any other server.
+- Raff Guardian makes a temporary administrator named `raff-support-` and six letters or digits, lets in only the engineer's address, and removes the account when the visit ends, also when Raff cannot reach the server. The **Users** tab shows it as "Raff support, temporary, until ...".
+- The password is made on your server and shown only in the engineer's browser. Raff never stores it.
+- As an administrator, the engineer can see and change everything on the server, your files included.
+
+Click **Turn Off** to stop it. An open sign-in is removed at once. Emergency access never signs in.
 
 ## What Raff support can do
 
 Each visit is a session that lasts at most 60 minutes and needs a written reason, which you see in **Activity**. Inside it, Raff support can:
 
-- See what Raff Guardian sees: its findings, its recent changes and the activity of the server.
+- See your server's Raff Guardian pages as a member of your project with view-only permission sees them: every tab, with its findings, users, apps, updates, backups, licences and activity. They cannot press anything on those pages, and every page they open is recorded. They never see a password, a licence key, a trading account's number or holder, or your own questions and commands and what they returned.
 - Ask Raff Guardian read-only questions: what uses the processor, which services run, which folders fill the disk, which ports are open, and on a MetaTrader server how the terminals are doing.
 - Run four actions: unblock an address, restart a service, free disk space and update Raff Guardian.
-- Stop a change that is waiting or running, and set the server to **Watch only** for the visit. Your own setting comes back when the visit ends.
+- Repair what failed, at no charge, as your own buttons do:
+  - set a licence up again whose set-up failed or is stuck (Windows, Remote Desktop users, Microsoft Office or SQL Server), as **Retry** or **Set it up** does
+  - restart a MetaTrader terminal that stopped or lost its broker
+  - unlock a Windows user that too many wrong passwords locked, and sign out a stuck session
+  - install the waiting Windows updates now, as **Install and Restart Now** does (the server restarts)
+  - restart a stopped service or container on a Linux server
+  - block an address that attacks the server
+- Stop a change that is waiting or running, and set the server to **Watch only** for the visit. Blocking attackers keeps working while it is on. Raff support can turn it off again during the visit; your own setting comes back when the visit ends. A **Watch only** you chose yourself stays: only you can turn it off.
 
-Raff support can never turn changes on, change these settings, remove Raff Guardian or restore a snapshot.
+Every action and repair follows your settings for it:
+
+- Set to **By itself**: Raff support's action runs right away.
+- Set to **Asks you first**: it waits in the **Queue** as "Raff support asks to ...", with the visit's reason, and you get a notice in the dashboard. Nothing runs until someone on your team with `vm.guardian` clicks **Approve** (an API key cannot). Click **Decline** to say no. Actions on Windows users, licences and Linux services always ask, as for Raff Guardian itself.
+- Set to **Off**, or on **Watch only**: Raff support cannot run it.
+
+A request that nobody answered ends with the visit. Each action shows in **Activity** as Raff support, with the visit's reason.
+
+## More time for a visit
+
+A visit lasts 60 minutes. Raff support can add 15 or 30 minutes, up to 2 hours from when it opened; emergency access never gets more time. Under **Raff manages everything** the visit is extended right away. Under **Ask me before changes**, on **Watch only** you chose, or while Raff support is signed in to a domain controller, it waits in the **Queue**: "Raff support asks for 15 more minutes, until ...", and the visit gets more time only when you approve. **Activity** says "Raff support's access was extended until ...", and a sign-in of the visit moves with it.
+
+## See Raff support at work
+
+While a visit is open, the server's page header shows **Raff support · until ...** next to the server's state; it reads **Raff support signed in** while the engineer is signed in, and **Raff support asks for your yes** while a request waits. Click it to see the reason, the last steps, **Turn off access** and, during a sign-in, **Sign them out now**. The same mark is on the server's Raff Keep page.
+
+Raff support can sign in only as described in "Let Raff support sign in". Raff support can never buy, change, end or remove a licence, give money back, see or set a password, add a user or switch one off or on, turn changes on, change these settings, remove Raff Guardian or restore a snapshot.
 
 ## See every visit
 
-- The **Raff support access** card lists **Recent access** from the last 90 days: when each visit opened and ended, and how many requests it made to Raff Guardian.
+- **Help From Raff Support** lists **Recent access** from the last 90 days: when each visit opened and ended, and how many requests it made to Raff Guardian.
 - **Activity** records when each visit opened, its reason and everything done in it.
 - The project's members get a notice when a visit opens. The notice does not include the reason; Activity does.
 
 ## Emergency access
 
-In an emergency with Raff Guardian on your server, a senior Raff engineer can open **Raff emergency access** even while your switch is off. It needs a longer written reason, can only stop or fix what Raff Guardian did, and shows as **Raff emergency access** in **Recent access** and in Activity. You get the same notice.
+In an emergency with Raff Guardian on your server, a senior Raff engineer can open **Raff emergency access** even while your switch is off. It needs a longer written reason, can only stop or fix what Raff Guardian did (never the repairs above), and shows as **Raff emergency access** in **Recent access** and in Activity. You get the same notice.
 
 ## Verify
 
-The card reads "On until ..." (or "Off. Raff support cannot act on or ask about this server."). After a visit, it appears under **Recent access** and in **Activity**.
+**Help From Raff Support** reads "On until ...", or "Off" when access is off. After a visit, it appears under **Recent access** and in **Activity**.
 
 ## Next steps
 

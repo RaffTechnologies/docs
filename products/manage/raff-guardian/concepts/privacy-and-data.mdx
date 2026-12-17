@@ -4,7 +4,7 @@ sidebarTitle: Privacy and data
 description: The data Raff Guardian reads on a Windows server, what it sends to Raff, what it never reads, and who at Raff can see it.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Raff Guardian reads the state of Windows, not your data. It sends Raff what it needs to look after the server: health, updates, security settings, sign-ins and the apps installed. This page lists what that is, what it never reads, and who can see it.
 
@@ -35,20 +35,20 @@ The agent also reports the start and result of every action, with what it was be
 
 ### What it never reads or sends
 
-- **Your files.** The **Disk space by folder** question adds up folder sizes from directory listings and never opens a file. Inside user profiles it names only standard folders such as Desktop, Documents and Downloads.
+- **Your files.** The **Disk by Folder** question adds up folder sizes from directory listings and never opens a file. Inside user profiles it names only standard folders such as Desktop, Documents and Downloads.
 - **Passwords.** No account password, and not the auto sign-in password: Raff Guardian only checks whether one is set. A new password you ask for is sealed to your browser, and Raff cannot open its copy.
 - **Account details** beyond those listed above: never an account's comment, full name or bad-password count.
 - **Your product key**, beyond its last 5 characters.
 - **Microsoft Defender exclusions.** It counts them and never lists them.
 - **Your backups.** Never a backup's file names, contents, its target's share or folder name, or its password. A folder you name as your backup is read for its newest file's time, count and size only.
 - **Per-user programs.** The app list covers programs installed for the whole server. Paths inside user profiles are masked, for example `C:\Users\*\...`.
-- **The Security event log**, through a question. The **Recent errors** question reads only the System and Application logs.
+- **The Security event log**, through a question. The **Recent Errors** question reads only the System and Application logs.
 
 ### Questions you ask
 
-The **Check your server now** card on the Overview asks Raff Guardian a read-only question, such as **What uses the CPU** or **Ports and connections**. A question only reads; nothing changes. Answers leave out command lines, program paths and account names, mask secrets they recognise in event messages and task names, and are deleted after 7 days. Only members with `vm.guardian` can ask and read them.
+The quick looks under **What do you want to check?** on the **Tools** tab ask Raff Guardian a read-only question, such as **Processor** or **Ports and Connections**. A question only reads; nothing changes. Answers leave out command lines, program paths and account names, mask secrets they recognise in event messages and task names, and are deleted after 7 days. Only members with `vm.guardian` can ask and read them.
 
-You can switch questions off with **Answer questions about this server** in the **Commands** group of the per-action settings.
+You can switch questions off with **Answer questions about this server** in the **Commands** group under **What Raff Guardian May Do** in **Settings**.
 
 ### What stays on the server
 
@@ -57,7 +57,7 @@ The agent keeps a copy of its own reports for 7 days in `C:\ProgramData\Raff\Gua
 ### Who can see it
 
 - Members of the project with permission to view the server see Raff Guardian's reports, findings and activity. Answers to questions, exports and new passwords need permission to work inside the server through Raff Guardian (`vm.guardian`).
-- Raff support sees your server's Raff Guardian only while you allow it, for 1, 7 or 30 days, and every visit is listed for you. In an emergency a senior Raff engineer can open emergency access, which can only stop or fix what Raff Guardian did and is listed the same way. See [Let Raff support help](/products/manage/raff-guardian/quickstart-guides/let-raff-support-help).
+- Raff support sees your server's Raff Guardian only while you allow it, for 1, 7 or 30 days, and every visit is listed for you. During a visit they see its pages as a member of your project with view-only permission does, never a password, a licence key, a trading account's number or holder, or your own questions and commands. When you let Raff support sign in (on by default on a server Kept by Raff), a senior engineer can sign in to the server as a temporary administrator during a visit and can then open your files; you are emailed first, and the account is removed when the visit ends. Where the server asks before changes, or you set it to Watch only, the sign-in and Raff support's actions wait for a yes from your team. On a domain controller the sign-in is a temporary domain administrator that can manage every user and computer of your domain, so it always waits for your yes. In an emergency a senior Raff engineer can open emergency access, which can only stop or fix what Raff Guardian did and is listed the same way. See [Let Raff support help](/products/manage/raff-guardian/quickstart-guides/let-raff-support-help).
 - When you delete a server, its Raff Guardian activity is hidden from the dashboard at once.
 
 ## When to use it

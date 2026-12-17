@@ -3,7 +3,7 @@ title: Publish an ASP.NET site
 description: Publish to a Raff Keep ASP.NET server with Web Deploy, from Visual Studio with a publish profile or from GitHub Actions on every push.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Every site on a Raff Keep ASP.NET server has its own publishing login, which can publish to that site only. You download a publish profile for Visual Studio, or set up GitHub Actions to publish on every push. Both use Web Deploy on port 8172.
 
@@ -17,25 +17,31 @@ Every site on a Raff Keep ASP.NET server has its own publishing login, which can
 
 <Steps>
   <Step title="Check where Web Deploy answers from">
-    Open the server's page under **Keep** and click the **Apps** tab. Under **Installed by Raff Keep**, the **Publishing** card shows **Web Deploy (port 8172)**:
+    Open the server's page under **Keep** and click the **ASP.NET** tab. **Who Can Publish** shows who can publish:
 
-    - **From your addresses: ...**: the addresses you listed at setup.
-    - **From anywhere**: any address, each site still protected by its own login.
-    - **Closed**: nobody can publish. This is the case when you listed no addresses at setup.
+    - A number, such as **2 addresses**: only the addresses listed under it. Everyone else is refused.
+    - **Every address**: any address, each site still protected by its own login.
+    - **Nobody**: publishing is closed. This is the case when you listed no addresses at setup, or chose **Nobody**.
 
-    To change it, click **Change**, choose **Only your addresses** or **From anywhere** in **Where should Web Deploy answer from?**, and click **Save**. GitHub Actions and other build machines publish from changing addresses, so they need **From anywhere**. [Raff Guardian](/products/manage/raff-guardian/index) blocks addresses that keep failing to sign in.
+    To change it, click **Change**. In **Who can publish to this server?** choose one, then click **Save**:
+
+    - **From anywhere**: for GitHub Actions and other build machines, which publish from changing addresses, or when your own address changes.
+    - **Only these addresses**: for an office or VPN with a fixed address. Type the addresses or ranges, separated by commas, such as `203.0.113.10, 198.51.100.0/24` (up to 50). The field starts with the addresses allowed now, else the ones you listed at setup.
+    - **Nobody**: publishing is closed until you open it again. Your sites keep running.
+
+    Each site's own login protects it whichever you choose, and [Raff Guardian](/products/manage/raff-guardian/index) blocks addresses that keep failing to sign in.
 
     <Frame>
-      ![TODO: Publishing card with Web Deploy, Certificate and Change](/images/products/build/raff-keep/publish-01-publishing.png)
+      ![TODO: ASP.NET tab with the Web Deploy tile and Open publishing](/images/products/build/raff-keep/publish-01-publishing.png)
     </Frame>
   </Step>
   <Step title="Download the publish profile">
-    On the **Apps** tab, **Your sites** lists each site with its state, its domains and its **Publishing login**, such as `publish-site1`. Click **Publish profile** on the site.
+    Click the site under **Your Sites** to open its page. Under **Publish New Code**, click **Publish Profile** on **From Visual Studio**.
 
-    Raff Guardian makes a new password for the site's publishing login, and your browser saves a `.publishsettings` file. The row then says "Saved. Import it in Visual Studio (Publish, Import Profile). An older profile of this site no longer works." Raff emails your project's members that a new publish profile was made.
+    Raff Guardian makes a new password for the site's publishing login, such as `publish-site1`, and your browser saves a `.publishsettings` file. An older profile of this site no longer works. If the file was not saved, click **Save it again**. Raff emails your project's members that a new publish profile was made.
 
     <Frame>
-      ![TODO: Your sites card with the Publish profile button](/images/products/build/raff-keep/publish-02-sites.png)
+      ![TODO: A site on the ASP.NET tab with the Publish profile button](/images/products/build/raff-keep/publish-02-sites.png)
     </Frame>
   </Step>
   <Step title="Publish from Visual Studio">
@@ -47,12 +53,12 @@ Every site on a Raff Keep ASP.NET server has its own publishing login, which can
 
 ## Verify
 
-Open the site's domain, or for site 1 the server's address, in a browser. In **Your sites** the site shows **Running**; Raff Guardian checks each site every 5 minutes.
+Open the site's domain, or for site 1 the server's address, in a browser. On the **ASP.NET** tab the site shows **Online** with a tick; Raff Guardian checks each site every 5 minutes.
 
 ## Publish from GitHub Actions
 
 1. Set Web Deploy to **From anywhere** (step 1 above). The dialog reminds you when it is not.
-2. In **Your sites**, open the site's **...** menu and click **Set up GitHub Actions**. The dialog, such as **Publish site2 from GitHub Actions**, lists four secrets to add to your repository, each with a copy button: `WEBDEPLOY_URL`, `WEBDEPLOY_SITE`, `WEBDEPLOY_USER` and `WEBDEPLOY_PASSWORD`. The password is the one in your publish profile (`userPWD`).
+2. Open the site's page and, under **Publish New Code**, click **GitHub Actions** on **From GitHub**. The dialog, such as **Publish site2 from GitHub Actions**, lists four secrets to add to your repository, each with a copy button: `WEBDEPLOY_URL`, `WEBDEPLOY_SITE`, `WEBDEPLOY_USER` and `WEBDEPLOY_PASSWORD`. The password is the one in your publish profile (`userPWD`).
 3. Add the file the dialog shows as `.github/workflows/deploy.yml` (**Copy the file**), and set `dotnet-version` to the .NET version your app targets. It looks like this:
 
 ```yaml
@@ -83,7 +89,7 @@ jobs:
 Every push to `main` then builds your app on GitHub and publishes it. Once Web Deploy uses a site's domain certificate, the dialog's file leaves out `AllowUntrustedCertificate`.
 
 <Warning>
-Each **Publish profile** press makes a new password and the old one stops working. After you download a new profile, update `WEBDEPLOY_PASSWORD` in GitHub.
+Each **Publish Profile** press makes a new password and the old one stops working. After you download a new profile, update `WEBDEPLOY_PASSWORD` in GitHub.
 </Warning>
 
 ## Publish without Raff Guardian

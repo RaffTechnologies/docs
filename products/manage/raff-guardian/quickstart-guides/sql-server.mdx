@@ -4,7 +4,7 @@ sidebarTitle: SQL Server
 description: Install the free SQL Server Express, or buy SQL Server Standard, Enterprise or Web for a Windows server by its cores, have Raff Guardian install it or upgrade your SQL Server Express in place, and see what happens to your databases when it ends, from the Licences tab of Raff Guardian.
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Raff Guardian can install Microsoft's free **SQL Server Express** (version 2025 or 2022) at no charge. You can buy **SQL Server Standard**, **SQL Server Enterprise** or **SQL Server Web** (SQL Server 2022) for a Windows server. Raff Guardian installs it from Microsoft's own download, or upgrades a SQL Server Express or Developer already on the server in place, with Raff's licence. Your databases stay where they are.
 
@@ -25,27 +25,27 @@ SQL Server is licensed by the server's cores, in packs of 2, with 4 cores at lea
 SQL Server Express is Microsoft's free edition for small apps and tools. Microsoft limits it to 4 cores and 1.4 GB of memory for its data, and each database to 50 GB (SQL Server 2025) or 10 GB (SQL Server 2022).
 
 1. Open the server under **Virtual Machines**, click **Guardian**, then **Licences**.
-2. On the **SQL Server** row, click **Add** and choose **Express**, then the version.
-3. Click **Install**, then confirm.
+2. Under **Add to This Server**, click **Add SQL Server** and choose **Express**, then the version.
+3. Click **Install**, then **Yes, install**.
 
-There is no licence to buy, no checkout and no charge, and no licence key is used. Raff Guardian downloads Microsoft's own Express media, checks it is signed by Microsoft, and installs it the same way as a paid edition: a new SQL Server named MSSQLSERVER (RAFFSQL when that name is taken), with the server's administrators as its administrators. The row shows each step, then **SQL Server Express 2025** (or 2022), **Free**, with **Upgrade** and **Remove**. To install it you need `vm.manage`, signed in to the dashboard; the billing right is not needed. **Express** shows only where the server's Raff Guardian can install it.
+There is no licence to buy, no checkout and no charge, and no licence key is used. Raff Guardian downloads Microsoft's own Express media, checks it is signed by Microsoft, and installs it the same way as a paid edition: a new SQL Server named MSSQLSERVER (RAFFSQL when that name is taken), with the server's administrators as its administrators. The card shows each step, then **SQL Server Express 2025** (or 2022), **Free**, with **Upgrade**, and **Remove SQL Server** in its menu (**...**). To install it you need `vm.manage`, signed in to the dashboard; the billing right is not needed. **Express** shows only where the server's Raff Guardian can install it.
 
-Upgrade it to Standard or Enterprise later as below; your databases stay. **Remove** follows the same rules as for a paid SQL Server: never while a database of yours is on it.
+Upgrade it to Standard or Enterprise later as below; your databases stay. **Remove SQL Server** follows the same rules as for a paid SQL Server: never while a database of yours is on it.
 
 ## Add a new SQL Server
 
 1. Open the server under **Virtual Machines**, click **Guardian**, then **Licences**.
-2. Click **Add a licence** and choose the edition. An edition the server cannot take now is greyed with the reason.
+2. Under **Add to This Server**, click **Add SQL Server** and choose the edition. An edition the server cannot take now is greyed with the reason.
 3. Choose the version. The dialog shows the cores, what you pay today for the days until the 1st, and the price a month from then.
 4. Click **Continue to checkout** and pay. Your balance is used first, then your card.
 
-Raff Guardian then downloads Microsoft's media, checks it is signed by Microsoft, and installs a new SQL Server named MSSQLSERVER (RAFFSQL when that name is taken). The server's administrators are its administrators (Windows sign-in); no SQL password is made. The row shows each step.
+Raff Guardian then downloads Microsoft's media, checks it is signed by Microsoft, and installs a new SQL Server named MSSQLSERVER (RAFFSQL when that name is taken). The server's administrators are its administrators (Windows sign-in); no SQL password is made. The card shows each step.
 
 ## Upgrade SQL Server Express
 
 A SQL Server Express or Developer on the server shows on the Licences tab as **installed by you. Free.**, with **Upgrade**.
 
-1. Click **Upgrade** (or choose another edition in the row's menu).
+1. Click **Upgrade** (or choose another edition in the card's menu).
 2. The dialog shows the price for the server's cores. **SQL Server restarts once, so open connections drop for about a minute.** Your databases stay.
 3. Click **Continue to checkout** and pay.
 
@@ -56,23 +56,23 @@ The same works to move a SQL Server Standard bought on the Licences tab up to En
 - **First purchase:** you pay now for the days until the 1st of next month. From the 1st it renews every month on the 1st.
 - **A resize:** the cores follow the new size from your next charge.
 - **Remove:** the licence ends at the end of the month you paid for. Nothing is refunded for the current month.
-- **Raff cannot set it up:** if Raff Guardian never set it up and Raff's key never reached the server, removing it gives what you paid back to your Raff balance. If Raff Guardian had begun installing it, it then removes the SQL Server it installed, by the same rule as below: never while a database of yours is on it. The row stays until it is removed, and says why if a database keeps it there.
+- **Raff cannot set it up:** if Raff Guardian never set it up and Raff's key never reached the server, removing it gives what you paid back to your Raff balance. If Raff Guardian had begun installing it, it then removes the SQL Server it installed, by the same rule as below: never while a database of yours is on it. The card stays until it is removed, and says why if a database keeps it there.
 - **A missed payment:** if the subscription ends because a payment failed, Raff Guardian removes nothing. SQL Server and your databases stay as they are, and our team contacts you about its licence.
 - **Pay-as-you-go accounts:** the same as above. Licences are billed by the calendar month, never by the hour, because Microsoft licenses them by the month. The charge on the 1st goes on the same bill as your month of usage: your balance first, then your card.
 - Prices: see [Pricing](/products/manage/raff-guardian/details/pricing).
 
 ## Remove SQL Server
 
-1. On the row, open the menu (**...**) and click **Remove SQL Server**.
+1. On the card, open the menu (**...**) and click **Remove SQL Server**.
 2. Type the server's name to confirm.
 
-Raff Guardian removes SQL Server only when no database of yours is on it. It never deletes, detaches or moves a database or a backup. If a database is on the server, or a database or backup file sits in SQL Server's own folders, SQL Server stays and the row says why: back up and move your databases yourself, then press **Remove again**. Before removing, Raff Guardian keeps a copy of SQL Server's own system databases (logins and jobs) in `C:\ProgramData\Raff SQL Server kept`. Microsoft's uninstall leaves SQL Server's drivers and command line tools (ODBC, OLE DB, sqlcmd) on the server, as other programs may use them; they are free and need no SQL Server licence.
+Raff Guardian removes SQL Server only when no database of yours is on it. It never deletes, detaches or moves a database or a backup. If a database is on the server, or a database or backup file sits in SQL Server's own folders, SQL Server stays and the card says why: back up and move your databases yourself, then click **Remove Again**. Before removing, Raff Guardian keeps a copy of SQL Server's own system databases (logins and jobs) in `C:\ProgramData\Raff SQL Server kept`. Microsoft's uninstall leaves SQL Server's drivers and command line tools (ODBC, OLE DB, sqlcmd) on the server, as other programs may use them; they are free and need no SQL Server licence.
 
 The licence ends at the end of the month you paid for either way. After that, a SQL Server that stays on the server is no longer licensed by Raff, and our team contacts you.
 
 ## If something goes wrong
 
-- **Could not set up SQL Server:** the row says why (for example too little memory). Fix it, then press **Try again**; it costs nothing. If it fails again, use **Ask us** on the row.
+- **Could not set up SQL Server:** the card says why (for example too little memory). Fix it, then click **Try Again**; it costs nothing. If it fails again, click **Ask Us** on the card.
 
 ## Raff's licence keys stay protected
 

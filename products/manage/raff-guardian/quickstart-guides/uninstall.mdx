@@ -4,7 +4,7 @@ sidebarTitle: Uninstall Raff Guardian
 description: Remove Raff Guardian from a Windows server from the dashboard, and what stays on the server afterwards.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Uninstall Raff Guardian from the server's Guardian tab. Raff Guardian removes its service and files itself, within about a minute. This is the only supported way to remove it.
 
@@ -17,10 +17,8 @@ Uninstall Raff Guardian from the server's Guardian tab. Raff Guardian removes it
 ## Steps
 
 <Steps>
-  <Step title="Open the Raff Guardian menu">
-    Open the server under **Virtual Machines**, click the **Guardian** tab and, on the **Raff Guardian** card on the right, click the **⋯** menu. Click **Uninstall Raff Guardian**.
-
-    You can also use **Uninstall Raff Guardian** at the end of the **Settings** section.
+  <Step title="Open Uninstall">
+    Open the server under **Virtual Machines**, click **Guardian**, then **Settings**. At the bottom of the page, on **Uninstall Raff Guardian**, click **Uninstall**.
   </Step>
   <Step title="Confirm">
     The dialog reads "Findings close now. Raff Guardian removes its service and files on its next report, within about a minute. You can install it again at any time."
@@ -31,7 +29,7 @@ Uninstall Raff Guardian from the server's Guardian tab. Raff Guardian removes it
 
 ## What happens
 
-1. Open findings close at once, and the card says "Uninstall requested. Raff Guardian removes itself on its next report."
+1. Open findings close at once, and the page says "Uninstall requested. Raff Guardian removes itself on its next report."
 2. On its next report, Raff Guardian puts Windows' own account lockout policy back, if it had taken it over (see [Automatic blocking and lockout](/products/manage/raff-guardian/concepts/automatic-blocking)).
 3. It deletes the **RaffGuardian** Windows service, and 30 seconds later a one-time task removes `C:\Program Files\Raff\Guardian` and `C:\ProgramData\Raff\Guardian`.
 

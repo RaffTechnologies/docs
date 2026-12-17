@@ -4,7 +4,7 @@ sidebarTitle: Connect with Remote Desktop
 description: Connect to a Raff Keep server with Remote Desktop as your admin login or the trader login, in your Remote Desktop app or in the browser, and reach the VNC console when you need the built-in Administrator.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 You sign in to a Raff Keep server over Remote Desktop with the logins Raff Keep created for you. The built-in Administrator cannot sign in over Remote Desktop: it signs in only in the VNC console, the server's own screen in the dashboard.
 
@@ -20,7 +20,7 @@ You sign in to a Raff Keep server over Remote Desktop with the logins Raff Keep 
 
 - The server is **Installed** and you saved its logins. See [Get your logins and passwords](/products/build/raff-keep/quickstart-guides/get-your-logins).
 - A Remote Desktop app: Windows App on Windows, Mac, iPhone and iPad, or Remote Desktop Connection on Windows. Or use the browser.
-- Your address may reach the server. The **Connect with Remote Desktop** card says "Reachable only from ..." or "Open to every address".
+- Your address may reach the server. **Who Can Connect** on the **Security** tab shows which addresses may.
 
 ## Steps
 
@@ -34,7 +34,7 @@ You sign in to a Raff Keep server over Remote Desktop with the logins Raff Keep 
     - **Open VNC console**: the server's own screen.
     - **Copy address**: the server's address with the Remote Desktop port, such as `203.0.113.10:3389`.
 
-    The **Overview** tab's **Raff Keep** block has the same as one row, **Remote Desktop**: the address, the login to sign in as (the trader login on a MetaTrader server, your admin login on an ASP.NET server) and **Download Remote Desktop file**.
+    The **Overview** tab's **Connect** block has the same as one row, **Remote Desktop**: the address, the login to sign in as (the trader login on a MetaTrader server, your admin login on an ASP.NET server) and **Download Remote Desktop file**.
 
     <Frame>
       ![TODO: Connect menu on a MetaTrader server](/images/products/build/raff-keep/sign-in-01-connect.png)
@@ -68,7 +68,7 @@ The VNC console is the server's own screen, so it works even when Remote Desktop
 
 ## Change who can reach Remote Desktop
 
-With Raff Guardian on, open the **Security** tab and, under **Secure this server**, open the row **Remote Desktop only from your address**. It offers **Any address**, **Only my address** or **A list of addresses**, and Raff Guardian applies the change on the server. The VNC console does not use Remote Desktop, so it works whatever you choose.
+With Raff Guardian on, open the **Security** tab and, under **Who Can Connect**, choose **Any address**, **Only my address** or **A list of addresses**. Raff Guardian applies the change on the server. The VNC console does not use Remote Desktop, so it works whatever you choose.
 
 With **Install only**, change the Windows Firewall rules on the server yourself.
 

@@ -1,10 +1,10 @@
 ---
 title: "Set permissions: what Raff Guardian may do"
 sidebarTitle: "Set permissions: what it may do"
-description: Switch a server between Raff manages everything, Ask me before changes and Watch only, and set Auto, Ask me or Off for each action.
+description: Switch a server between Raff manages everything, Ask me before changes and Watch only, and set By itself, Asks you first or Off for each action.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Pick one of three modes for each server, and change single actions only when you want to. Every choice saves the moment you make it and is recorded in Activity.
 
@@ -25,21 +25,21 @@ See [Modes and permissions](/products/manage/raff-guardian/concepts/modes-and-pe
 
 <Steps>
   <Step title="Open Settings">
-    Open the server under **Virtual Machines**, click **Guardian**, then **Settings**. The **Raff Guardian** group's first row, **How Raff looks after it**, shows the current mode.
+    Open the server under **Virtual Machines**, click **Guardian**, then **Settings**. The three modes are at the top, with the current one selected.
   </Step>
   <Step title="Pick a mode">
-    Click **Change** and pick **Raff manages everything**, **Ask me before changes** or **Watch only**. It saves at once.
+    Click **Watch only**, **Ask me before changes** or **Raff manages everything**, then **Switch** in the dialog. **Not now** changes nothing.
 
     <Frame>
       ![TODO: Settings with the How Raff looks after it row open on the three modes](/images/products/manage/raff-guardian/mode-01-choices.png)
     </Frame>
   </Step>
   <Step title="Keep or replace your own choices">
-    If you set some actions yourself and the new mode would change them, Raff Guardian names them, for example "You set Free disk space to Off. With Ask me before changes it becomes Ask me." Click:
+    If you set some actions yourself and the new mode would change them, the dialog names them, for example "You set Free disk space to Off." Click:
 
-    - **Use** followed by the mode name, to set every action to the mode's default.
-    - **Keep my choices**, to keep the actions you set yourself as they are.
-    - **Cancel**, to change nothing.
+    - **Switch**, to set every action to the mode's default.
+    - **Switch and keep my choices**, to keep the actions you set yourself as they are.
+    - **Not now**, to change nothing.
   </Step>
 </Steps>
 
@@ -47,22 +47,22 @@ Choosing **Watch only** cancels everything queued and stops what is running as s
 
 ## Set permissions for each action
 
-1. In the **Raff Guardian** group, on **Each action on its own**, click **Open**. The **Raff Guardian settings** panel opens.
-2. Click **Advanced: choose for each action**. Actions are grouped as **Updates**, **Security**, **Users**, **Licences**, **Power**, **Maintenance**, **Commands** and **Raff Guardian**.
-3. Set each action:
-   - **Auto**: Raff Guardian does it on its own and records it.
-   - **Ask me**: it asks you first. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
+1. In **Settings**, go to **What Raff Guardian May Do**. Each group, such as **Updates**, **Security** or **Power**, shows how many of its actions run by themselves, ask first or wait for your press.
+2. Click **Open** on a group, then **Change** on an action.
+3. Choose:
+   - **By itself**: Raff Guardian does it on its own and records it.
+   - **Asks you first**: it waits for your answer. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
    - **Off**: never.
 
-Some actions offer fewer choices: **Always asks** (restoring the pre-update snapshot), **Always on** (Raff Guardian keeping itself up to date), or **Ask me** and **Off** only (actions Raff Guardian never takes on its own, such as signing users out or forcing the server off).
+Some actions offer fewer choices: **Always asks** (restoring the pre-update snapshot), **Always on** (Raff Guardian keeping itself up to date), or **When you press** and **Off** only (actions Raff Guardian never takes on its own, such as signing users out).
 
-An action you set yourself shows **Your choice**. Under the mode, Raff Guardian shows how many actions you set differently and a link, **Use** followed by the mode name **for every action**, to clear them.
+The **?** beside an action says what it does, and whether you set it yourself. Under the modes, Raff Guardian shows how many actions you set differently and a link, **Use** followed by the mode name **for every action**, to clear them.
 
-When you start an action yourself, for example **Install now** or **Block now**, that counts as your yes. Only **Off** stops it.
+When you start an action yourself, for example **Install and Restart Now** or **Block an Address**, that counts as your yes. Only **Off** stops it.
 
 ## Verify
 
-The **Raff Guardian** card on the **Overview** names the mode under its title. **Activity**, in the **Settings** category, has a line such as "You chose Ask me before changes. 4 actions changed."
+The **Overview** names the mode at the top. **Activity**, in the **Settings** category, has a line such as "You chose Ask me before changes. 4 actions changed."
 
 ## Next steps
 
@@ -71,6 +71,6 @@ The **Raff Guardian** card on the **Overview** names the mode under its title. *
     When updates may install, and whether to ask first.
   </Card>
   <Card title="Approve or decline a change" icon="check" href="/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change">
-    Answer what Raff Guardian asks on Ask me.
+    Answer what Raff Guardian asks you first.
   </Card>
 </CardGroup>

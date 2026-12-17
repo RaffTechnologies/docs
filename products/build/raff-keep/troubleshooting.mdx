@@ -4,7 +4,7 @@ sidebarTitle: Troubleshooting
 description: Common Raff Keep issues and how to fix them. Failed or slow installs, Remote Desktop sign-in, MetaTrader terminals, ASP.NET publishing and refunds.
 ---
 
-<sub>Updated November 20, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Issues you may run into with Raff Keep, and how to resolve them. If your problem is not listed, contact [support](mailto:support@rafftechnologies.com).
 
@@ -58,16 +58,16 @@ Issues you may run into with Raff Keep, and how to resolve them. If your problem
     **Fix:** check each of these.
 
     1. **The login.** Sign in as your admin login (`admin-...`) or, on a MetaTrader server, the trader login (`trader-...`). The built-in Administrator cannot sign in over Remote Desktop. In the browser the console says "This server does not let the built-in Administrator sign in over Remote Desktop." and offers **Use VNC console instead**.
-    2. **Your address.** The **Settings** tab, under **Raff Keep**, shows who can reach Remote Desktop. If your address changed, open the **Security** tab and, under **Secure this server**, open **Remote Desktop only from your address** to change who can reach it, or use **Open Remote Desktop in the browser**.
-    3. **A blocked address.** After 8 wrong passwords from one address in 15 minutes, [Raff Guardian](/products/manage/raff-guardian/index) blocks it for 7 days. The **Security** tab lists it under **Newest blocks**, or in **Show all**: click **Unblock**.
-    4. **A locked account.** 10 wrong passwords lock an account for 15 minutes when Raff Guardian does not block attackers. Wait, or use **Unlock** on the **Users** tab.
+    2. **Your address.** The **Settings** tab, under **Raff Keep**, shows who can reach Remote Desktop. If your address changed, open the **Security** tab and change it under **Who Can Connect**, or use **Open Remote Desktop in the browser**.
+    3. **A blocked address.** After 8 wrong passwords from one address in 15 minutes, [Raff Guardian](/products/manage/raff-guardian/index) blocks it for 1 day, and longer when it comes back. The **Security** tab lists it under **Attackers Blocked**, or in **Show All**: click **Unblock**.
+    4. **A locked account.** 10 wrong passwords lock an account for 15 minutes when Raff Guardian does not block attackers. Wait, or use **Unlock** in the account's **...** menu on the **Users** tab.
     5. **The password.** If you lost it, set a new one: see [Get your logins and passwords](/products/build/raff-keep/quickstart-guides/get-your-logins).
     6. **The server.** If the server is off, click **Power on** on its page.
   </Accordion>
   <Accordion title="I lost the logins, or never opened them">
     **What's happening:** the logins are shown once. Unopened logins are deleted after 7 days, and Raff keeps no copy after they were shown.
 
-    **Fix:** with Raff Guardian, open **Users** and click **New password** on the login. With **Install only**, sign in as the built-in Administrator in the VNC console and set a new password in Windows. If you lost the built-in Administrator's password too, use **Reset password** on the server's page in **Compute**: the new password goes to the account's billing email address and the server restarts.
+    **Fix:** with Raff Guardian, open **Users** and click **New Password** on the login. With **Install only**, sign in as the built-in Administrator in the VNC console and set a new password in Windows. If you lost the built-in Administrator's password too, use **Reset password** on the server's page in **Compute**: the new password goes to the account's billing email address and the server restarts.
   </Accordion>
   <Accordion title="&quot;Access is denied&quot; with PowerShell remoting or \\server\c$">
     **What's happening:** Windows gives an administrator other than the built-in Administrator a limited token over the network. Raff keeps this Windows default.
@@ -90,17 +90,17 @@ Issues you may run into with Raff Keep, and how to resolve them. If your problem
     **Fix:**
     1. Sign in over Remote Desktop as the trader login. Every terminal starts when it signs in. To leave, close the Remote Desktop window instead of signing out.
     2. With auto start on, a restart also starts them: the trader login signs in by itself.
-    3. If Raff Guardian warns that the trader login will not sign in by itself, follow the warning's fix. A **New password** for the trader login on the **Users** tab sets auto sign-in up again.
-    4. Click **Check terminals** on the **MetaTrader 5** tab for a fresh reading.
-    5. If MetaTrader is waiting to install an update, it asks for a Windows administrator and does not start. Sign in as an administrator, start MetaTrader once from its folder and close it when it has updated, then sign in as the trader login.
+    3. If Raff Guardian warns that the trader login will not sign in by itself, follow the warning's fix. A **New Password** for the trader login on the **Users** tab sets auto sign-in up again.
+    4. Click **Check Terminals** on the **MetaTrader 5** tab for a fresh reading.
+    5. **Stopped for an update** means MetaTrader waits to install an update: it asks for a Windows administrator and does not start. Sign in as an administrator, start MetaTrader once from its folder and close it when it has updated, then sign in as the trader login.
   </Accordion>
   <Accordion title="A terminal lost its broker">
-    **What's happening:** the **MetaTrader 5** tab says "A terminal lost its broker", or a terminal shows "connection lost".
+    **What's happening:** on the **MetaTrader 5** tab, the terminal's broker reads **Lost**.
 
     **Fix:** sign in as the trader login, open the terminal and sign in to your trading account again. Check with your broker that the account and server name are right.
   </Accordion>
   <Accordion title="I cannot add a terminal">
-    **What's happening:** the **MetaTrader 5** tab says why beside **Add a terminal**:
+    **What's happening:** the **MetaTrader 5** tab says why beside **Add a Terminal**:
 
     - "This server's size runs at most ... Resize it to ...": click **Resize the server**, then add the terminal.
     - "Raff Guardian adds terminals, and this server runs without it.": install Raff Guardian first: the server's **Overview** under **Keep** offers it.
@@ -113,24 +113,24 @@ Issues you may run into with Raff Keep, and how to resolve them. If your problem
 <AccordionGroup>
   <Accordion title="Publishing fails, or Visual Studio cannot connect">
     **Fix:**
-    1. **Where Web Deploy answers from.** On the **Apps** tab, under **Installed by Raff Keep**, **Publishing** shows **Web Deploy (port 8172)**. **Closed** means nobody can publish; your address must be in the list, or choose **From anywhere** with **Change**. GitHub Actions needs **From anywhere**.
-    2. **An old profile.** Each **Publish profile** makes a new password, and older profiles of the site stop working. Download a new one and update `WEBDEPLOY_PASSWORD` in GitHub.
+    1. **Where Web Deploy answers from.** On the **ASP.NET** tab, **Who Can Publish** shows the addresses that can publish. **Nobody** means publishing is closed; your address must be in the list. Click **Change** and choose **From anywhere**, or **Only these addresses** with your address typed in. GitHub Actions needs **From anywhere**.
+    2. **An old profile.** Each **Publish Profile** press makes a new password, and older profiles of the site stop working. Download a new one and update `WEBDEPLOY_PASSWORD` in GitHub.
     3. **The certificate.** Visual Studio asks once to trust the server's Web Deploy certificate; accept it. Once a site's domain has its certificate, Web Deploy uses it.
-    4. **A blocked address.** Raff Guardian blocks an address that keeps failing to sign in to Web Deploy. Check the blocks under **Attacks and blocks** on the **Security** tab (**Show all** lists every one).
+    4. **A blocked address.** Raff Guardian blocks an address that keeps failing to sign in to Web Deploy. Check **Attackers Blocked** on the **Security** tab (**Show All** lists every block).
   </Accordion>
   <Accordion title="The publish profile does not download">
-    **What's happening:** the site's row explains it:
+    **What's happening:** the site's page on the **ASP.NET** tab explains it under **Publish New Code**:
 
-    - "Raff Guardian is setting up publishing for this site. Its profile is ready in a few minutes.": a new site gets its publishing login a few minutes after it appears.
+    - "Its publishing login is being set up.": a new site gets its publishing login a few minutes after it appears.
     - "This profile was already downloaded. Download a new one."
     - "This browser no longer holds the key for this profile. Download a new one.": the profile was asked for in another browser.
 
-    **Fix:** click **Publish profile** again.
+    **Fix:** click **Publish Profile** again.
   </Accordion>
   <Accordion title="A site shows Not starting">
-    **What's happening:** Raff Guardian found why the site does not answer, and the row shows the reason with its fix.
+    **What's happening:** Raff Guardian found why the site does not answer, and the site's page on the **ASP.NET** tab shows the reason with its fix.
 
-    **Fix:** click the fix: **Add .NET** (the app needs a version the server does not have), **Bring the site back** (a publish did not finish and left the site offline; publish again afterwards) or **Start it again** (the app stopped). If it fails again, fix the app and publish again. See [Manage sites and domains](/products/build/raff-keep/quickstart-guides/manage-sites-and-domains).
+    **Fix:** click the fix: **Add .NET** (the app needs a version the server does not have), **Bring the Site Back** (a publish did not finish and left the site offline; publish again afterwards) or **Start It Again** (the app stopped). If it fails again, fix the app and publish again. See [Manage sites and domains](/products/build/raff-keep/quickstart-guides/manage-sites-and-domains).
   </Accordion>
   <Accordion title="My domain has no certificate">
     **What's happening:** Let's Encrypt issues the certificate only once the domain points at the server.

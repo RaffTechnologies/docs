@@ -4,7 +4,7 @@ sidebarTitle: See what it did (activity log)
 description: Read, search and filter a server's Raff Guardian activity, and export it as CSV or JSON lines.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 **Activity** is the server's record of what Raff Guardian saw, decided and did: every finding, proposal, answer, change and result, with who asked for it. Each story, for example one Windows update install from the snapshot to the check after the restart, is one thread.
 
@@ -17,16 +17,16 @@ description: Read, search and filter a server's Raff Guardian activity, and expo
 
 <Steps>
   <Step title="Open Activity">
-    Open the server under **Virtual Machines**, click **Guardian**, then **Activity**. The Overview's **Recent activity** shows the newest 3 threads; **All activity** opens the full list.
+    Open the server under **Virtual Machines**, click **Guardian**, then **Activity**. The top sums up the week, and **See Last Report** opens the last weekly report. **Timeline** lists everything, grouped by day.
 
     <Frame>
       ![TODO: Activity list with category chips, search and threads](/images/products/manage/raff-guardian/activity-01-list.png)
     </Frame>
   </Step>
   <Step title="Read a thread">
-    Each thread shows its headline, who asked (**You**, or nothing when Raff Guardian acted on its own) and when. An orange dot marks a warning, a red dot something critical.
+    Each thread shows its headline, who asked (**You**, or nothing when Raff Guardian acted on its own) and when. An amber dot marks what needs attention, a red dot something critical.
 
-    Click **Show details** to see every step oldest first, with its time, the reason and facts such as what it was before and after.
+    Click the line to see every step oldest first, with its time, the reason and facts such as what it was before and after.
   </Step>
   <Step title="Narrow it down">
     - **Categories**: **All**, **Updates**, **Security**, **Licences**, **Power**, **Apps**, **Health**, **Settings**, **Install**, **Raff Guardian**, **Connection**. Combine as many as you like.
@@ -49,7 +49,7 @@ The file lists entries oldest first, up to 100,000 entries, with times in your b
 
 ## See the raw reports
 
-For the reports themselves, open the **⋯** menu on the **Raff Guardian** card and click **Open full log**. **Guardian log** lists every report from the server, newest first, with filters by kind and severity and a search.
+For the reports themselves, open **Tools** and, under **Logs**, click **Open** on **Raff Guardian's own log**. It lists every report from the server, newest first, with filters by kind and severity and a search.
 
 ## After an uninstall
 

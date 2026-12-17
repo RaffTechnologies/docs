@@ -4,7 +4,7 @@ sidebarTitle: Troubleshooting
 description: Common Raff Guardian issues, from the install command to blocked addresses, and how to fix them.
 ---
 
-<sub>Updated October 16, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Issues you may run into with Raff Guardian, and how to resolve them. If your problem is not listed, contact [support](mailto:support@rafftechnologies.com).
 
@@ -44,14 +44,14 @@ Issues you may run into with Raff Guardian, and how to resolve them. If your pro
     1. Check the server is running and you can connect to it.
     2. On the server, run `Get-Service RaffGuardian` in PowerShell. If it is not **Running**, run `Start-Service RaffGuardian` as administrator.
     3. Check outbound HTTPS to `api.rafftechnologies.com`.
-    4. If it still does not report, open the **⋯** menu on the **Raff Guardian** card and click **Reinstall Raff Guardian**, then run the new command. A reinstall keeps the server's mode and settings.
+    4. If it still does not report, open **Settings** and, under **Raff Guardian**, click **Reinstall**, then run the new command. A reinstall keeps the server's mode and settings.
   </Accordion>
   <Accordion title="Raff Guardian did not make a change, or its button is disabled">
     **What's happening:** something stops the change. The disabled button or the Queue says what. The common reasons:
 
     - **Watch only**: "Raff Guardian is set to Watch only on this server, so it changes nothing." Choose another mode. See [Set permissions: what it may do](/products/manage/raff-guardian/quickstart-guides/set-permissions).
-    - **The action is Off**: for example "Installing Windows updates is off in Raff Guardian's settings. Set it to Auto or Ask me first."
-    - **The action is Ask me**: the change waits in the **Queue** for **Approve**. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
+    - **The action is Off**: for example "Installing Windows updates is off in Raff Guardian's settings. Turn it on there first."
+    - **The action asks you first**: the change waits in the **Queue** for **Approve**. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
     - **A daily limit**: a service is restarted automatically up to 3 times a day, then Raff Guardian asks; disk space is freed at most once a day per drive.
     - **A core Windows service**: "Windows needs this service, so Raff Guardian does not restart it."
     - **An older Raff Guardian**: "This server runs an older Raff Guardian that cannot do this yet." Raff Guardian updates itself; to get it at once, reinstall it.
@@ -60,10 +60,10 @@ Issues you may run into with Raff Guardian, and how to resolve them. If your pro
   <Accordion title="Windows updates did not install">
     **Fix:** check, in this order:
 
-    1. **Mode and setting**: on **Watch only**, or with **Install Windows updates on your schedule** on **Off**, Raff Guardian only reports updates. On **Ask me**, the install waits in the **Queue**.
-    2. **The window**: on **Updates**, **When Raff Guardian installs updates** shows the days, time zone and the next run. Raff Guardian starts within an hour of the start time, and not within 20 hours of the last install.
-    3. **The snapshot**: Activity may say "Not installed today: Raff Guardian could not take a snapshot first." Nothing installs without protection. Check the server's **Snapshots** tab and storage, then use **Install now**.
-    4. **Held back**: updates with a known issue wait under **Held back** until their fix is installed. Driver updates are left to you.
+    1. **Mode and setting**: on **Watch only**, or with **Install Windows updates on your schedule** on **Off**, Raff Guardian only reports updates. On **Asks you first**, the install waits in the **Queue**.
+    2. **The window**: on **Updates and backups**, **Schedule** shows the days, time zone and the next run. Raff Guardian starts within an hour of the start time, and not within 20 hours of the last install.
+    3. **The snapshot**: Activity may say "Not installed today: Raff Guardian could not take a snapshot first." Nothing installs without protection. Check the server's **Snapshots** tab and storage, then use **Install and Restart Now**.
+    4. **Held back**: updates with a known issue wait under **Held back for a known issue** until their fix is installed. Driver updates are left to you.
     5. **Nothing waiting**: "Nothing to install: Windows reports no pending updates."
 
     If the server did not come back healthy after an install, see the next issue.
@@ -81,14 +81,14 @@ Issues you may run into with Raff Guardian, and how to resolve them. If your pro
 
     **Fix:**
     1. Connect through the browser console if Remote Desktop is blocked for you. See [Open the browser console](/products/build/virtual-machines/quickstart-guides/open-browser-console).
-    2. On **Security**, in **Newest blocks**, click **Unblock** on your address. Not listed there: click **Show all** and search your address.
-    3. To stop it happening again, open **Remote Desktop only from your address** under **Secure this server** and add your address with **A list of addresses**. Allowed addresses are never blocked.
-    4. Update the saved password that keeps failing, or raise **Block an attacker after** in **Settings**.
+    2. On **Security**, in **Attackers Blocked**, click **Unblock** on your address. Not listed there: click **Show All** and search your address.
+    3. To stop it happening again, choose **A list of addresses** under **Who Can Connect** and add your address. Allowed addresses are never blocked.
+    4. Update the saved password that keeps failing, or raise the number of wrong passwords: click **Change** in **Attackers Blocked**.
   </Accordion>
   <Accordion title="I cannot reach Remote Desktop after changing who can reach it">
     **What's happening:** your current address is not on the allow list, for example because it changed.
 
-    **Fix:** on **Security**, open **Remote Desktop only from your address** under **Secure this server**, then choose **Only my address** or add your address to the list. The browser console always works, whatever you choose.
+    **Fix:** on **Security**, under **Who Can Connect**, choose **Only my address** or add your address to the list. The browser console always works, whatever you choose.
   </Accordion>
   <Accordion title="&quot;Raff Guardian cannot block attackers on the server&quot;">
     **What's happening:** blocking is on, but the agent cannot watch the failed sign-ins on the server. The notice shows Windows' reason when there is one.

@@ -4,9 +4,9 @@ sidebarTitle: Block or unblock an IP address
 description: See which IP addresses Raff Guardian blocked, unblock one, block one yourself, and change how many wrong passwords trigger a block.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
-Raff Guardian blocks addresses that keep guessing passwords, at the server's own Windows Firewall. The **Security** section of the Guardian tab shows what is blocked and lets you unblock an address or block one yourself. To let only your own addresses reach Remote Desktop, see [Limit who can reach Remote Desktop](/products/manage/raff-guardian/quickstart-guides/limit-remote-desktop-access).
+Raff Guardian blocks addresses that keep guessing passwords, at the server's own Windows Firewall. The **Security** tab shows what is blocked and lets you unblock an address or block one yourself. To let only your own addresses reach Remote Desktop, see [Limit who can reach Remote Desktop](/products/manage/raff-guardian/quickstart-guides/limit-remote-desktop-access).
 
 ## Before you start
 
@@ -17,10 +17,10 @@ Raff Guardian blocks addresses that keep guessing passwords, at the server's own
 
 Open the server under **Virtual Machines**, click **Guardian**, then **Security**.
 
-- The first line says whether blocking works, for example **Blocking works, 3 steps still off**, over the tiles **Blocked now**, **Blocked this week**, **Last 15 minutes** and **Secure this server**.
-- In **Attacks and blocks**, **Attacks, last 7 days** shows the attacking addresses blocked each day. On Windows, **24 hours** switches to the failed Remote Desktop sign-ins hour by hour.
-- **Newest blocks** lists the 3 newest blocks: the address, why in a few words and when the block ends. Click a block for the full line, for example "Blocked on the server on 26 Sept, 14:43 after 8 failed sign-ins, for 7 days: this address came back after an earlier block. Raff Guardian lifts it on 3 Oct."
-- **Show all**, under the newest blocks, or the **Blocked now** tile opens **Blocked addresses**: every block, with a box to search an address.
+- The top says whether the server is protected, for example **Your server is protected**. The chart beside it shows the addresses blocked each day for **7 days**, or the failed sign-ins for **24 hours**.
+- **Attackers Blocked** starts with how many addresses are blocked now, how many were blocked this week and the failed sign-ins of the last 15 minutes.
+- Below that are the 3 newest blocks: the address, why in a few words and when the block ends. Click an address for the full line, for example "Blocked on the server on 26 Sept, 14:43 after 8 failed sign-ins, for 7 days: this address came back after an earlier block. Raff Guardian lifts it on 3 Oct."
+- **Show All**, under the newest blocks, opens **Blocked Addresses**: every block, with a box to search an address.
 
 <Frame>
   ![TODO: Security tab with the tiles, Secure this server and Attacks and blocks](/images/products/manage/raff-guardian/security-01-overview.png)
@@ -28,8 +28,8 @@ Open the server under **Virtual Machines**, click **Guardian**, then **Security*
 
 ## Unblock an address
 
-1. In **Newest blocks**, or in **Blocked addresses** after **Show all**, click **Unblock** on the address.
-2. In **Unblock** followed by the address, click **Unblock**, or **Keep blocked**.
+1. In **Attackers Blocked**, or in **Blocked Addresses** after **Show All**, click **Unblock** on the address.
+2. In the dialog, click **Unblock**, or **Keep Blocked**.
 
 Raff Guardian removes its firewall rule and the address can reach the server again. If it keeps failing to sign in, Raff Guardian blocks it again. Unblock works in every mode, **Watch only** included; on Watch only, Raff Guardian does not block the address again.
 
@@ -37,16 +37,19 @@ To stop an address you use from being blocked at all, allow it to reach Remote D
 
 ## Block an attacking address yourself
 
-When an address attacks Remote Desktop, the **Overview** can list a finding such as **Remote Desktop attack from 203.0.113.7** with **Block now**. Click it to block the address. A block you add stays until you unblock it.
+1. In **Attackers Blocked**, click **Block an Address**.
+2. Enter the address or network and click **Block**.
+
+A block you add stays until you unblock it.
 
 Raff Guardian blocks IPv4 addresses only for now.
 
 ## Change when it blocks
 
-1. Click **Settings**. In the **Raff Guardian** group, the row **Block an attacker after** shows the number of wrong passwords, for example "8 tries".
-2. Click **Change**, set a number from 5 to 200, and click **Save**.
+1. In **Attackers Blocked**, click **Change** beside "Blocks after 8 wrong passwords in 15 minutes". The **Block attacking addresses** row opens in **Settings**.
+2. Click **Change**, set **Wrong passwords** from 5 to 200, and click **Save**.
 
-The count is per address within 15 minutes, and the block happens on the server within seconds. Whether Raff Guardian blocks on its own, asks you first or only reports is the **Block attacking addresses** action under **Each action on its own**: **Auto** (the default in both **Raff manages everything** and **Ask me before changes**), **Ask me** or **Off**. See [Automatic blocking and lockout](/products/manage/raff-guardian/concepts/automatic-blocking).
+The count is per address within 15 minutes, and the block happens on the server within seconds. Whether Raff Guardian blocks on its own, asks you first or only reports is set on the same row: **By itself** (the default in both **Raff manages everything** and **Ask me before changes**), **Asks you first** or **Off**. See [Automatic blocking and lockout](/products/manage/raff-guardian/concepts/automatic-blocking).
 
 ## Verify
 

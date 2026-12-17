@@ -4,7 +4,7 @@ sidebarTitle: Windows updates
 description: How Raff Guardian installs Windows updates in your update window, with a snapshot before, a check after the restart and a restore offer if the server does not come back healthy.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Raff Guardian installs the Windows updates that are waiting, in the window you choose. Every install follows the same steps: protect the server, install, restart if needed, then check the server came back. If it did not, Raff Guardian tells you and offers to put the snapshot back.
 
@@ -22,11 +22,11 @@ What happens then follows **Install Windows updates on your schedule**:
 
 | Setting | In the window |
 |---|---|
-| **Auto** (default in **Raff manages everything**) | Raff Guardian installs the updates. |
-| **Ask me** (default in **Ask me before changes**) | Raff Guardian proposes the install in the **Queue**, once per scheduled day. |
+| **By itself** (default in **Raff manages everything**) | Raff Guardian installs the updates. |
+| **Asks you first** (default in **Ask me before changes**) | Raff Guardian proposes the install in the **Queue**, once per scheduled day. |
 | **Off**, or **Watch only** | Raff Guardian only reports the waiting updates. |
 
-**Install now** on the **Updates** section starts the same steps at any time.
+**Install and Restart Now** on the **Updates and backups** tab starts the same steps at any time.
 
 ### 1. Protect the server
 
@@ -39,7 +39,7 @@ If the snapshot cannot be taken, nothing is installed. Raff Guardian tries again
 Raff Guardian installs the waiting updates through Windows Update and shows each step in the **Queue**, for example "Downloading 5 updates · step 3 of 7".
 
 - **Driver updates** are left to you.
-- **Updates with a known issue** that Microsoft lists are held back until the fix they need is on the server. They show under **Held back**.
+- **Updates with a known issue** that Microsoft lists are held back until the fix they need is on the server. They show under **Held back for a known issue**.
 
 ### 3. Restart
 
@@ -53,13 +53,13 @@ If the check does not pass within 25 minutes, Raff Guardian opens the finding **
 
 ### Restarts outside an update install
 
-Windows can need a restart outside an install Raff Guardian made. That shows as **Restart needed to finish updates** and follows **Restart the server**: on **Auto**, Raff Guardian restarts during your update window, at most once a day; outside the window, or on **Ask me**, it asks you.
+Windows can need a restart outside an install Raff Guardian made. That shows as **Restart needed to finish updates** and follows **Restart the server**: on **By itself**, Raff Guardian restarts during your update window, at most once a day; outside the window, or on **Asks you first**, it asks you.
 
 ## When to use it
 
 - Put the window in the hours your server is least used: the restart ends Remote Desktop sessions.
-- Use **Ask me** on servers where someone must be ready when the server restarts.
-- Use **Install now** when a security update is urgent.
+- Use **Asks you first** on servers where someone must be ready when the server restarts.
+- Use **Install and Restart Now** when a security update is urgent.
 
 ## Trade-offs / limits
 
@@ -71,7 +71,7 @@ Windows can need a restart outside an install Raff Guardian made. That shows as 
 
 <CardGroup cols={2}>
   <Card title="Schedule Windows updates" icon="rocket" href="/products/manage/raff-guardian/quickstart-guides/schedule-windows-updates">
-    Days, time, time zone and Install now.
+    Days, time, time zone and Install and Restart Now.
   </Card>
   <Card title="Snapshots vs backups" icon="lightbulb" href="/products/build/virtual-machines/concepts/snapshots-vs-backups">
     How snapshots and Raff Backups differ.

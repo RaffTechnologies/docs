@@ -4,7 +4,7 @@ sidebarTitle: Logins and the Administrator
 description: Why a Raff Keep server gives you your own admin login for Remote Desktop, keeps the built-in Administrator for the VNC console, and how the lockout and attack blocking protect them.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 A Raff Keep server signs you in with logins it created for you, not with Windows' built-in Administrator. Bots try the name Administrator on open Remote Desktop all day, so Raff Keep turns it off for Remote Desktop and gives you an admin login with a name nobody can guess. The built-in Administrator stays as your way back in, through the VNC console.
 
@@ -30,7 +30,7 @@ If the install fails after this change, Raff Keep puts the built-in Administrato
 
 - **Network level authentication**: Windows checks the sign-in before a Remote Desktop session opens.
 - **Account lockout**: 10 wrong passwords lock an account for 15 minutes.
-- **Raff Guardian blocking** (every choice except **Watch only** and **Install only**): after 8 wrong passwords from one address in 15 minutes, Raff Guardian blocks that address on the server within seconds, for 7 days. While it blocks, it takes over from Windows' lockout, so guessing bots cannot lock you out of your own accounts. Change the number on the **Settings** tab (**Block an attacker after**, 5 to 200), and see or lift blocks on the **Security** tab. See [Automatic blocking and lockout](/products/manage/raff-guardian/concepts/automatic-blocking).
+- **Raff Guardian blocking** (every choice except **Watch only** and **Install only**): after 8 wrong passwords from one address in 15 minutes, Raff Guardian blocks that address on the server within seconds, for 1 day the first time and longer when it comes back. While it blocks, it takes over from Windows' lockout, so guessing bots cannot lock you out of your own accounts. See or lift blocks on the **Security** tab under **Attackers Blocked**, where **Change** sets the number (5 to 200). See [Automatic blocking and lockout](/products/manage/raff-guardian/concepts/automatic-blocking).
 - **Allowed addresses**: Remote Desktop can be limited to your addresses on the setup page, or later on the **Security** tab.
 
 ### Administrator rights over the network
@@ -40,7 +40,7 @@ Windows gives an administrator other than the built-in Administrator a limited t
 ## When to use which
 
 - **Every day**: your admin login over Remote Desktop, or the trader login on a MetaTrader server.
-- **Lost your admin login's password**: with Raff Guardian, **Users**, **New password**. Without it, sign in as the built-in Administrator in the VNC console and set a new password in Windows.
+- **Lost your admin login's password**: with Raff Guardian, **Users**, **New Password**. Without it, sign in as the built-in Administrator in the VNC console and set a new password in Windows.
 - **Lost the built-in Administrator's password**: **Reset password** on the server's page in **Compute**. Raff emails the new password to the account's billing email address and restarts the server.
 
 ## Trade-offs and limits

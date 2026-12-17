@@ -3,7 +3,7 @@ title: Add a MetaTrader terminal
 description: Add one more MetaTrader 4 or 5 terminal to a Raff Keep MetaTrader server, or have Raff Guardian look after a terminal you installed yourself.
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Add a terminal from the server's page instead of buying a new server. [Raff Guardian](/products/manage/raff-guardian/index) installs it the way setup installed the others: in its own folder, started whenever the trader login signs in. It takes a minute or two, the terminals that run now keep running, and nothing is charged.
 
@@ -11,7 +11,7 @@ Add a terminal from the server's page instead of buying a new server. [Raff Guar
 
 - A Raff Keep MetaTrader server that is **Installed**, with Raff Guardian on. On an **Install only** server the tab says "Raff Guardian adds terminals, and this server runs without it. Install Raff Guardian from the server's Guardian tab first."
 - Permission to work inside the server through Raff Guardian and Raff Keep (`vm.guardian`, part of the **Project Admin** and **Operator** roles).
-- Room on the server's size. The **MetaTrader 5** tab says how many it runs, for example "2 of 4 this server's size runs".
+- Room on the server's size. The **MetaTrader 5** tab says how many it runs, for example "This size runs 4 terminals".
 
 | Server size | Terminals it runs |
 |---|---|
@@ -23,14 +23,14 @@ Add a terminal from the server's page instead of buying a new server. [Raff Guar
 
 <Steps>
   <Step title="Open the MetaTrader 5 tab">
-    Open the server's page under **Keep** and click the **MetaTrader 5** tab: each terminal, whether it runs, its broker connection, algo trading and what it uses. Click **Check terminals** for a fresh reading.
+    Open the server's page under **Keep** and click the **MetaTrader 5** tab. **Your Terminals** shows each terminal, whether it runs, its broker connection and what it uses. Click a terminal to open its page. Click **Check Terminals** for a fresh reading.
 
     <Frame>
       ![TODO: Your terminals card with two running terminals and Add terminal](/images/products/build/raff-keep/terminals-01-card.png)
     </Frame>
   </Step>
   <Step title="Add a terminal">
-    Click **Add a terminal**. The dialog **Add a MetaTrader terminal?** names the terminal it adds, such as "MetaTrader 5 terminal 3", and the most this server runs. On a server with both platforms, choose **MetaTrader 5** or **MetaTrader 4**.
+    Click **Add a Terminal**. The dialog **Add a MetaTrader terminal?** names the terminal it adds, such as "MetaTrader 5 terminal 3", and the most this server runs. On a server with both platforms, choose **MetaTrader 5** or **MetaTrader 4**.
 
     Click **Add terminal**.
   </Step>
@@ -41,18 +41,18 @@ Add a terminal from the server's page instead of buying a new server. [Raff Guar
 
 ## Verify
 
-The new terminal shows on the **MetaTrader 5** tab with its folder, such as `C:\MT5\3`, and **Running**. The tab gives Raff Guardian's result, or why it could not add the terminal.
+The new terminal shows on the **MetaTrader 5** tab as **Running**. Its page has its folder under **Details**, such as `C:\MT5\3`. The tab gives Raff Guardian's result, or why it could not add the terminal.
 
 ## When the size is full
 
-The **Add a terminal** button is off and the tab says, for example, "This server's size runs at most 4 MetaTrader terminals. Resize it to 4 vCPU and 8 GB to run up to 8." Click **Resize the server**, pick the bigger size, then add the terminal. A server runs at most 16 terminals.
+The **Add a Terminal** button is off and the tab says, for example, "This server's size runs at most 4 MetaTrader terminals. Resize it to 4 vCPU and 8 GB to run up to 8." Click **Resize the server**, pick the bigger size, then add the terminal. A server runs at most 16 terminals.
 
 ## Look after a terminal you installed yourself
 
-When Raff Guardian finds a MetaTrader terminal installed by hand outside Raff Keep, the tab lists it under **Found on the server**. Raff Guardian does not start or watch it until you choose:
+When Raff Guardian finds a MetaTrader terminal installed by hand outside Raff Keep, the tab lists it under **Found on the Server**. Raff Guardian does not start or watch it until you choose:
 
-- **Look after it**: the terminal becomes one of your Raff Keep terminals. It starts whenever the trader login signs in, and Raff Guardian tells you when it stops. Its charts, profiles and experts are copied into its folder from the login that used it. Nothing is reinstalled, and nothing is charged. If it asks for your broker password, sign in to your broker once in it as the trader login.
-- **Not this one**: the tab stops offering it. The **Apps** tab still lists it.
+- **Look After It**: the terminal becomes one of your Raff Keep terminals. It starts whenever the trader login signs in, and Raff Guardian tells you when it stops. Its charts, profiles and experts are copied into its folder from the login that used it. Nothing is reinstalled, and nothing is charged. If it asks for your broker password, sign in to your broker once in it as the trader login.
+- **Not This One**: the tab stops offering it. The **Apps** tab still lists it.
 
 A terminal you look after counts toward the size like any other.
 
