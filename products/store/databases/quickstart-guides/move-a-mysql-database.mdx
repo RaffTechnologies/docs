@@ -1,0 +1,87 @@
+---
+title: Move a MySQL database to Raff
+sidebarTitle: Move a MySQL database
+description: Export a MySQL database from another provider or your own server with mysqldump and import it into Raff Managed MySQL, with the fixes for errors 1227 and 1044.
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Export your database with `mysqldump`, then import the file into a Raff MySQL database. Two export options and one clean-up command prevent the usual import errors.
+
+Coming from Aiven's free plan? Follow [Migrate from Aiven MySQL](/products/store/databases/quickstart-guides/migrate-from-aiven-mysql).
+
+## Before you start
+
+- A running MySQL database on Raff with **Public access** on, or a server in the same VPC. See [Turn on public access](/products/store/databases/quickstart-guides/turn-on-public-access).
+- Its host, port and `raffadmin` password from the **Connect** tab.
+- `mysqldump` and `mysql` 8.0 or newer on your computer.
+- The host, user and password of the database you are moving.
+
+## Steps
+
+<Steps>
+  <Step title="Export the database">
+    Stop writes from your app first, so no rows are missed. Then export:
+
+    ```bash
+    mysqldump \
+      -h OLD_HOST \
+      -P 3306 \
+      -u OLD_USER \
+      -p \
+      --single-transaction \
+      --routines \
+      --triggers \
+      --events \
+      --set-gtid-purged=OFF \
+      --no-tablespaces \
+      OLD_DATABASE > dump.sql
+    ```
+
+    Give the database name on its own, as above. With `--databases`, the file tries to create the database itself, and the import is refused.
+  </Step>
+  <Step title="Remove the old owners">
+    Views, triggers, functions, procedures and events carry the name of the user who made them (`DEFINER`). That user does not exist on Raff. Remove it, and they belong to `raffadmin`:
+
+    ```bash
+    sed -E 's/DEFINER=`[^`]+`@`[^`]+`//g' dump.sql > clean.sql
+    ```
+  </Step>
+  <Step title="Import into Raff">
+    ```bash
+    mysql \
+      -h YOUR_DB_ID.public.db.raffusercloud.com \
+      -P YOUR_PORT \
+      -u raffadmin \
+      -p \
+      --ssl-mode=REQUIRED \
+      defaultdb < clean.sql
+    ```
+
+    To import into another database than `defaultdb`, create it first: **Access**, **Databases**, **New database**.
+  </Step>
+  <Step title="Check and switch over">
+    Compare a few row counts with the old database. Then change your app to the Raff host, port, user and password, with TLS on.
+  </Step>
+</Steps>
+
+## If the import stops with an error
+
+The import stops at the first error, so the tables before it are already there. Fix the file and import it again: the dump replaces those tables.
+
+| Error | Why | Fix |
+|---|---|---|
+| `ERROR 1227 ... SUPER, SYSTEM_VARIABLES_ADMIN or SESSION_VARIABLES_ADMIN` | The file was exported with transaction IDs (GTIDs) | Export again with `--set-gtid-purged=OFF` |
+| `ERROR 1227 ... SUPER or SET_ANY_DEFINER` | A view, trigger, function, procedure or event belongs to a user from the old server | Run the `sed` command above and import `clean.sql` |
+| `ERROR 1044 ... Access denied for user 'raffadmin'@'%' to database` | The file creates or uses a database that does not exist on Raff | Export without `--databases`, or create the database in **Access** first |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Features & limits" icon="list" href="/products/store/databases/details/features-and-limits#what-mysql-allows">
+    What MySQL on Raff allows and what it refuses.
+  </Card>
+  <Card title="Manage users" icon="users" href="/products/store/databases/quickstart-guides/manage-users">
+    Give your app its own user.
+  </Card>
+</CardGroup>

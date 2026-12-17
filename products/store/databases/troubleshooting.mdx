@@ -4,7 +4,7 @@ sidebarTitle: Troubleshooting
 description: Common issues with Raff managed databases and how to fix them.
 ---
 
-<sub>Updated December 7, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Issues you may run into with managed databases, and how to resolve them. If your problem is not listed, contact [support](mailto:support@rafftechnologies.com).
 
@@ -58,6 +58,11 @@ Issues you may run into with managed databases, and how to resolve them. If your
     **What's happening:** the pooler runs in transaction mode, which does not keep session state or session prepared statements.
 
     **Fix:** for Prisma add `pgbouncer=true` to the pooled URL, and use the direct port 5432 for migrations (`directUrl`). See [Connection pooling](/products/store/databases/concepts/connection-pooling).
+  </Accordion>
+  <Accordion title="MySQL import fails with error 1227 or 1044">
+    **What's happening:** the file asks for something only the server's administrator can do: it carries transaction IDs (GTIDs), objects that belong to a user from the old server, or a command that creates a database.
+
+    **Fix:** export again with `--set-gtid-purged=OFF` and without `--databases`, then remove the `DEFINER` parts. The commands are in [Move a MySQL database](/products/store/databases/quickstart-guides/move-a-mysql-database).
   </Accordion>
   <Accordion title="The upgrade was refused">
     **What's happening:** the check before a major version upgrade found something that blocks it. Nothing changed; the message says why.
