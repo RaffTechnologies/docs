@@ -61,6 +61,7 @@ conn = pymysql.connect(
 ## If it does not connect
 
 - **`self-signed certificate`**: Each database signs its own certificate, so a client that checks certificates needs the CA file from the **Connect** tab.
+- **Python says the hostname does not match**: from your VPC, use `ssl={"ca": "a1b2c3d4-ca.crt", "check_hostname": False}`. The certificate names the public hostname, not the private one.
 - **`Connections using insecure transport are prohibited`**: turn TLS on in your client. Databases created from October 13, 2026 require it.
 - **An old driver cannot log in**: MySQL 8.4 uses `caching_sha2_password`. Update the driver.
 
