@@ -3,7 +3,7 @@ title: Create a database
 description: Create a managed PostgreSQL, MySQL, Valkey, ClickHouse or Kafka database from the Raff dashboard.
 ---
 
-<sub>Updated October 13, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Create a database by picking an engine, a plan and how it connects. A free or pay-as-you-go database starts within a minute; a monthly database starts right after checkout.
 
@@ -38,7 +38,7 @@ Create a database by picking an engine, a plan and how it connects. A free or pa
     - **Valkey, Cache or queue?**: **Cache** removes the least recently used keys when memory is full; **Queue or data** (default) never removes keys, and new writes fail when memory is full.
   </Step>
   <Step title="Topology">
-    **Single node** for development and staging, or **High availability** for production: copies on separate servers with automatic failover. High availability adds 70% to the plan price (140% for MySQL and Kafka) and is not available on the free plan. For MySQL, choose it now: it cannot be added to a MySQL database later. See [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas).
+    **Single node** for development and staging, or **High availability** for production: copies on separate servers with automatic failover. High availability adds 70% to the plan price (140% for Kafka, 210% for MySQL) and is not available on the free plan. For MySQL, choose it now: it cannot be added to a MySQL database later. See [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas).
   </Step>
   <Step title="Network">
     - **Public access** (on by default): a public address for your laptop, CI or another cloud. TLS and the password are always required; you can limit it to your IP addresses in **Access** after create. Kafka is private only.
