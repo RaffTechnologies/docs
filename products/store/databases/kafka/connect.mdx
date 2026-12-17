@@ -1,0 +1,83 @@
+---
+title: Connect to Kafka
+description: Connect producers and consumers to a Raff Kafka database from your VPC with SASL_SSL, SCRAM-SHA-512 and the CA certificate.
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Producers and consumers connect from your VPC with SASL_SSL, the SCRAM-SHA-512 mechanism and the CA certificate.
+
+## Before you start
+
+- A running Kafka database with a [VPC](/products/store/databases/quickstart-guides/connect-a-vpc) connected, and your client on a server or app in that VPC.
+- Your password and the CA certificate, both on the database's **Connect** tab. It shows the same examples with your own values filled in.
+
+## Address and port
+
+| Setting | Value |
+|---|---|
+| Bootstrap servers | `<database_id>.db.raffusercloud.com:9092` |
+| Security protocol | `SASL_SSL` |
+| SASL mechanism | `SCRAM-SHA-512` |
+| User | `raffadmin` |
+| CA certificate | The file from the **Connect** tab |
+
+Clients start at port 9092, then reach the brokers on port 9093 and up at the same host. Allow those ports too if a firewall on your server limits outgoing traffic.
+
+
+In the examples, replace `a1b2c3d4` with your database ID, and the port and `PASSWORD` with yours.
+
+## Examples
+
+<CodeGroup>
+```python Python
+# pip install confluent-kafka
+from confluent_kafka import Producer
+
+p = Producer({
+    "bootstrap.servers": "a1b2c3d4.db.raffusercloud.com:9092",
+    "security.protocol": "SASL_SSL",
+    "sasl.mechanism": "SCRAM-SHA-512",
+    "sasl.username": "raffadmin",
+    "sasl.password": "PASSWORD",
+    "ssl.ca.location": "a1b2c3d4-ca.crt",
+})
+```
+
+```javascript Node.js
+import fs from "fs";
+import { Kafka } from "kafkajs";
+
+const kafka = new Kafka({
+  brokers: ["a1b2c3d4.db.raffusercloud.com:9092"],
+  ssl: { ca: [fs.readFileSync("a1b2c3d4-ca.crt", "utf8")] },
+  sasl: { mechanism: "scram-sha-512", username: "raffadmin", password: process.env.KAFKA_PASSWORD },
+});
+```
+
+```properties Java
+bootstrap.servers=a1b2c3d4.db.raffusercloud.com:9092
+security.protocol=SASL_SSL
+sasl.mechanism=SCRAM-SHA-512
+sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule \
+  required username="raffadmin" password="PASSWORD";
+ssl.truststore.type=PEM
+ssl.truststore.location=a1b2c3d4-ca.crt
+```
+
+```bash kcat
+kcat -b a1b2c3d4.db.raffusercloud.com:9092 \
+  -X security.protocol=SASL_SSL -X sasl.mechanisms=SCRAM-SHA-512 \
+  -X sasl.username=raffadmin -X sasl.password=PASSWORD \
+  -X ssl.ca.location=a1b2c3d4-ca.crt -L
+```
+</CodeGroup>
+
+## If it does not connect
+
+- **`invalid credentials` with the right password**: the client library is old. `kcat` and the Python, Go and .NET clients need librdkafka 2.10 or newer.
+- **Certificate errors**: Each database signs its own certificate, so a client that checks certificates needs the CA file from the **Connect** tab.
+- **No answer at all**: the client is not in the database's VPC. Kafka has no public address.
+
+
+More in [Troubleshooting](/products/store/databases/troubleshooting).

@@ -62,6 +62,8 @@ Each product follows the same 5-section taxonomy: **Overview / Quickstart & guid
 
 The Products tab uses **nested sub-groups** in `docs.json`: pillar group → product group → section group → pages. Sub-pages are reachable directly from the sidebar, not just via cards on the Overview page. See `feedback_no_products_switcher.md` — we deliberately do NOT use Mintlify's `navigation.products` dropdown switcher.
 
+**Managed Databases is grouped by engine** (Serdar, 2026-12-17): PostgreSQL, MySQL, Valkey, ClickHouse and Kafka each have a group with an Overview, a Connect page and every page that is only about that engine. Pages that apply to all engines sit under "For every engine". A new engine-only page goes in that engine's group and as a card on its Overview (`products/store/databases/<engine>/index.mdx`); existing page URLs do not move.
+
 ### Overview page (`index.mdx`)
 ```
 1. Frontmatter — `title` is the full product name (e.g. "Virtual Machines") so the HTML `<title>` tag is unique site-wide; `sidebarTitle: Overview` keeps the sidebar label short. Same rule applies to every page: `title` must be unique site-wide; use `sidebarTitle` for short sidebar text. (Mintlify uses the same field for `<title>` and `<h1>` and auto-appends " - Raff" — keep titles ≤ ~50 chars and front-load the product name.)

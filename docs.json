@@ -337,48 +337,98 @@
                 "icon": "database",
                 "pages": [
                   "products/store/databases/index",
+                  "products/store/databases/quickstart-guides/create-a-database",
+                  "products/store/databases/concepts/engines",
                   {
-                    "group": "Quickstart & guides",
+                    "group": "PostgreSQL",
                     "pages": [
-                      "products/store/databases/quickstart-guides/create-a-database",
-                      "products/store/databases/quickstart-guides/connect-to-a-database",
-                      "products/store/databases/quickstart-guides/turn-on-public-access",
-                      "products/store/databases/quickstart-guides/connect-a-vpc",
-                      "products/store/databases/quickstart-guides/work-with-data",
-                      "products/store/databases/quickstart-guides/manage-users",
-                      "products/store/databases/quickstart-guides/turn-on-extensions",
-                      "products/store/databases/quickstart-guides/resize-a-database",
-                      "products/store/databases/quickstart-guides/upgrade-postgresql-version",
-                      "products/store/databases/quickstart-guides/upgrade-valkey-version",
-                      "products/store/databases/quickstart-guides/manage-updates",
-                      "products/store/databases/quickstart-guides/back-up-and-restore",
-                      "products/store/databases/quickstart-guides/monitor-a-database",
-                      "products/store/databases/quickstart-guides/move-a-mysql-database",
-                      "products/store/databases/quickstart-guides/migrate-from-aiven-mysql",
-                      "products/store/databases/quickstart-guides/delete-a-database"
-                    ]
-                  },
-                  {
-                    "group": "Concepts",
-                    "pages": [
-                      "products/store/databases/concepts/engines",
-                      "products/store/databases/concepts/plans-and-sizing",
-                      "products/store/databases/concepts/high-availability-and-replicas",
-                      "products/store/databases/concepts/networking-and-security",
+                      "products/store/databases/postgresql/index",
+                      "products/store/databases/postgresql/connect",
                       "products/store/databases/concepts/connection-pooling",
-                      "products/store/databases/concepts/backups-and-restore",
-                      "products/store/databases/concepts/updates-and-maintenance",
-                      "products/store/databases/concepts/status-and-health",
-                      "products/store/databases/concepts/free-plan",
-                      "products/store/databases/concepts/billing-model"
+                      "products/store/databases/quickstart-guides/turn-on-extensions",
+                      "products/store/databases/quickstart-guides/upgrade-postgresql-version"
                     ]
                   },
                   {
-                    "group": "Details",
+                    "group": "MySQL",
                     "pages": [
-                      "products/store/databases/details/supported-versions",
-                      "products/store/databases/details/features-and-limits",
-                      "products/store/databases/details/pricing"
+                      "products/store/databases/mysql/index",
+                      "products/store/databases/mysql/connect",
+                      "products/store/databases/quickstart-guides/move-a-mysql-database",
+                      "products/store/databases/quickstart-guides/migrate-from-aiven-mysql"
+                    ]
+                  },
+                  {
+                    "group": "Valkey",
+                    "pages": [
+                      "products/store/databases/valkey/index",
+                      "products/store/databases/valkey/connect",
+                      "products/store/databases/quickstart-guides/upgrade-valkey-version"
+                    ]
+                  },
+                  {
+                    "group": "ClickHouse",
+                    "pages": [
+                      "products/store/databases/clickhouse/index",
+                      "products/store/databases/clickhouse/connect"
+                    ]
+                  },
+                  {
+                    "group": "Kafka",
+                    "pages": [
+                      "products/store/databases/kafka/index",
+                      "products/store/databases/kafka/connect"
+                    ]
+                  },
+                  {
+                    "group": "For every engine",
+                    "pages": [
+                      {
+                        "group": "Access and security",
+                        "pages": [
+                          "products/store/databases/quickstart-guides/connect-to-a-database",
+                          "products/store/databases/quickstart-guides/turn-on-public-access",
+                          "products/store/databases/quickstart-guides/connect-a-vpc",
+                          "products/store/databases/quickstart-guides/manage-users",
+                          "products/store/databases/concepts/networking-and-security"
+                        ]
+                      },
+                      {
+                        "group": "Everyday use",
+                        "pages": [
+                          "products/store/databases/quickstart-guides/work-with-data",
+                          "products/store/databases/quickstart-guides/monitor-a-database",
+                          "products/store/databases/concepts/status-and-health",
+                          "products/store/databases/quickstart-guides/resize-a-database",
+                          "products/store/databases/quickstart-guides/delete-a-database"
+                        ]
+                      },
+                      {
+                        "group": "Backups and uptime",
+                        "pages": [
+                          "products/store/databases/quickstart-guides/back-up-and-restore",
+                          "products/store/databases/concepts/backups-and-restore",
+                          "products/store/databases/concepts/high-availability-and-replicas"
+                        ]
+                      },
+                      {
+                        "group": "Updates and versions",
+                        "pages": [
+                          "products/store/databases/quickstart-guides/manage-updates",
+                          "products/store/databases/concepts/updates-and-maintenance",
+                          "products/store/databases/details/supported-versions"
+                        ]
+                      },
+                      {
+                        "group": "Plans and limits",
+                        "pages": [
+                          "products/store/databases/concepts/plans-and-sizing",
+                          "products/store/databases/concepts/free-plan",
+                          "products/store/databases/details/pricing",
+                          "products/store/databases/concepts/billing-model",
+                          "products/store/databases/details/features-and-limits"
+                        ]
+                      }
                     ]
                   },
                   "products/store/databases/troubleshooting"

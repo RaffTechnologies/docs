@@ -1,0 +1,49 @@
+---
+title: Managed PostgreSQL
+sidebarTitle: Overview
+description: "Managed PostgreSQL on Raff: versions, connection pooling, extensions such as pgvector and PostGIS, read replicas, upgrades and backups."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+PostgreSQL is the default choice for apps, APIs and AI. Pick version 19, 18, 17 or 16; you get 19 when you do not choose.
+
+## Good to know
+
+- **Two addresses.** A pooler for app traffic and a direct connection for migrations and session features.
+- **Extensions.** `vector` (pgvector), `postgis`, `pg_cron`, `pg_trgm`, `pg_stat_statements` and more, turned on with a tick.
+- **Restore to any second** on paid plans, high availability with a standby, and read replicas.
+- **Upgrade in place** to a newer major version, for example from 18 to 19, when you choose.
+- The database is `defaultdb` and the admin user is `raffadmin`.
+
+
+## Guides for this engine
+
+<CardGroup cols={2}>
+  <Card title="Connect to PostgreSQL" icon="plug" href="/products/store/databases/postgresql/connect">
+    Pooled or direct, with examples.
+  </Card>
+  <Card title="Connection pooling" icon="lightbulb" href="/products/store/databases/concepts/connection-pooling">
+    When to use each address.
+  </Card>
+  <Card title="Turn on extensions" icon="puzzle-piece" href="/products/store/databases/quickstart-guides/turn-on-extensions">
+    pgvector, PostGIS, pg_cron and more.
+  </Card>
+  <Card title="Upgrade PostgreSQL version" icon="arrow-up" href="/products/store/databases/quickstart-guides/upgrade-postgresql-version">
+    Move to a newer major version in place.
+  </Card>
+</CardGroup>
+
+## Everything else you need
+
+| You want to | Page |
+|---|---|
+| Create it | [Create a database](/products/store/databases/quickstart-guides/create-a-database) |
+| Give each app its own user | [Manage users](/products/store/databases/quickstart-guides/manage-users) |
+| Browse tables and run SQL | [Work with data](/products/store/databases/quickstart-guides/work-with-data) |
+| Back up, restore or download a copy | [Back up and restore](/products/store/databases/quickstart-guides/back-up-and-restore) |
+| Keep it running when a server fails, or add read replicas | [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas) |
+| Change the plan or add storage | [Resize a database](/products/store/databases/quickstart-guides/resize-a-database) |
+| Watch load and slow queries | [Monitor a database](/products/store/databases/quickstart-guides/monitor-a-database) |
+| Check versions and support dates | [Supported versions](/products/store/databases/details/supported-versions) |
+| See plans and prices | [Pricing](/products/store/databases/details/pricing#postgresql) |

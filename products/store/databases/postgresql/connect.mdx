@@ -1,0 +1,78 @@
+---
+title: Connect to PostgreSQL
+description: "Connect an app, psql or Prisma to a Raff PostgreSQL database: pooled and direct addresses, ports, TLS and examples."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Use the pooler for your app and the direct connection for migrations.
+
+## Before you start
+
+- A running PostgreSQL database with [public access](/products/store/databases/quickstart-guides/turn-on-public-access) on, or a [VPC](/products/store/databases/quickstart-guides/connect-a-vpc) connected.
+- Your password and the CA certificate, both on the database's **Connect** tab. It shows the same examples with your own values filled in.
+
+## Address and port
+
+| Address | From the internet | From your VPC | Use it for |
+|---|---|---|---|
+| **Transaction pooler** | Port 6543 | Port 6432 | Apps, workers, serverless functions |
+| **Direct connection** | Port 5432 | Port 5432 | Migrations, `pg_dump`, `LISTEN/NOTIFY`, session settings |
+
+From the internet the host is `<database_id>.public.db.raffusercloud.com`; from your VPC it is `<database_id>.db.raffusercloud.com`. With read replicas you also get a [read address](/products/store/databases/concepts/high-availability-and-replicas#read-replicas-postgresql).
+
+
+In the examples, replace `a1b2c3d4` with your database ID, and the port and `PASSWORD` with yours.
+
+## Examples
+
+<CodeGroup>
+```bash psql
+psql "postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:5432/defaultdb?sslmode=require"
+```
+
+```bash .env
+DATABASE_URL="postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:6543/defaultdb?sslmode=require"
+DIRECT_DATABASE_URL="postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:5432/defaultdb?sslmode=require"
+```
+
+```javascript Node.js
+import fs from "fs";
+import { Pool } from "pg";
+
+const pool = new Pool({
+  host: "a1b2c3d4.public.db.raffusercloud.com",
+  port: 6543,
+  user: "raffadmin",
+  password: process.env.DB_PASSWORD,
+  database: "defaultdb",
+  ssl: { ca: fs.readFileSync("a1b2c3d4-ca.crt", "utf8") },
+});
+```
+
+```python Python
+import psycopg
+
+conn = psycopg.connect(
+    "postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:6543/defaultdb?sslmode=require"
+)
+```
+
+```prisma Prisma
+// DATABASE_URL: the pooled address with ?sslmode=require&pgbouncer=true
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+```
+</CodeGroup>
+
+## If it does not connect
+
+- **`self-signed certificate`**: Each database signs its own certificate, so a client that checks certificates needs the CA file from the **Connect** tab.
+- **`tlsv1 unrecognized name`** or **`needs TLS`**: use the full public hostname and `sslmode=require`.
+- **Too many connections**: use the pooler. See [Connection pooling](/products/store/databases/concepts/connection-pooling).
+
+
+More in [Troubleshooting](/products/store/databases/troubleshooting).

@@ -1,0 +1,41 @@
+---
+title: Managed Kafka
+sidebarTitle: Overview
+description: "Managed Apache Kafka on Raff for event streams between services: private access, SASL_SSL, topics, retention and high availability."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Kafka is for event streams between services. Raff runs version 4.3 (KRaft, no ZooKeeper).
+
+## Good to know
+
+- **Private only.** Reach it from your VPC. There is no public address.
+- **Clients connect with SASL_SSL and SCRAM-SHA-512** and must trust the database's CA certificate.
+- **Topics are created on first use**, and messages are kept 7 days by default.
+- **High availability** runs 3 brokers and copies every topic to all three.
+- **No backups.** The copies on the brokers protect the data.
+- Plans start at 2 vCPU and 4 GB. There is no free plan.
+
+
+## Guides for this engine
+
+<CardGroup cols={2}>
+  <Card title="Connect to Kafka" icon="plug" href="/products/store/databases/kafka/connect">
+    Bootstrap servers, certificate and examples.
+  </Card>
+  <Card title="Work with data" icon="table" href="/products/store/databases/quickstart-guides/work-with-data">
+    Create topics and read messages in the dashboard.
+  </Card>
+</CardGroup>
+
+## Everything else you need
+
+| You want to | Page |
+|---|---|
+| Create it | [Create a database](/products/store/databases/quickstart-guides/create-a-database) |
+| Connect your VPC, which Kafka needs | [Connect a VPC](/products/store/databases/quickstart-guides/connect-a-vpc) |
+| Keep it running when a server fails | [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas) |
+| Change the plan or add storage | [Resize a database](/products/store/databases/quickstart-guides/resize-a-database) |
+| Check versions and support dates | [Supported versions](/products/store/databases/details/supported-versions) |
+| See plans and prices | [Pricing](/products/store/databases/details/pricing#kafka) |

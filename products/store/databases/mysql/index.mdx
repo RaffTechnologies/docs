@@ -1,0 +1,60 @@
+---
+title: Managed MySQL
+sidebarTitle: Overview
+description: "Managed MySQL 8.4 LTS on Raff: what it allows, how to connect, how to move a database in, high availability and backups."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+MySQL is for WordPress, Laravel and apps already built on it. New databases run version 8.4 LTS (Percona Server).
+
+## Good to know
+
+- **One address** on port 3306 inside your VPC, or on the database's own port from the internet.
+- **Functions, triggers, procedures and events work** for `raffadmin`, with no setting to change.
+- **No forced primary keys** on single-node plans (`sql_require_primary_key` is off), so WordPress plugins and Laravel migrations run without extra work.
+- **Restore to any second** from the binary log on paid plans.
+- **High availability** runs a 3-node cluster (Galera) where every node holds all data. Choose it when you create the database.
+- A database created before December 4, 2026 runs 8.0 until Raff moves it to 8.4, with notice. See [When a version reaches the end of its support](/products/store/databases/concepts/updates-and-maintenance#when-a-version-reaches-the-end-of-its-support).
+- The database is `defaultdb` and the admin user is `raffadmin`.
+
+## What MySQL allows
+
+`raffadmin` can create tables, views, functions, procedures, triggers and scheduled events, and use transactions, JSON, full-text search and partitions. Raff runs the server itself, so a few server-wide actions are refused:
+
+| Action | What to do |
+|---|---|
+| Create a database with SQL | **Access**, **Databases**, **New database** |
+| Create a user with SQL | **Access**, **Users**, **Add user**. See [Manage users](/products/store/databases/quickstart-guides/manage-users) |
+| Change a server setting (`SET GLOBAL`) | Use `SET SESSION` where your query allows it, or ask [support](mailto:support@rafftechnologies.com) |
+| Load a file from your computer (`LOAD DATA LOCAL`) | **Import CSV** in **Tables** (up to 10 MB), or import a SQL file with the `mysql` client |
+| Read the engine status (`SHOW ENGINE INNODB STATUS`) | The **Monitoring** tab |
+| Import objects that belong to another user (`DEFINER`), or a dump with transaction IDs | See [Move a MySQL database](/products/store/databases/quickstart-guides/move-a-mysql-database) |
+
+## Guides for this engine
+
+<CardGroup cols={2}>
+  <Card title="Connect to MySQL" icon="plug" href="/products/store/databases/mysql/connect">
+    Address, port and examples.
+  </Card>
+  <Card title="Move a MySQL database" icon="right-left" href="/products/store/databases/quickstart-guides/move-a-mysql-database">
+    From another provider or your own server.
+  </Card>
+  <Card title="Migrate from Aiven MySQL" icon="right-left" href="/products/store/databases/quickstart-guides/migrate-from-aiven-mysql">
+    Before Aiven's free plan shuts down.
+  </Card>
+</CardGroup>
+
+## Everything else you need
+
+| You want to | Page |
+|---|---|
+| Create it | [Create a database](/products/store/databases/quickstart-guides/create-a-database) |
+| Give each app its own user | [Manage users](/products/store/databases/quickstart-guides/manage-users) |
+| Browse tables and run SQL | [Work with data](/products/store/databases/quickstart-guides/work-with-data) |
+| Back up, restore or download a copy | [Back up and restore](/products/store/databases/quickstart-guides/back-up-and-restore) |
+| Keep it running when a server fails | [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas) |
+| Change the plan or add storage | [Resize a database](/products/store/databases/quickstart-guides/resize-a-database) |
+| Watch load and slow queries | [Monitor a database](/products/store/databases/quickstart-guides/monitor-a-database) |
+| Check versions and support dates | [Supported versions](/products/store/databases/details/supported-versions) |
+| See plans and prices | [Pricing](/products/store/databases/details/pricing#mysql) |

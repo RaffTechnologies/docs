@@ -1,0 +1,68 @@
+---
+title: Connect to MySQL
+description: "Connect an app, the mysql client, Node.js or Python to a Raff MySQL database: address, port, TLS and examples."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+A MySQL database has one address for everything.
+
+## Before you start
+
+- A running MySQL database with [public access](/products/store/databases/quickstart-guides/turn-on-public-access) on, or a [VPC](/products/store/databases/quickstart-guides/connect-a-vpc) connected.
+- Your password and the CA certificate, both on the database's **Connect** tab. It shows the same examples with your own values filled in.
+
+## Address and port
+
+| From | Host | Port |
+|---|---|---|
+| The internet | `<database_id>.public.db.raffusercloud.com` | The database's own port, shown in **Connect** |
+| Your VPC | `<database_id>.db.raffusercloud.com` | 3306 |
+
+
+In the examples, replace `a1b2c3d4` with your database ID, and the port and `PASSWORD` with yours.
+
+## Examples
+
+<CodeGroup>
+```bash mysql
+mysql -h a1b2c3d4.public.db.raffusercloud.com -P 20104 -u raffadmin -p --ssl-mode=REQUIRED defaultdb
+```
+
+```bash .env
+DATABASE_URL="mysql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:20104/defaultdb?ssl-mode=REQUIRED"
+```
+
+```javascript Node.js
+import fs from "fs";
+import mysql from "mysql2/promise";
+
+const pool = mysql.createPool({
+  host: "a1b2c3d4.public.db.raffusercloud.com",
+  port: 20104,
+  user: "raffadmin",
+  password: process.env.DB_PASSWORD,
+  database: "defaultdb",
+  ssl: { ca: fs.readFileSync("a1b2c3d4-ca.crt", "utf8") },
+});
+```
+
+```python Python
+import pymysql
+
+conn = pymysql.connect(
+    host="a1b2c3d4.public.db.raffusercloud.com", port=20104,
+    user="raffadmin", password="PASSWORD", database="defaultdb",
+    ssl={"ca": "a1b2c3d4-ca.crt"},
+)
+```
+</CodeGroup>
+
+## If it does not connect
+
+- **`self-signed certificate`**: Each database signs its own certificate, so a client that checks certificates needs the CA file from the **Connect** tab.
+- **`Connections using insecure transport are prohibited`**: turn TLS on in your client. Databases created from October 13, 2026 require it.
+- **An old driver cannot log in**: MySQL 8.4 uses `caching_sha2_password`. Update the driver.
+
+
+More in [Troubleshooting](/products/store/databases/troubleshooting).

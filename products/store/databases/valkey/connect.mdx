@@ -1,0 +1,65 @@
+---
+title: Connect to Valkey
+description: "Connect an app, valkey-cli, Node.js or Python to a Raff Valkey database with any Redis client: address, port, TLS and examples."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Any Redis client works. Use `rediss://` (with two s) for TLS, and always send the user name `raffadmin`.
+
+## Before you start
+
+- A running Valkey database with [public access](/products/store/databases/quickstart-guides/turn-on-public-access) on, or a [VPC](/products/store/databases/quickstart-guides/connect-a-vpc) connected.
+- Your password and the CA certificate, both on the database's **Connect** tab. It shows the same examples with your own values filled in.
+
+## Address and port
+
+| From | Host | Port |
+|---|---|---|
+| The internet | `<database_id>.public.db.raffusercloud.com` | The database's own port, shown in **Connect** |
+| Your VPC | `<database_id>.db.raffusercloud.com` | 6379 |
+
+With high availability the address stays the same after a failover.
+
+
+In the examples, replace `a1b2c3d4` with your database ID, and the port and `PASSWORD` with yours.
+
+## Examples
+
+<CodeGroup>
+```bash valkey-cli
+valkey-cli -u "rediss://raffadmin@a1b2c3d4.public.db.raffusercloud.com:20104" --askpass --tls --cacert a1b2c3d4-ca.crt
+```
+
+```bash .env
+REDIS_URL="rediss://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:20104"
+```
+
+```javascript Node.js
+import fs from "fs";
+import { createClient } from "redis";
+
+const client = createClient({
+  url: process.env.REDIS_URL,
+  socket: { tls: true, ca: [fs.readFileSync("a1b2c3d4-ca.crt", "utf8")] },
+});
+await client.connect();
+```
+
+```python Python
+import valkey
+
+r = valkey.Valkey.from_url(
+    "rediss://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:20104",
+    ssl_ca_certs="a1b2c3d4-ca.crt",
+)
+```
+</CodeGroup>
+
+## If it does not connect
+
+- **`WRONGPASS`**: the user name is missing. Put `raffadmin` in the address or in the client's user name field.
+- **Certificate errors**: Each database signs its own certificate, so a client that checks certificates needs the CA file from the **Connect** tab.
+
+
+More in [Troubleshooting](/products/store/databases/troubleshooting).

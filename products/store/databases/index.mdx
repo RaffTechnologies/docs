@@ -5,7 +5,7 @@ description: Managed PostgreSQL, MySQL, Valkey, ClickHouse and Kafka on Raff. Re
 icon: database
 ---
 
-<sub>Updated November 19, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Raff Managed Databases run PostgreSQL, MySQL, Valkey, ClickHouse and Kafka for you: Raff sets them up, backs them up every night, applies failover when you turn on high availability, and watches them around the clock. A database is ready in seconds, reachable from your VPC or over the internet with TLS, and every plan includes NVMe storage with no egress fees. One PostgreSQL, MySQL or Valkey database per account is free.
 
@@ -15,11 +15,11 @@ Raff Managed Databases run PostgreSQL, MySQL, Valkey, ClickHouse and Kafka for y
 
 | Engine | Use it for | Versions |
 |---|---|---|
-| **PostgreSQL** | Apps, APIs, AI (pgvector) | 19, 18, 17, 16 |
-| **MySQL** | WordPress, Laravel, existing MySQL apps | 8.4 |
-| **Valkey** | Caches, sessions, queues, JSON documents (Redis-compatible) | 9, 8 |
-| **ClickHouse** | Analytics, logs, events | 26.8, 26.3 |
-| **Kafka** | Event streams between services | 4.3 |
+| **[PostgreSQL](/products/store/databases/postgresql)** | Apps, APIs, AI (pgvector) | 19, 18, 17, 16 |
+| **[MySQL](/products/store/databases/mysql)** | WordPress, Laravel, existing MySQL apps | 8.4 |
+| **[Valkey](/products/store/databases/valkey)** | Caches, sessions, queues, JSON documents (Redis-compatible) | 9, 8 |
+| **[ClickHouse](/products/store/databases/clickhouse)** | Analytics, logs, events | 26.8, 26.3 |
+| **[Kafka](/products/store/databases/kafka)** | Event streams between services | 4.3 |
 
 ---
 
@@ -42,26 +42,49 @@ Raff Managed Databases run PostgreSQL, MySQL, Valkey, ClickHouse and Kafka for y
 
 ---
 
-## Browse
+## Browse by engine
 
 <CardGroup cols={3}>
-  <Card title="Quickstart & guides" icon="rocket" href="/products/store/databases/quickstart-guides/create-a-database">
-    Step-by-step dashboard tasks.
+  <Card title="PostgreSQL" icon="database" href="/products/store/databases/postgresql">
+    Pooling, extensions, upgrades.
   </Card>
-  <Card title="Concepts" icon="lightbulb" href="/products/store/databases/concepts/engines">
-    Engines, networking, high availability, backups and billing.
+  <Card title="MySQL" icon="database" href="/products/store/databases/mysql">
+    What it allows, and how to move in.
   </Card>
-  <Card title="Details" icon="circle-info" href="/products/store/databases/details/features-and-limits">
-    Features, limits and pricing.
+  <Card title="Valkey" icon="bolt" href="/products/store/databases/valkey">
+    Cache, queue, JSON documents.
+  </Card>
+  <Card title="ClickHouse" icon="chart-column" href="/products/store/databases/clickhouse">
+    Analytics over HTTPS or native TCP.
+  </Card>
+  <Card title="Kafka" icon="arrows-turn-to-dots" href="/products/store/databases/kafka">
+    Event streams inside your VPC.
+  </Card>
+  <Card title="Choose an engine" icon="lightbulb" href="/products/store/databases/concepts/engines">
+    Which one fits your need.
+  </Card>
+</CardGroup>
+
+## For every engine
+
+<CardGroup cols={3}>
+  <Card title="Access and security" icon="lock" href="/products/store/databases/quickstart-guides/connect-to-a-database">
+    Addresses, public access, VPC, users.
+  </Card>
+  <Card title="Everyday use" icon="table" href="/products/store/databases/quickstart-guides/work-with-data">
+    Data, monitoring, resizing.
+  </Card>
+  <Card title="Backups and uptime" icon="clock-rotate-left" href="/products/store/databases/quickstart-guides/back-up-and-restore">
+    Restore, high availability, replicas.
+  </Card>
+  <Card title="Updates and versions" icon="arrow-up" href="/products/store/databases/quickstart-guides/manage-updates">
+    Weekly window and supported versions.
+  </Card>
+  <Card title="Plans and limits" icon="circle-info" href="/products/store/databases/details/pricing">
+    Prices, free plan, limits, billing.
   </Card>
   <Card title="Troubleshooting" icon="life-ring" href="/products/store/databases/troubleshooting">
     Common issues and recovery.
-  </Card>
-  <Card title="API Reference" icon="code" href="/api-reference/databases/list-databases">
-    Endpoints for Managed Databases.
-  </Card>
-  <Card title="Changelog" icon="clock-rotate-left" href="/api-reference/changelog">
-    All API updates and changes.
   </Card>
 </CardGroup>
 
@@ -70,3 +93,4 @@ Raff Managed Databases run PostgreSQL, MySQL, Valkey, ClickHouse and Kafka for y
 - **AI assistants**: create and manage databases from Claude, ChatGPT or Cursor with the [Raff MCP server](/products/ai/mcp).
 - **CLI**: [`raff database`](/reference/cli/database).
 - **Terraform**: [`raff_database`](/reference/terraform/raff_database) and [`raff_database_user`](/reference/terraform/raff_database_user).
+- **API**: [Managed Databases endpoints](/api-reference/databases/list-databases) and the [API changelog](/api-reference/changelog).

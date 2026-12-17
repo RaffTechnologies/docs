@@ -56,16 +56,7 @@ Hostnames: `<database_id>.db.raffusercloud.com` (private, in your VPC) and `<dat
 
 ## What MySQL allows
 
-`raffadmin` can create tables, views, functions, procedures, triggers and scheduled events, and use transactions, JSON, full-text search and partitions. Raff runs the server itself, so a few server-wide actions are refused:
-
-| Action | What to do |
-|---|---|
-| Create a database with SQL | **Access**, **Databases**, **New database** |
-| Create a user with SQL | **Access**, **Users**, **Add user**. See [Manage users](/products/store/databases/quickstart-guides/manage-users) |
-| Change a server setting (`SET GLOBAL`) | Use `SET SESSION` where your query allows it, or ask [support](mailto:support@rafftechnologies.com) |
-| Load a file from your computer (`LOAD DATA LOCAL`) | **Import CSV** in **Tables** (up to 10 MB), or import a SQL file with the `mysql` client |
-| Read the engine status (`SHOW ENGINE INNODB STATUS`) | The **Monitoring** tab |
-| Import objects that belong to another user (`DEFINER`), or a dump with transaction IDs | See [Move a MySQL database](/products/store/databases/quickstart-guides/move-a-mysql-database) |
+Functions, triggers, procedures and events work; a few server-wide actions are refused. The full list is on the [MySQL page](/products/store/databases/mysql#what-mysql-allows).
 
 ## Included with every database
 

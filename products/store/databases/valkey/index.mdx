@@ -1,0 +1,43 @@
+---
+title: Managed Valkey
+sidebarTitle: Overview
+description: "Managed Valkey on Raff, the open-source Redis-compatible store: cache or queue, JSON documents, high availability, snapshots and upgrades."
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Valkey is the open-source, Redis-compatible in-memory store, for caches, sessions and job queues. A new database runs version 9; version 8 can still be picked at create. Any Redis client works over TLS (`rediss://`).
+
+## Good to know
+
+- **Cache or queue.** Choose at create what happens when memory is full. **Cache** removes the least recently used keys; **Queue or data** keeps every key and refuses new writes.
+- **JSON documents on version 9.** `JSON.SET`, `JSON.GET` and the other JSON commands work without any setup. Version 8 has no JSON commands.
+- **Your queue survives a restart** (BullMQ, Sidekiq, Laravel Horizon), because every write is saved to disk.
+- **Nightly snapshots**, kept 7 to 90 days on paid plans (7 days included) and 3 days on free. A copy made from a snapshot runs the version that wrote it.
+- **High availability** adds a standby with automatic failover (Sentinel).
+- The only user is `raffadmin`.
+
+
+## Guides for this engine
+
+<CardGroup cols={2}>
+  <Card title="Connect to Valkey" icon="plug" href="/products/store/databases/valkey/connect">
+    Address, port and examples.
+  </Card>
+  <Card title="Upgrade Valkey version" icon="arrow-up" href="/products/store/databases/quickstart-guides/upgrade-valkey-version">
+    Move from 8 to 9 in place. There is no way back to 8 in place.
+  </Card>
+</CardGroup>
+
+## Everything else you need
+
+| You want to | Page |
+|---|---|
+| Create it | [Create a database](/products/store/databases/quickstart-guides/create-a-database) |
+| Look at keys and run commands | [Work with data](/products/store/databases/quickstart-guides/work-with-data) |
+| Back up, restore or download a snapshot | [Back up and restore](/products/store/databases/quickstart-guides/back-up-and-restore) |
+| Keep it running when a server fails | [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas) |
+| Change the plan or add storage | [Resize a database](/products/store/databases/quickstart-guides/resize-a-database) |
+| Watch load and slow queries | [Monitor a database](/products/store/databases/quickstart-guides/monitor-a-database) |
+| Check versions and support dates | [Supported versions](/products/store/databases/details/supported-versions) |
+| See plans and prices | [Pricing](/products/store/databases/details/pricing#valkey) |

@@ -1,0 +1,64 @@
+---
+title: Connect to ClickHouse
+description: Connect clickhouse-client, Node.js, Python or a BI tool to a Raff ClickHouse database over HTTPS or native TCP.
+---
+
+<sub>Updated December 17, 2026</sub>
+
+Use HTTPS for drivers, BI tools and dashboards, and native TCP for `clickhouse-client` and bulk inserts.
+
+## Before you start
+
+- A running ClickHouse database with [public access](/products/store/databases/quickstart-guides/turn-on-public-access) on, or a [VPC](/products/store/databases/quickstart-guides/connect-a-vpc) connected.
+- Your password and the CA certificate, both on the database's **Connect** tab. It shows the same examples with your own values filled in.
+
+## Address and port
+
+| Address | From the internet | From your VPC |
+|---|---|---|
+| **HTTPS endpoint** | The database's own port, shown in **Connect** | 8443 |
+| **Native TCP** | The database's second port, shown in **Connect** | 9440 |
+
+From the internet the host is `<database_id>.public.db.raffusercloud.com`; from your VPC it is `<database_id>.db.raffusercloud.com`.
+
+
+In the examples, replace `a1b2c3d4` with your database ID, and the port and `PASSWORD` with yours.
+
+## Examples
+
+<CodeGroup>
+```bash curl
+curl --cacert a1b2c3d4-ca.crt "https://a1b2c3d4.public.db.raffusercloud.com:20104/?database=defaultdb" \
+  -u "raffadmin:PASSWORD" -d "SELECT version()"
+```
+
+```javascript Node.js
+import fs from "fs";
+import { createClient } from "@clickhouse/client";
+
+const client = createClient({
+  url: "https://a1b2c3d4.public.db.raffusercloud.com:20104",
+  username: "raffadmin",
+  password: process.env.CH_PASSWORD,
+  database: "defaultdb",
+  tls: { ca_cert: fs.readFileSync("a1b2c3d4-ca.crt") },
+});
+```
+
+```python Python
+import clickhouse_connect
+
+client = clickhouse_connect.get_client(
+    host="a1b2c3d4.public.db.raffusercloud.com", port=20104, secure=True, ca_cert="a1b2c3d4-ca.crt",
+    username="raffadmin", password="PASSWORD", database="defaultdb",
+)
+```
+</CodeGroup>
+
+## If it does not connect
+
+- **Certificate errors**: Each database signs its own certificate, so a client that checks certificates needs the CA file from the **Connect** tab.
+- **The client hangs or answers with unreadable text**: it uses the wrong port. HTTP clients need the HTTPS port, `clickhouse-client` the native one.
+
+
+More in [Troubleshooting](/products/store/databases/troubleshooting).

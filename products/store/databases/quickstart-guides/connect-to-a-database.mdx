@@ -3,7 +3,7 @@ title: Connect to a database
 description: Find a managed database's connection string, pick the right address and port, and connect from your app or a client.
 ---
 
-<sub>Updated October 13, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 Every database has a connection string ready to copy, plus code for the common clients. Pick where you connect from (the internet or your VPC), copy, and paste it into your app.
 
@@ -40,11 +40,11 @@ Every database has a connection string ready to copy, plus code for the common c
 
 | Engine | Address to use | Public port | Private port |
 |---|---|---|---|
-| **PostgreSQL** | **Transaction pooler** for apps; **Direct connection** for migrations, `LISTEN/NOTIFY` and session settings | 6543 pooled, 5432 direct | 6432 pooled, 5432 direct |
-| **MySQL** | **MySQL endpoint** | The database's own port | 3306 |
-| **Valkey** | **Primary endpoint** (`rediss://`, TLS) | The database's own port | 6379 |
-| **ClickHouse** | **HTTPS endpoint** for HTTP clients; **Native TCP** for `clickhouse-client` | The database's own two ports | 8443 HTTPS, 9440 native |
-| **Kafka** | **Bootstrap servers** (SASL_SSL, SCRAM-SHA-512) | Private only | 9092 |
+| **[PostgreSQL](/products/store/databases/postgresql/connect)** | **Transaction pooler** for apps; **Direct connection** for migrations, `LISTEN/NOTIFY` and session settings | 6543 pooled, 5432 direct | 6432 pooled, 5432 direct |
+| **[MySQL](/products/store/databases/mysql/connect)** | **MySQL endpoint** | The database's own port | 3306 |
+| **[Valkey](/products/store/databases/valkey/connect)** | **Primary endpoint** (`rediss://`, TLS) | The database's own port | 6379 |
+| **[ClickHouse](/products/store/databases/clickhouse/connect)** | **HTTPS endpoint** for HTTP clients; **Native TCP** for `clickhouse-client` | The database's own two ports | 8443 HTTPS, 9440 native |
+| **[Kafka](/products/store/databases/kafka/connect)** | **Bootstrap servers** (SASL_SSL, SCRAM-SHA-512) | Private only | 9092 |
 
 Hostnames:
 
@@ -55,27 +55,25 @@ A PostgreSQL database with read replicas also has a **read address** for read-on
 
 Connections use TLS, and databases created from October 13, 2026 refuse any without it. PostgreSQL on the public ports 5432 and 6543 finds your database by the hostname your client sends over TLS; an old client that does not send it can use the database's own public port, shown in **Access**. See [Networking and security](/products/store/databases/concepts/networking-and-security) and [Connection pooling](/products/store/databases/concepts/connection-pooling).
 
-## Examples
+## Examples for your engine
 
-<CodeGroup>
-```bash psql
-psql "postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:6543/defaultdb?sslmode=require"
-```
-
-```bash mysql
-mysql -h a1b2c3d4.public.db.raffusercloud.com -P 20104 -u raffadmin -p --ssl-mode=REQUIRED defaultdb
-```
-
-```bash valkey-cli
-valkey-cli -u "rediss://raffadmin@a1b2c3d4.public.db.raffusercloud.com:20104" --tls --cacert a1b2c3d4-ca.crt
-```
-
-```bash .env
-DATABASE_URL="postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:6543/defaultdb?sslmode=require"
-```
-</CodeGroup>
-
-The Connect tab fills in your real host, port and password. To verify the server certificate instead of only encrypting, download the CA certificate on the **Connect** tab and use `sslmode=verify-full` (PostgreSQL) or `--cacert` (Valkey).
+<CardGroup cols={3}>
+  <Card title="Connect to PostgreSQL" icon="plug" href="/products/store/databases/postgresql/connect">
+    psql, Node.js, Python, Prisma.
+  </Card>
+  <Card title="Connect to MySQL" icon="plug" href="/products/store/databases/mysql/connect">
+    mysql, Node.js, Python.
+  </Card>
+  <Card title="Connect to Valkey" icon="plug" href="/products/store/databases/valkey/connect">
+    valkey-cli, Node.js, Python.
+  </Card>
+  <Card title="Connect to ClickHouse" icon="plug" href="/products/store/databases/clickhouse/connect">
+    curl, Node.js, Python.
+  </Card>
+  <Card title="Connect to Kafka" icon="plug" href="/products/store/databases/kafka/connect">
+    Python, Node.js, Java, kcat.
+  </Card>
+</CardGroup>
 
 ## From your laptop to a private database
 
