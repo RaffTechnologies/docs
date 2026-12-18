@@ -49,8 +49,7 @@ Issues you may run into with Raff Guardian, and how to resolve them. If your pro
   <Accordion title="Raff Guardian did not make a change, or its button is disabled">
     **What's happening:** something stops the change. The disabled button or the Queue says what. The common reasons:
 
-    - **Watch only**: "Raff Guardian is set to Watch only on this server, so it changes nothing." Choose another mode. See [Set permissions: what it may do](/products/manage/raff-guardian/quickstart-guides/set-permissions).
-    - **The action is Off**: for example "Installing Windows updates is off in Raff Guardian's settings. Turn it on there first."
+    - **Watch only**, or the action is **Off**: Raff Guardian does not make the change by itself. Press its button yourself, or change the setting. See [Set permissions: what it may do](/products/manage/raff-guardian/quickstart-guides/set-permissions).
     - **The action asks you first**: the change waits in the **Queue** for **Approve**. See [Approve or decline a change](/products/manage/raff-guardian/quickstart-guides/approve-or-decline-a-change).
     - **A daily limit**: a service is restarted automatically up to 3 times a day, then Raff Guardian asks; disk space is freed at most once a day per drive.
     - **A core Windows service**: "Windows needs this service, so Raff Guardian does not restart it."
@@ -60,7 +59,7 @@ Issues you may run into with Raff Guardian, and how to resolve them. If your pro
   <Accordion title="Windows updates did not install">
     **Fix:** check, in this order:
 
-    1. **Mode and setting**: on **Watch only**, or with **Install Windows updates on your schedule** on **Off**, Raff Guardian only reports updates. On **Asks you first**, the install waits in the **Queue**.
+    1. **Mode and setting**: on **Watch only**, or with **Install Windows updates on your schedule** on **Off**, Raff Guardian only reports updates; **Install and Restart Now** still installs them. On **Asks you first**, the install waits in the **Queue**.
     2. **The window**: on **Updates and backups**, **Schedule** shows the days, time zone and the next run. Raff Guardian starts within an hour of the start time, and not within 20 hours of the last install.
     3. **The snapshot**: Activity may say "Not installed today: Raff Guardian could not take a snapshot first." Nothing installs without protection. Check the server's **Snapshots** tab and storage, then use **Install and Restart Now**.
     4. **Held back**: updates with a known issue wait under **Held back for a known issue** until their fix is installed. Driver updates are left to you.
@@ -110,9 +109,9 @@ Issues you may run into with Raff Guardian, and how to resolve them. If your pro
     **Fix:** try again in a minute.
   </Accordion>
   <Accordion title="A question does not answer">
-    **What's happening:** "Your server did not answer within 2 minutes. It may be busy or restarting." Or the card says questions are off, or that Raff Guardian has not heard from the server.
+    **What's happening:** "Your server did not answer within 2 minutes. It may be busy or restarting." Or the card says that Raff Guardian has not heard from the server.
 
-    **Fix:** try again once the server is reporting. If the card says "Questions are off for this server.", click **Turn on in Settings**. Each server takes up to 10 questions a minute.
+    **Fix:** try again once the server is reporting. Each server takes up to 10 questions a minute.
   </Accordion>
 </AccordionGroup>
 

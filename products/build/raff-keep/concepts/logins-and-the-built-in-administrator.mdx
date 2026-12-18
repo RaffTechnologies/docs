@@ -1,12 +1,12 @@
 ---
 title: Logins and the built-in Administrator
 sidebarTitle: Logins and the Administrator
-description: Why a Raff Keep server gives you your own admin login for Remote Desktop, keeps the built-in Administrator for the VNC console, and how the lockout and attack blocking protect them.
+description: Why a Raff Keep server gives you your own login for Remote Desktop, keeps the built-in Administrator for the VNC console, and how the lockout and attack blocking protect them.
 ---
 
 <sub>Updated December 17, 2026</sub>
 
-A Raff Keep server signs you in with logins it created for you, not with Windows' built-in Administrator. Bots try the name Administrator on open Remote Desktop all day, so Raff Keep turns it off for Remote Desktop and gives you an admin login with a name nobody can guess. The built-in Administrator stays as your way back in, through the VNC console.
+A Raff Keep server signs you in with a login it created for you, not with Windows' built-in Administrator. Bots try the name Administrator on open Remote Desktop all day, so Raff Keep turns it off for Remote Desktop and gives you your own administrator login with a name nobody can guess. The built-in Administrator stays as your way back in, through the VNC console.
 
 ## How it works
 
@@ -14,11 +14,19 @@ A Raff Keep server signs you in with logins it created for you, not with Windows
 
 | Login | Name | Member of | Signs in |
 |---|---|---|---|
-| **Admin login** | `admin-` plus 3 random characters, such as `admin-k7q` | Administrators, Remote Desktop Users | Remote Desktop, SSH with a key, Web Deploy; SQL Server Express on an ASP.NET server |
-| **Trader login** (MetaTrader) | `trader-` plus 3 random characters, such as `trader-m2p` | Users, Remote Desktop Users | Remote Desktop; runs the terminals |
+| **Admin login** (ASP.NET) | `admin-` plus 3 random characters, such as `admin-k7q` | Administrators, Remote Desktop Users | Remote Desktop, SSH with a key, Web Deploy, SQL Server Express |
+| **Trader login** (MetaTrader) | `trader-` plus 3 random characters, such as `trader-m2p` | Administrators, Remote Desktop Users | Remote Desktop, SSH with a key; runs the terminals |
 | **Built-in Administrator** | `Administrator` | Administrators | VNC console only |
 
 Raff Keep makes a 20-character password for each login it creates, never expiring and never forced to change. The passwords are shown once on the server's page; see [Get your logins and passwords](/products/build/raff-keep/quickstart-guides/get-your-logins).
+
+### Windows asks before a program gets administrator rights
+
+Your login is an administrator, but its programs run without administrator rights. Windows asks **Yes** or **No** before a program gets them, so a trading robot does not get them by itself.
+
+### Older MetaTrader servers have two logins
+
+An older MetaTrader server has an admin login (`admin-`) and a trader login that is not an administrator. Both keep working as before. To give the trader login administrator rights too, see [Make a user an administrator](/products/manage/raff-guardian/quickstart-guides/reset-passwords-and-manage-windows-users#make-a-user-an-administrator).
 
 ### The built-in Administrator
 
@@ -35,12 +43,12 @@ If the install fails after this change, Raff Keep puts the built-in Administrato
 
 ### Administrator rights over the network
 
-Windows gives an administrator other than the built-in Administrator a limited token when it signs in over the network. So PowerShell remoting and admin shares such as `\\server\c$` answer "Access is denied" for your admin login. Raff keeps this Windows default. Use Remote Desktop with **Run as administrator**, or SSH with one of your account's SSH keys as your admin login, which gets full administrator rights. SSH takes keys only; passwords are off.
+Windows gives an administrator other than the built-in Administrator a limited token when it signs in over the network. So PowerShell remoting and admin shares such as `\\server\c$` answer "Access is denied" for your login. Raff keeps this Windows default. Use Remote Desktop with **Run as administrator**, or SSH with one of your account's SSH keys, which gets full administrator rights. SSH takes keys only; passwords are off.
 
 ## When to use which
 
-- **Every day**: your admin login over Remote Desktop, or the trader login on a MetaTrader server.
-- **Lost your admin login's password**: with Raff Guardian, **Users**, **New Password**. Without it, sign in as the built-in Administrator in the VNC console and set a new password in Windows.
+- **Every day**: your own login over Remote Desktop.
+- **Lost your login's password**: with Raff Guardian, **Users**, **New Password**. Without it, sign in as the built-in Administrator in the VNC console and set a new password in Windows.
 - **Lost the built-in Administrator's password**: **Reset password** on the server's page in **Compute**. Raff emails the new password to the account's billing email address and restarts the server.
 
 ## Trade-offs and limits

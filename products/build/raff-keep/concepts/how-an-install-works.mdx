@@ -4,7 +4,7 @@ sidebarTitle: How an install works
 description: What Raff does between your payment and an installed Raff Keep server, including the Raff Guardian step, restarts and the final check.
 ---
 
-<sub>Updated October 15, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 A Raff Keep install turns your setup answers into a working server with no person involved. Raff prices the answers, creates the server, runs the stack's install steps on it, installs [Raff Guardian](/products/manage/raff-guardian/index) if you chose it, checks the result and hands over the logins. Every step is reported to the server's page as it runs.
 
@@ -24,9 +24,9 @@ You pay at checkout. Raff then creates the server in US East with the size you c
 
 On its first start the server downloads the stack's install script from Raff and checks that it is exactly the version Raff published. If the check fails, nothing runs. The script then runs its steps one by one and reports each one, with a line that says what it did.
 
-Both stacks first set up Remote Desktop access (network level authentication, the account lockout and the addresses you allowed) and create your own admin login. Then each stack installs its application:
+Both stacks first set up Remote Desktop access (network level authentication, the account lockout and the addresses you allowed) and create your own login, the server's administrator. On a MetaTrader server this is the trader login. Then each stack installs its application:
 
-- **MetaTrader**: a trader login, MetaTrader from MetaQuotes (its signature checked) into one folder per terminal, a task that starts every terminal when the trader login signs in, and auto sign-in after a restart.
+- **MetaTrader**: MetaTrader from MetaQuotes (its signature checked) into one folder per terminal, a task that starts every terminal when the trader login signs in, and auto sign-in after a restart.
 - **ASP.NET**: IIS, the .NET 10 hosting bundle, Web Deploy, the sites with their application pools, free certificates for the domains you gave and SQL Server Express if you chose it. Microsoft's installers are checked for Microsoft's signature before they run.
 
 Some steps need a restart. The server restarts, and the install continues where it stopped.
@@ -37,7 +37,7 @@ Near the end, the install installs Raff Guardian, which then looks after the ser
 
 ### 5. The built-in Administrator and the final check
 
-The last change keeps the built-in Administrator off Remote Desktop and network sign-in, so your admin login is the way in. A final step then checks the result: on a MetaTrader server, that every terminal is in place and, with auto start on, runs as the trader login after the restart, and that the trader login cannot read Raff's setup data; on an ASP.NET server, that IIS answers, .NET 10 and Web Deploy work, the sites and their domains are set up, SQL Server Express runs when chosen and your admin login signs in to Web Deploy.
+The last change keeps the built-in Administrator off Remote Desktop and network sign-in, so your own login is the way in. A final step then checks the result: on a MetaTrader server, that every terminal is in place and, with auto start on, runs as the trader login after the restart, and that programs without administrator rights cannot read Raff's setup data; on an ASP.NET server, that IIS answers, .NET 10 and Web Deploy work, the sites and their domains are set up, SQL Server Express runs when chosen and your admin login signs in to Web Deploy.
 
 If anything after this change fails, the install puts the built-in Administrator back on Remote Desktop.
 

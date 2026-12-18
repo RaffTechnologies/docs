@@ -4,7 +4,7 @@ sidebarTitle: Features & limits
 description: What the MetaTrader and ASP.NET stacks of Raff Keep install, the logins and security every server gets, the region and every limit in one place.
 ---
 
-<sub>Updated November 20, 2026</sub>
+<sub>Updated December 17, 2026</sub>
 
 The facts about Raff Keep in one place.
 
@@ -16,7 +16,7 @@ The facts about Raff Keep in one place.
 | Region | US East |
 | Sizes | 2 vCPU · 4 GB up to 16 vCPU · 32 GB, NVMe storage. See [Pricing](/products/build/raff-keep/details/pricing) |
 | Billing | Monthly, yearly or 24 months, paid at checkout. Not available to pay-as-you-go accounts |
-| Logins | Your admin login (`admin-` plus 3 characters), shown once. The built-in Administrator signs in only in the VNC console |
+| Logins | Your own login, the server's administrator, shown once: `trader-` plus 3 characters on a MetaTrader server, `admin-` plus 3 characters on an ASP.NET server. The built-in Administrator signs in only in the VNC console |
 | Remote Desktop | Network level authentication; from any address or only the addresses you choose (up to 20 IPv4 addresses or ranges) |
 | Account lockout | 10 wrong passwords lock an account for 15 minutes. [Raff Guardian](/products/manage/raff-guardian/index) takes this over while it blocks attackers |
 | SSH | Keys only, where SSH runs |
@@ -33,11 +33,12 @@ The facts about Raff Keep in one place.
 | Terminals | 1 to 16 | With both platforms, at most 8 of each |
 | Terminals per size | 4 from 2 vCPU · 4 GB, 8 from 4 vCPU · 8 GB, 16 from 8 vCPU · 16 GB | Add more later with **Add terminal**, up to the size's limit |
 | Folders | `C:\MT5\1`, `C:\MT5\2` and on; `C:\MT4\1` and on | Each terminal runs in portable mode in its own folder |
-| Trader login | `trader-` plus 3 characters | The terminals run as this login; only it, SYSTEM and administrators can use their folders |
+| Trader login | `trader-` plus 3 characters | The server's administrator, and the login the terminals run as. Only it, SYSTEM and administrators can use their folders. [Older servers have two logins](/products/build/raff-keep/concepts/logins-and-the-built-in-administrator#older-metatrader-servers-have-two-logins) |
 | Start | When the trader login signs in | A shortcut per terminal on the desktop |
 | After a restart | With **Start the terminals after a restart** on: the trader login signs in by itself, every terminal starts and the screen locks | Its password is kept in Windows' protected store |
 | Always on | Sleep and screen saver off; Remote Desktop sessions kept when you disconnect | |
-| Updates | Each terminal downloads its updates from MetaQuotes by itself | It installs one at its next start, which needs a Windows administrator; the trader login is not one. To finish it, sign in as an administrator and start MetaTrader once |
+| Updates | MetaTrader 5 downloads its updates from MetaQuotes and installs them when a terminal starts, without asking for an administrator | On an older server, **Restart** on the terminal's page sets this up. Raff Guardian also does it by itself, except on **Watch only**. MetaTrader 4 may ask for an administrator |
+| Text | Stays sharp when you connect from another screen size | Close the terminal and open it again once for the size to fit. On an older server, **Restart** on the terminal's page sets this up too |
 | Time zone | Your choice on the setup page | |
 | Remote Desktop use | For one person who sets up and checks the terminals | A team working in the desktop every day needs Remote Desktop user licences: ask support |
 

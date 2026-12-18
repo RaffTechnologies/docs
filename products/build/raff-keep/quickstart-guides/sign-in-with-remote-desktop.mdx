@@ -1,20 +1,22 @@
 ---
 title: Sign in to a Raff Keep server
 sidebarTitle: Connect with Remote Desktop
-description: Connect to a Raff Keep server with Remote Desktop as your admin login or the trader login, in your Remote Desktop app or in the browser, and reach the VNC console when you need the built-in Administrator.
+description: Connect to a Raff Keep server with Remote Desktop as your own login, in your Remote Desktop app or in the browser, and reach the VNC console when you need the built-in Administrator.
 ---
 
 <sub>Updated December 17, 2026</sub>
 
-You sign in to a Raff Keep server over Remote Desktop with the logins Raff Keep created for you. The built-in Administrator cannot sign in over Remote Desktop: it signs in only in the VNC console, the server's own screen in the dashboard.
+You sign in to a Raff Keep server over Remote Desktop with the login Raff Keep created for you. The built-in Administrator cannot sign in over Remote Desktop: it signs in only in the VNC console, the server's own screen in the dashboard.
 
 ## Which login to use
 
 | Login | Signs in | Use it for |
 |---|---|---|
-| **Admin login** (`admin-` plus 3 characters) | Remote Desktop, in your app or the browser | Installing software and changing Windows settings. It is an administrator. |
-| **Trader login** (`trader-` plus 3 characters, MetaTrader only) | Remote Desktop | Seeing and using your terminals. They run as this login. |
-| **Built-in Administrator** | VNC console only | Your way back in if you lose your admin login. Its password is the one you chose at setup. |
+| **Trader login** (`trader-` plus 3 characters, MetaTrader) | Remote Desktop, in your app or the browser | Everything: your terminals, which run as this login, installing software and changing Windows settings. It is an administrator. |
+| **Admin login** (`admin-` plus 3 characters, ASP.NET) | Remote Desktop, in your app or the browser | Installing software and changing Windows settings. It is an administrator. |
+| **Built-in Administrator** | VNC console only | Your way back in if you lose your own login. Its password is the one you chose at setup. |
+
+[Older MetaTrader servers have two logins](/products/build/raff-keep/concepts/logins-and-the-built-in-administrator#older-metatrader-servers-have-two-logins): use the trader login for your terminals and the admin login for the rest.
 
 ## Before you start
 
@@ -28,8 +30,7 @@ You sign in to a Raff Keep server over Remote Desktop with the logins Raff Keep 
   <Step title="Open Connect">
     Open the server's page under **Keep** and click **Connect**. The menu offers:
 
-    - **Download Remote Desktop file**: a file for your admin login.
-    - **Remote Desktop file for the trader** (MetaTrader): a file for the trader login.
+    - **Download Remote Desktop file**: a file for the login named above it. A server with two logins has one for each.
     - **Open Remote Desktop in the browser**: Remote Desktop in a new tab, no app needed.
     - **Open VNC console**: the server's own screen.
     - **Copy address**: the server's address with the Remote Desktop port, such as `203.0.113.10:3389`.
@@ -41,7 +42,7 @@ You sign in to a Raff Keep server over Remote Desktop with the logins Raff Keep 
     </Frame>
   </Step>
   <Step title="Sign in">
-    Open the downloaded file in your Remote Desktop app, or use the browser. Enter the login's password. In the browser the sign-in fills in your admin login and says "Raff Keep server: sign in as admin-k7q, or as trader-m2p to see your terminals. The built-in Administrator signs in only in the VNC console."
+    Open the downloaded file in your Remote Desktop app, or use the browser. Enter the login's password. In the browser the sign-in fills in your login and says, for example, "Raff Keep server: your login is trader-m2p. The built-in Administrator signs in only in the VNC console."
   </Step>
   <Step title="Leave without stopping anything">
     On a MetaTrader server, close the Remote Desktop window to leave: your terminals keep running. **Sign out** closes them.
@@ -54,8 +55,8 @@ You see the Windows desktop. On a MetaTrader server signed in as the trader logi
 
 ## Work as an administrator
 
-- Your admin login is an administrator, but programs that change Windows ask you to confirm. If a tool says access is denied, right-click it and choose **Run as administrator**.
-- PowerShell remoting (`Enter-PSSession`, `Invoke-Command`) and admin shares such as `\\server\c$` answer "Access is denied" for your admin login. Windows gives an administrator other than the built-in Administrator a limited token over the network, and Raff keeps that default. Sign in over Remote Desktop and use **Run as administrator**, or use SSH with one of your account's SSH keys as your admin login.
+- Your login is an administrator, but Windows asks you before a program gets administrator rights. If a tool says access is denied, right-click it, choose **Run as administrator** and answer **Yes**.
+- PowerShell remoting (`Enter-PSSession`, `Invoke-Command`) and admin shares such as `\\server\c$` answer "Access is denied" for your login. Windows gives an administrator other than the built-in Administrator a limited token over the network, and Raff keeps that default. Sign in over Remote Desktop and use **Run as administrator**, or use SSH with one of your account's SSH keys.
 - Where SSH runs on a Raff Keep server, it takes keys only; passwords are off.
 
 ## Use the VNC console

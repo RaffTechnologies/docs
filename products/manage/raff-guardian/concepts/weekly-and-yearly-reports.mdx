@@ -1,0 +1,80 @@
+---
+title: "Raff Guardian reports: your week and your year"
+sidebarTitle: Weekly and yearly reports
+description: What the Raff Guardian weekly summary and yearly report count, when they arrive, who gets them, and how to stop them.
+---
+
+<sub>Updated November 19, 2026</sub>
+
+Raff Guardian works quietly on your servers. Its reports show that work: once a week a short summary, once a year a look back at the whole year. Both are on the **Raff Guardian summaries** page in the dashboard (open it with **See Last Report** on any server's **Activity** tab), and both can come by email.
+
+## How it works
+
+### The week
+
+A week runs from Monday 00:00 to the next Monday 00:00 in UTC. After it ends, Raff Guardian builds it once and keeps it, so the email, the page and each server's **Activity** tab always show the same numbers.
+
+A week shows:
+
+- One sentence about the week, and what still needs you.
+- Three numbers: attacks blocked, updates installed, and uptime.
+- **Needs you**: up to three things to do, each with a link to the server.
+- **What Raff Guardian did**: one line per kind of work, and anything that did not go to plan.
+- **Your servers**: one line per server.
+- **Your servers at work this week**: three numbers about your servers' week and one sentence.
+
+### The year
+
+On 31 December Raff Guardian sends a New Year card: a happy new year from Raff, and a look back at the year that is ending. There is nothing to do in it. It counts from 1 January up to 30 December in UTC, and shows your servers together.
+
+The card shows:
+
+- The new year and a greeting, then the look back, for example "Your 2026 with Raff Guardian".
+- Your title of the year, picked from how your servers worked, with one line saying why.
+- Three numbers about your servers' work: the hours they were on duty, the processor work they did, and their uptime, each with one line in plain words.
+- A graph of the year, month by month, with your busiest month named.
+- **What Raff Guardian took care of**, ending with one line about the password guessers it kept out.
+- **Your servers at work**: up to three more numbers and one sentence. A number is never shown twice.
+
+Processor and data use are counted from what Raff Guardian already measures on your servers. A month before that measuring began stays empty on the graph, and the card says from which day it was counted.
+
+When your account started during the year, the card looks back at your first months ("Your first 3 months with Raff Guardian"). A server deleted during the year still counts. An account that started fewer than 14 days before 31 December gets no card that year.
+
+### How the numbers are counted
+
+- **Attacks blocked** in a week are the addresses Raff Guardian blocked for guessing passwords. In a year each address counts once a day, so an address blocked on two days counts twice.
+- **Uptime** is your server's own run time. A restart you asked for, or one Raff Guardian made to finish updates in your update window, is planned and does not count against it. Uptime is never rounded up to 100%. When the run time could not be read for some days, the report says on how many days it was measured.
+- Every number comes from what Raff Guardian recorded. A number it could not count is left out, never estimated. When Raff Guardian could not hear from a server for a while, one line at the end says how long, and whose side the problem was on.
+
+### Emails
+
+- The **weekly summary** arrives on Monday afternoon (UTC).
+- The **yearly report** arrives on 31 December in the afternoon (UTC). The weekly summary goes on as usual.
+- They go to the account's owners and admins and to the members of each server's project. Each person sees only the servers of the projects they belong to.
+- They are sent by Raff and are about your own servers. They never offer other products.
+
+## Stop the emails
+
+Each report can be stopped on its own:
+
+- **For yourself**: press **Stop these emails** at the end of any report email, or turn off **Raff Guardian weekly summary** or **Raff Guardian yearly report** in Settings, Notifications.
+- **For everyone in the account**: an owner or admin turns off **Send the weekly summary to this account's people** or **Send the yearly report to this account's people** on the Raff Guardian summaries page.
+- **For one server**: turn off **Weekly report** under **Reports** on the server's **Settings** tab.
+
+The page keeps showing every week and every year either way.
+
+## Trade-offs / limits
+
+- A year's report covers the servers that had Raff Guardian during that year; there is no report for a server before Raff Guardian was installed on it.
+- The reports keep counts, server names and links. They hold no command, file path, password or person's name. An IP address appears only when a blocked address had signed in before it was blocked, because you need to act on it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Activity" icon="lightbulb" href="/products/manage/raff-guardian/concepts/activity">
+    Every action behind the numbers, one record per server.
+  </Card>
+  <Card title="Privacy and data" icon="lightbulb" href="/products/manage/raff-guardian/concepts/privacy-and-data">
+    What Raff Guardian reads on your servers and what it keeps.
+  </Card>
+</CardGroup>

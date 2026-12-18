@@ -57,7 +57,7 @@ Issues you may run into with Raff Keep, and how to resolve them. If your problem
   <Accordion title="I cannot sign in over Remote Desktop">
     **Fix:** check each of these.
 
-    1. **The login.** Sign in as your admin login (`admin-...`) or, on a MetaTrader server, the trader login (`trader-...`). The built-in Administrator cannot sign in over Remote Desktop. In the browser the console says "This server does not let the built-in Administrator sign in over Remote Desktop." and offers **Use VNC console instead**.
+    1. **The login.** Sign in as the login Raff Keep made for you: `trader-...` on a MetaTrader server, `admin-...` on an ASP.NET server. The built-in Administrator cannot sign in over Remote Desktop. In the browser the console says "This server does not let the built-in Administrator sign in over Remote Desktop." and offers **Use VNC console instead**.
     2. **Your address.** The **Settings** tab, under **Raff Keep**, shows who can reach Remote Desktop. If your address changed, open the **Security** tab and change it under **Who Can Connect**, or use **Open Remote Desktop in the browser**.
     3. **A blocked address.** After 8 wrong passwords from one address in 15 minutes, [Raff Guardian](/products/manage/raff-guardian/index) blocks it for 1 day, and longer when it comes back. The **Security** tab lists it under **Attackers Blocked**, or in **Show All**: click **Unblock**.
     4. **A locked account.** 10 wrong passwords lock an account for 15 minutes when Raff Guardian does not block attackers. Wait, or use **Unlock** in the account's **...** menu on the **Users** tab.
@@ -72,12 +72,17 @@ Issues you may run into with Raff Keep, and how to resolve them. If your problem
   <Accordion title="&quot;Access is denied&quot; with PowerShell remoting or \\server\c$">
     **What's happening:** Windows gives an administrator other than the built-in Administrator a limited token over the network. Raff keeps this Windows default.
 
-    **Fix:** sign in over Remote Desktop and use **Run as administrator**, or use SSH with one of your account's SSH keys as your admin login.
+    **Fix:** sign in over Remote Desktop and use **Run as administrator**, or use SSH with one of your account's SSH keys.
   </Accordion>
   <Accordion title="A program says access is denied">
-    **What's happening:** your admin login runs programs without administrator rights until you confirm.
+    **What's happening:** Windows runs programs without administrator rights until you confirm.
 
-    **Fix:** right-click the program and choose **Run as administrator**.
+    **Fix:** right-click the program, choose **Run as administrator** and answer **Yes**.
+  </Accordion>
+  <Accordion title="The trader login cannot restart Windows or install programs">
+    **What's happening:** on an older MetaTrader server the trader login is not an administrator.
+
+    **Fix:** [make it an administrator](/products/manage/raff-guardian/quickstart-guides/reset-passwords-and-manage-windows-users#make-a-user-an-administrator). To restart the server only, use **Restart** in the dashboard: it works in every mode.
   </Accordion>
 </AccordionGroup>
 
@@ -92,7 +97,12 @@ Issues you may run into with Raff Keep, and how to resolve them. If your problem
     2. With auto start on, a restart also starts them: the trader login signs in by itself.
     3. If Raff Guardian warns that the trader login will not sign in by itself, follow the warning's fix. A **New Password** for the trader login on the **Users** tab sets auto sign-in up again.
     4. Click **Check Terminals** on the **MetaTrader 5** tab for a fresh reading.
-    5. **Stopped for an update** means MetaTrader waits to install an update: it asks for a Windows administrator and does not start. Sign in as an administrator, start MetaTrader once from its folder and close it when it has updated, then sign in as the trader login.
+    5. **Stopped for an update** means MetaTrader closed to install an update. Open the terminal's page and click **Start**: it installs the update and runs again. If the page says the update needs an administrator, do what it says there.
+  </Accordion>
+  <Accordion title="MetaTrader's text is blurry">
+    **What's happening:** the terminal was set up before Raff Keep kept its text sharp on every screen size.
+
+    **Fix:** when no trade is open, open the terminal's page on the **MetaTrader 5** tab and click **Restart**. If the text is sharp but the wrong size after you connect from another screen, close the terminal and open it again.
   </Accordion>
   <Accordion title="A terminal lost its broker">
     **What's happening:** on the **MetaTrader 5** tab, the terminal's broker reads **Lost**.

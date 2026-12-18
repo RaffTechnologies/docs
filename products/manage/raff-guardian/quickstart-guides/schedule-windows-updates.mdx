@@ -10,7 +10,7 @@ Raff Guardian installs Windows updates in a window you choose: the days, the sta
 
 ## Before you start
 
-- Raff Guardian on the server, in **Raff manages everything** or **Ask me before changes**. On **Watch only** it reports updates and installs nothing.
+- Raff Guardian on the server, in **Raff manages everything** or **Ask me before changes**. On **Watch only** it installs nothing by itself, and **Install and Restart Now** still works.
 - Permission to work inside the server through Raff Guardian (`vm.guardian`, part of the **Project Admin** and **Operator** roles). Other members see the settings greyed with "Needs vm.guardian".
 
 ## Set the window
@@ -28,7 +28,7 @@ Raff Guardian installs Windows updates in a window you choose: the days, the sta
 
     - **By itself**: on the days you choose, Raff Guardian starts installing the waiting updates within an hour of the start time.
     - **Asks you first**: "At these times Raff Guardian asks you instead of installing." The proposal waits in the **Queue**.
-    - **Off**: Raff Guardian does not install updates on this server and only reports them.
+    - **Off**: Raff Guardian does not install updates by itself and only reports them.
   </Step>
   <Step title="Pick the days, time and time zone">
     - **Days**: **Every day**, **Weekdays**, or any of Mon to Sun. At least one day stays selected.

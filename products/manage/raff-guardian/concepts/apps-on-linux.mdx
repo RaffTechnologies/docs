@@ -1,0 +1,93 @@
+---
+title: "Your apps on a Linux server: checks, restarts and notifications"
+sidebarTitle: Your apps on Linux
+description: How Raff Guardian checks that the apps on a Linux server answer, on the server and from the internet, when it restarts one by itself, and which warnings reach you by email.
+noindex: true
+---
+
+<sub>Updated November 19, 2026</sub>
+
+{/*
+  Not in the navigation yet: Raff Guardian for Linux is not offered to customers (features-and-limits says "Not supported
+  yet"). Add it under Concepts in docs.json with the Linux release. Source: tasks/guardian-linux-app-care.md 3, 3A, 3B, 3C.
+  CHECKER_ADDRESS: replace with prod's GUARDIAN_CHECKER_ADDRESSES (guardian-service's real outgoing address) before publishing.
+*/}
+
+On a Linux server, Raff Guardian finds your apps by itself: your websites, your services, your Docker containers and Compose projects, and programs you started by hand. They are listed under **Apps** on the Guardian tab, one line per app. Raff Guardian never changes how you deploy: it follows what you change on the server.
+
+## How it works
+
+### Checked on the server
+
+Every 5 minutes Raff Guardian asks each of your apps on the server itself whether it answers: one request for the home page of a website, the greeting of a database, a connection to any other port. It never signs in, never follows a redirect and never changes anything.
+
+An app that does not answer three times in a row shows **Not answering**. An app you stopped yourself shows **Stopped** and never raises a warning.
+
+### Checked from outside
+
+Every 5 minutes Raff also asks each of your apps that the internet can reach once from outside, the way a visitor would. Raff checks only your own apps, on servers with Raff Guardian, at the server's own address. It sends one request for the home page of a website and only connects to any other port. It never signs in, never follows a redirect to another address and never reads more than the start of the answer.
+
+The check comes from one fixed address: **CHECKER_ADDRESS**. Its requests name themselves `Raff-Guardian-Check` in your web server's log. Raff Guardian's own blocking never blocks this address.
+
+Each app's details say **Reachable from the internet: yes**, **yes, but slow**, **no**, or **not checked** with the reason, and when Raff last checked it. After a failed try Raff says it is checking again and tries once more a minute later. Raff asks each port once: apps that share a port, such as nginx and its website, show the answer of that one check. Raff checks only servers whose Raff Guardian has confirmed it knows the checker's address.
+
+An app that answers on the server but that Raff cannot reach from outside three times in a row raises a warning that names the usual causes: a firewall rule on the server, Raff's cloud firewall, the port open only to some addresses, or the app listening only on its local address. A website that takes the connection but does not answer within 5 seconds shows as slow, without a warning. The warning never leads to closing or blocking anything. Press **Check again** after a fix, and Raff checks within 2 minutes; when the server's report of that port changes, Raff checks again by itself. Raff never checks one app more than about once a minute.
+
+Your choices always win:
+
+- A port you close, or open only to some addresses, is not checked from outside, and an open warning about it closes by itself. So does one for an app you stop.
+- If you block the checker's address, Raff keeps your block, turns the check from outside off for that server and says why.
+- A website behind Cloudflare or another proxy is checked only at the server's own address, never through the proxy. Raff never connects to the address your website's name points at; it only looks the name up and says where it points.
+- Turn the check off for one app in its **…** menu, or for the server with the row **Check your apps from outside** in **Settings**.
+
+### Restart by itself
+
+The row **Restart an app that stops answering** in **Settings** decides what happens next:
+
+| Row | What Raff Guardian does |
+|---|---|
+| **By itself** (the default under **Raff manages everything**) | Restarts the part that stopped answering, then checks at once that it answers again |
+| **Asks you first** (the default under **Ask me before changes**) | Asks you first in the **Queue** |
+| **Off**, or the server on **Watch only** | Warns only |
+
+Each app also has its own switch in its **…** menu: **Restart it when it stops answering**. It is on for a website, a service and a container. It is off for an app that holds a database or a cache, because a restart can lose what a cache holds in memory or interrupt a database that is recovering. You can turn it on.
+
+Raff Guardian restarts the deepest part that does not answer. When a website answers with an error because the app behind it hangs, it restarts that app, not the web server. It restarts nginx or Apache only when the web server itself does not answer, and only after the web server's own settings test passes.
+
+Raff Guardian never:
+
+- starts an app you stopped, or turns start at boot on;
+- restarts a part within 15 minutes of it starting, stopping, restarting or its settings changing;
+- restarts a program you started by hand, a part several websites share, or anything the server or Raff Guardian needs to run. For these apps the switch shows as unavailable, with the reason;
+- restarts a web server whose settings do not load: it tells you to fix the settings first;
+- restarts one app more than 3 times in a day. After the third, it warns you and leaves the app to you until the next day.
+
+Every restart shows in **Activity**, for example: "Raff Guardian restarted the service shop-api because your website shop.example.com stopped answering. It answers again."
+
+### Notifications
+
+Each warning about your apps has its own switch under **Settings**, **Notifications**, **Servers**. The choice is each team member's own.
+
+| Warning | By default |
+|---|---|
+| An app stops answering | Email and bell |
+| An app cannot be reached from the internet | Email and bell |
+| An app keeps restarting | Email and bell |
+| Raff Guardian stopped restarting an app | Email and bell |
+| A website's certificate ends (14 days and 3 days before, and when it has ended) | Email and bell |
+| Raff Guardian restarted an app | Bell only |
+| An app is fine again | Bell only |
+
+Several apps of one server in the same minute come in one email. To hear nothing about one app, choose **Do not tell me about this app** in its **…** menu. Its warnings still show on the page.
+
+## What leaves the server
+
+Only each app's state: running, answers or not, and how often it restarted. Never a page, a header, a password, an environment variable or a command line.
+
+From the check from outside Raff keeps only whether the app could be reached, the kind of answer (such as "a page" or "an error"), the time, why a try failed, the end date of the certificate it was shown, and where a website's name points. Never the page, its headers or its cookies.
+
+## Related
+
+- [Modes and permissions](/products/manage/raff-guardian/concepts/modes-and-permissions)
+- [Findings](/products/manage/raff-guardian/concepts/findings)
+- [Activity](/products/manage/raff-guardian/concepts/activity)

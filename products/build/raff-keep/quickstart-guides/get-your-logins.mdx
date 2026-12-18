@@ -6,7 +6,7 @@ description: Show the logins Raff Keep created for your server once, save them, 
 
 <sub>Updated December 17, 2026</sub>
 
-Raff Keep creates the logins you use on the server: your own admin login on every server, and a trader login that runs the terminals on a MetaTrader server. Their passwords are shown once, in the dashboard, to one person. Raff keeps an encrypted copy only until you have seen them, then deletes it.
+Raff Keep creates your own login for the server. On a MetaTrader server it also runs the terminals. Its password is shown once, in the dashboard, to one person. Raff keeps an encrypted copy only until you have seen it, then deletes it.
 
 ## Before you start
 
@@ -27,13 +27,13 @@ Raff Keep creates the logins you use on the server: your own admin login on ever
     |---|---|
     | **Web address** | ASP.NET: site 1 on the server's address |
     | **Publish with Web Deploy** | ASP.NET, when you listed addresses for publishing at setup |
-    | **Admin login (Remote Desktop)** and **Password** | Every server: `admin-` plus 3 characters, such as `admin-k7q` |
-    | **Trader login (runs your terminals)** and **Password** | MetaTrader: `trader-` plus 3 characters, such as `trader-m2p` |
+    | **Admin login (Remote Desktop)** and **Password** | ASP.NET: `admin-` plus 3 characters, such as `admin-k7q` |
+    | **Your login (Remote Desktop)** and **Password** | MetaTrader: `trader-` plus 3 characters, such as `trader-m2p` |
 
     Under the rows: "The built-in Administrator signs in only in the VNC console, with the password you chose when you created the server."
 
     <Frame>
-      ![TODO: Logins box with the admin and trader logins and I saved them](/images/products/build/raff-keep/logins-01-shown.png)
+      ![TODO: Logins box with your login and I saved them](/images/products/build/raff-keep/logins-01-shown.png)
     </Frame>
   </Step>
   <Step title="Save them, then click I saved them">
@@ -55,7 +55,7 @@ The box closes once the 10 minutes end or you click **I saved them**. The **User
 
 **With Raff Guardian** (every choice except **Install only**):
 
-1. Open the **Users** tab. Your logins read "your admin login (Raff Keep)" and "Trader login (runs your terminals)".
+1. Open the **Users** tab. On a MetaTrader server your login reads "Your login (runs your terminals)", on an ASP.NET server "your admin login (Raff Keep)". An older MetaTrader server lists two logins.
 2. Click **New Password** on the login and confirm **Set a new password**. If your account asks for a two-step code, enter it.
 3. The new password is shown once, only to you, in this browser. Copy it and click **I saved it**.
 
@@ -63,7 +63,7 @@ The old password stops working at once, with no restart. On a MetaTrader server,
 
 **With Install only**: there is no [Raff Guardian](/products/manage/raff-guardian/index) to set a password. Sign in as the built-in Administrator in the VNC console and set a new password for the login in Windows.
 
-**The built-in Administrator**: open the server in **Compute** and use **Reset password** ("New password for the built-in Administrator (VNC console)"). Raff generates a new password, emails it to the account's billing email address and restarts the server. Your admin login keeps its password.
+**The built-in Administrator**: open the server in **Compute** and use **Reset password** ("New password for the built-in Administrator (VNC console)"). Raff generates a new password, emails it to the account's billing email address and restarts the server. Your own login keeps its password.
 
 ## Next steps
 
@@ -72,6 +72,6 @@ The old password stops working at once, with no restart. On a MetaTrader server,
     Which login to use and where.
   </Card>
   <Card title="Logins and the Administrator" icon="lightbulb" href="/products/build/raff-keep/concepts/logins-and-the-built-in-administrator">
-    Why Remote Desktop uses your own admin login.
+    Why Remote Desktop uses your own login.
   </Card>
 </CardGroup>

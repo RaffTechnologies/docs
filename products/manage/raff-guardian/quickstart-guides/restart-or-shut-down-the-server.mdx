@@ -10,7 +10,7 @@ On a Windows server with Raff Guardian, **Restart** and **Shut down** in the ser
 
 ## Before you start
 
-- Raff Guardian on the server, in **Raff manages everything** or **Ask me before changes**. On **Watch only** the server restarts the standard way.
+- Raff Guardian on the server, in any mode.
 - Permission to power the server (`vm.power`).
 - The server is running.
 
@@ -51,15 +51,13 @@ Windows may hold a restart or shut down while it installs updates; Raff Guardian
 | **Not back yet** | **Hard restart now** | Restarts the server at once, like pressing the reset button. Unsaved work is lost. |
 | **Not started** | **Restart the standard way** / **Shut down the standard way** | Raff Guardian's restart or shut down did not start in 3 minutes. This sends Raff's standard signal instead. |
 
-A shut down that Windows has not carried out within 10 minutes leads to the force off offer. Whether Raff Guardian offers it at all follows the **Force off when Windows does not shut down** and **Hard restart when Windows does not restart** settings, which are **Asks you first** or **Off** only.
+A shut down that Windows has not carried out within 10 minutes leads to the force off offer. Whether Raff Guardian offers it at all follows the **Force off when Windows does not shut down** and **Hard restart when Windows does not restart** settings, which are **Asks you first** or **Off** only. On **Watch only** it offers neither; **Hard restart** stays in the power menu.
 
 ## When the standard way is used
 
 The dialog says when Raff Guardian cannot take the press and the server restarts or shuts down the standard way, with the reason, for example:
 
-- Raff Guardian is set to Watch only.
 - Raff Guardian has not heard from your server in the last 2 minutes.
-- **Restart the server** is switched off in the server's Raff Guardian settings.
 - The server runs an older Raff Guardian that cannot do this yet.
 
 The standard way sends the signal to Windows from outside: if Windows ignores it, the server does not restart.

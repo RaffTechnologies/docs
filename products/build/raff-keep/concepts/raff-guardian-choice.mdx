@@ -18,7 +18,7 @@ This page covers Raff Guardian on a Raff Keep server. For everything it does on 
 |---|---|
 | **Raff manages everything** (default) | Updates in your maintenance window, stopped services restarted, the application watched, attacks blocked, disk kept clean. |
 | **Ask me before changes** | Prepares each change and waits for your OK. Attacks are still blocked at once. |
-| **Watch only** | Checks the server and tells you about problems. It changes nothing. |
+| **Watch only** | Checks the server and tells you about problems. It changes nothing by itself. |
 | **Install only** | Not installed. Raff installs the stack once and you look after the server yourself. |
 
 Raff Guardian takes your choice when it first connects from the server. You can then change it, or set each action on its own.
@@ -29,9 +29,9 @@ On top of what it does on any Windows server, Raff Guardian knows the stack Raff
 
 - **MetaTrader**: checks every terminal, tells you by email when one stops, shows each terminal's broker connection and algo trading, adds terminals (**Add a Terminal**) and takes on terminals you installed by hand (**Look After It**). A new password for the trader login keeps auto sign-in working, and you get a warning when the trader login will not sign in by itself.
 - **ASP.NET**: checks each site every 5 minutes and says why one does not start, with the fix. It sets up a publishing login per site, makes publish profiles, adds sites, domains and .NET versions, and changes where Web Deploy answers from.
-- **Both**: shows your admin and trader logins on the **Users** tab and sets new passwords for them, and changes who can reach Remote Desktop.
+- **Both**: shows your login on the **Users** tab and sets a new password for it, and changes who can reach Remote Desktop.
 
-Your own presses, such as **Add a Terminal** or **Publish Profile**, run on **Watch only** too.
+[Your own press always works](/products/manage/raff-guardian/concepts/modes-and-permissions#your-own-press-always-works), on **Watch only** too.
 
 ### Install only
 

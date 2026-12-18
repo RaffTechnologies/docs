@@ -127,18 +127,16 @@ The facts about Raff Guardian in one place.
 | Activity list | 20 threads a page; search up to 100 characters |
 | Activity export | CSV or JSON lines, up to 13 months and 100,000 entries per file |
 
-## What needs a mode other than Watch only
+## What Watch only stops
 
-On **Watch only**, Raff Guardian changes nothing. These need **Raff manages everything** or **Ask me before changes**:
+On **Watch only**, Raff Guardian does none of these by itself:
 
-- Installing Windows updates, also with **Install and Restart Now**.
-- Blocking addresses, also with **Block an Address**.
-- Changing who can reach Remote Desktop.
-- Turning on a step of **Extra Protection** (turning one off, and **Yes, I can connect**, work in every mode).
-- Restarting a service, freeing disk space, updating Microsoft Defender's definitions, quick scans.
-- **Restart** and **Shut down** through Raff Guardian (on Watch only they use the standard way).
+- Installing Windows updates.
+- Blocking addresses.
+- Turning on a step of **Extra Protection**.
+- Restarting a service or the server, freeing disk space, updating Microsoft Defender's definitions, quick scans.
 
-These work in every mode: unblocking an address, adding a Windows user, switching one off or on, signing out, unlocking or setting a new password for a Windows user, questions about the server, and Raff Guardian's own updates.
+[Your own press always works](/products/manage/raff-guardian/concepts/modes-and-permissions#your-own-press-always-works).
 
 ## Who can do what
 
@@ -147,7 +145,7 @@ These work in every mode: unblocking an address, adding a Windows user, switchin
 | See Raff Guardian, findings and activity | `vm.view` |
 | Install, uninstall, change settings, approve or decline, block and unblock, ask questions, run commands, add and change Windows users, export activity | `vm.guardian` |
 | Restart or shut down through Raff Guardian | `vm.power` |
-| Set a new Windows password | `vm.guardian`, signed in to the dashboard |
+| Set a new Windows password, change who is an administrator | `vm.guardian`, signed in to the dashboard |
 | Buy, change or end licences (Remote Desktop users, Microsoft Office, SQL Server) | `vm.manage` and `account.billing.manage` |
 | Turn Raff support access on or off | `account.settings.manage` (Owner, Admin) |
 
