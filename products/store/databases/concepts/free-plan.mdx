@@ -31,6 +31,7 @@ Not included: high availability, read replicas, extra storage, point-in-time res
 A free database that has had no connections for 7 days is paused. The data is kept; nothing is deleted. A connection from your app or tool counts, and so does a query you run or a table you open in the dashboard.
 
 - Raff emails you 2 days before it pauses, and when it pauses.
+- While it is paused, its address does not accept connections, so an app that tries gets a connection error or a timeout. Connecting does not wake it.
 - **Resume** it from the database's page or the list. It is back in about a minute, with the same address and password.
 - A paused database stays paused until you resume it. Raff emails reminders at 15 and 30 days, and keeps it at least 45 days.
 
