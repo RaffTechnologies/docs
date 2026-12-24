@@ -88,6 +88,17 @@ pg_restore --no-owner --no-acl -d postgres://user:pass@host:5432/dbname backup.d
 gunzip -c backup.sql.gz | mysql -h host -u user -p dbname
 ```
 
+## Verify your backups (automated restore drills)
+
+Paid PostgreSQL, MySQL, Valkey, and ClickHouse databases automatically run a **weekly backup restore drill** with zero downtime and zero impact on your live database. You can also run a drill on demand anytime on both Free and Paid plans from the **Backups** tab by clicking **Run restore drill**:
+
+- **Valkey**: downloads your newest `.rdb` snapshot into an isolated ephemeral container, boots a temporary `valkey-server`, confirms `PING == PONG`, and reports `DBSIZE`.
+- **PostgreSQL**: verifies the latest Barman `backup.info` manifest (`status=DONE`), reads and checks the base archive stream header, and confirms archived WAL segments exist in S3 for PITR continuity.
+- **MySQL**: checks the latest XtraBackup stream header (`XBSTCK01`) and confirms the PITR binlog chain (or PXC archive objects) in S3.
+- **ClickHouse**: parses the newest snapshot `metadata.json` manifest and verifies data objects in S3.
+
+Every run produces a dated **Backup verification receipt** showing status, duration, backup size, and individual check results.
+
 ## Free databases
 
 Free databases are backed up every night, can be restored over themselves, and can download portable backups and dumps. Restoring into a new database and point-in-time restore come with paid plans.

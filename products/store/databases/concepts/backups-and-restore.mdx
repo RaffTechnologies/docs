@@ -4,7 +4,7 @@ sidebarTitle: Backups and point-in-time restore
 description: When Raff backs up managed databases, how long backups are kept, and how restore and point-in-time restore work per engine.
 ---
 
-<sub>Updated December 12, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Raff backs up every managed database every night and keeps the backups in Raff Object Storage, three copies each. PostgreSQL and MySQL also keep a continuous change log, so you can restore to any second, not only to last night.
 
@@ -47,6 +47,17 @@ When you [upgrade Valkey 8 to Valkey 9](/products/store/databases/quickstart-gui
 - **Restored in place**, the data from that backup returns and the database stays on Valkey 9.
 
 In the API, a Valkey backup's `engine_version` tells which version wrote it; `before_upgrade` stays `false` on Valkey backups.
+
+### Automated backup verification (restore drills)
+
+Backups are only trustworthy when tested. Paid PostgreSQL, MySQL, Valkey, and ClickHouse databases automatically run a weekly non-disruptive **restore drill**, and any database can run one on demand from **Backups -> Run restore drill**:
+
+- **Valkey** boots your newest `.rdb` inside an isolated ephemeral container and verifies `PING` + `DBSIZE`.
+- **PostgreSQL** verifies Barman `backup.info`, base archive header integrity, and WAL archive continuity in S3.
+- **MySQL** verifies the XtraBackup stream header (`XBSTCK01`) and binlog chain presence in S3.
+- **ClickHouse** verifies the snapshot `metadata.json` manifest and part objects in S3.
+
+Each drill stores a dated verification receipt in the **Backups** tab.
 
 ### Free databases
 

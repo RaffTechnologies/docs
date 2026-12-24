@@ -4,7 +4,7 @@ sidebarTitle: Free plan
 description: The free managed database on Raff, what it includes, when it pauses, and how to upgrade it.
 ---
 
-<sub>Updated November 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Every Raff account can run one free database, PostgreSQL, MySQL or Valkey, with no card and no time limit. It is a real managed database on the same platform as paid ones, sized for trying Raff, side projects and development.
 
@@ -26,18 +26,20 @@ Free databases created before December 4, 2026 keep 1 vCPU and 1 GB (Valkey: 1 v
 
 Not included: high availability, read replicas, extra storage, point-in-time restore, restoring into a new database.
 
-### Pausing after 7 idle days
+### Pausing after 7 idle days & wake-on-connect
 
 A free database that has had no connections for 7 days is paused. The data is kept; nothing is deleted. A connection from your app or tool counts, and so does a query you run or a table you open in the dashboard.
 
 - Raff emails you 2 days before it pauses, and when it pauses.
-- While it is paused, its address does not accept connections, so an app that tries gets a connection error or a timeout. Connecting does not wake it.
-- **Resume** it from the database's page or the list. It is back in about a minute, with the same address and password.
-- A paused database stays paused until you resume it. Raff emails reminders at 15 and 30 days, and keeps it at least 45 days.
+- **Automatic edge wake-on-connect**: if your free database has an HTTPS edge endpoint enabled on `https://<id>.db.onraff.com` (PostgreSQL Serverless SQL `/sql`, Managed Auth `/auth/v1/*`, Data API `/rest/v1/*`, or Valkey HTTP REST `/kv`), sending a **valid authenticated request** wakes the database automatically. Fast engines like Valkey typically wake and answer `200 OK` on the very first request; slower cold starts (such as PostgreSQL) wake in the background and return `503` with `Retry-After: 20` and `X-Raff-Database-Waking: true`. Unauthenticated traffic and invalid credentials never wake a paused database.
+- For direct TCP/TLS connections (or to wake manually), click **Resume** from the database's page or the list. It is back in about a minute, with the same address and password.
+- A paused database stays paused until woken or resumed. Raff emails reminders at 15 and 30 days, and keeps it at least 45 days.
 
 ### Upgrading
 
 Click **Upgrade plan** in **Settings** and pick any paid plan of the same engine. The \$7.99 plan has twice the CPU and memory (1 vCPU, 1 GB) and never pauses. The data, address and password stay; the database becomes a normal paid database and can then grow, add high availability and use every feature.
+
+When a free database is in regular use (at least 14 days old, or holding 500 MB of data, and used in the last day), its **Overview** shows what the cheapest paid plan of its engine adds, and Raff sends you one email about it. Nothing changes until you upgrade.
 
 ## When to use it
 

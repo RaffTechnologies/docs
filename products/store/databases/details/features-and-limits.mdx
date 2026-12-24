@@ -47,11 +47,11 @@ Hostnames: `<database_id>.db.raffusercloud.com` (private VPC), `<database_id>.pu
 | Read replicas | Up to 5 | PostgreSQL and MySQL. Dedicated read-only endpoint balances across replicas |
 | Change Data Capture (CDC) | Included | PostgreSQL logical replication (`wal_level=logical`, max 8 slots, `max_slot_wal_keep_size` cap) and MySQL GTID binlogs |
 | 1-Click Migrate | Live URI or <= 50 MiB upload | PostgreSQL (Supabase/Neon/RDS/SQLite/SQL), MySQL (Aiven/RDS/PlanetScale/SQL), Valkey (Upstash/Redis/RDB) |
-| Backups | Nightly, between 02:00 and 05:00 UTC, kept 7 to 90 days (7 days included on paid plans; free plan: 3 days) | Plus on-demand |
+| Backups | Nightly, between 02:00 and 05:00 UTC, kept 7 to 90 days (7 days included on paid plans; free plan: 3 days) | Plus on-demand backups & weekly automated backup restore drills (with on-demand receipts) |
 | Backups after delete | 14 days | Restore through support |
 | Major version upgrades | PostgreSQL and Valkey, in place, started by you | PostgreSQL: several versions in one upgrade (16 to 19); not for databases created before November 19, 2026 yet. Valkey: 8 to 9, no way back to 8 in place. Not for MySQL, ClickHouse or Kafka. Cannot be scheduled for later. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version) and [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version) |
 | Planned updates | Newer builds of the same version, in a weekly one-hour window | Notice 7 days (free plan 3 days, critical security fix 24 hours). Postpone up to 3 times, until 14 days after the first date (security fix: 3 days after the notice). Window set by you or picked by Raff; free plan: picked by Raff. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance) |
-| Free plan idle pause | After 7 days without connections | Data kept; resume in about a minute |
+| Free plan idle pause | After 7 days without connections | Data kept; authenticated HTTPS edge requests (`*.db.onraff.com`) wake automatically, or resume in the dashboard in about a minute |
 | Dashboard SQL | 60 seconds per statement, inline Stop, first 1,000 rows shown | Includes read-only Visual `EXPLAIN` and `EXPLAIN ANALYZE` on PostgreSQL & MySQL |
 | Saved queries | 100 per database | |
 | CSV import | 10 MB per file | PostgreSQL, MySQL |
