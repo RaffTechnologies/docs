@@ -4,7 +4,7 @@ sidebarTitle: Work with data
 description: Browse and edit tables, run SQL, look at Valkey keys and Kafka topics from the Raff dashboard, without installing a client.
 ---
 
-<sub>Updated October 11, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Each database has a data tab and, for SQL engines, a SQL editor in the dashboard. Use them to look around, fix a row, run a quick query or load a CSV, without a client or an open port.
 
@@ -16,7 +16,7 @@ Each database has a data tab and, for SQL engines, a SQL editor in the dashboard
 
 <Steps>
   <Step title="Open Tables">
-    Open the database and go to **Tables**. Pick the **Schema** (`public` on PostgreSQL, `defaultdb` on MySQL, `default` on ClickHouse) and a table.
+    Open the database and go to **Tables**. Pick the **Schema** (`public` on PostgreSQL, `defaultdb` on MySQL, `default` on ClickHouse) and a table. Large tables (50k+ rows) use keyset pagination and on-demand exact counts so browsing stays fast even on multi-million-row tables.
   </Step>
   <Step title="Look and filter">
     Use **Filter**, **Sort** and **Columns**. **Export CSV** downloads what you see.
@@ -31,13 +31,14 @@ Each database has a data tab and, for SQL engines, a SQL editor in the dashboard
 
 ClickHouse tables are read-only in this tab: it shows the table engine, rows, size on disk, compression and sort key, and **Load data** copies a CSV or an Object Storage file into a table.
 
-## SQL (PostgreSQL, MySQL, ClickHouse)
+## SQL Studio & Visual EXPLAIN ANALYZE (PostgreSQL, MySQL, ClickHouse)
 
 Go to **SQL**, write a statement and click **Run** (⌘↵).
 
-- A statement stops after 15 seconds. The first 1,000 rows are shown; **Download CSV** saves them.
-- **Explain** shows the query plan.
-- Statements that remove data ask you to confirm with **Run anyway**.
+- Statements run with a **60-second timeout** and an inline **Stop** button to cancel long-running queries cleanly on the server.
+- Up to 1,000 rows are rendered in a virtualized grid with a Row/Cell inspector and **Download CSV**.
+- **Explain** and **Analyze** (PostgreSQL, MySQL): runs safe read-only `EXPLAIN` or `EXPLAIN ANALYZE` (DML writes are strictly blocked inside a read-only transaction) and renders a **Visual Query Plan** with a plain-English takeaway, slowest-step highlighting, exclusive self-time bars, RAM cache hit %, and a **Visual / JSON** toggle.
+- Statements that modify or delete data ask you to confirm with **Run anyway**.
 - **Save** keeps a query under **Saved queries** for everyone on the account (up to 100 per database).
 
 ## Keys (Valkey)

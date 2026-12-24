@@ -1,0 +1,82 @@
+---
+title: Managed Auth and Data API on PostgreSQL
+sidebarTitle: Managed Auth & Data API
+description: Enable Supabase-compatible user authentication (GoTrue) and an instant PostgREST Data API directly on your Raff PostgreSQL database.
+---
+
+<sub>Updated December 24, 2026</sub>
+
+Every Raff PostgreSQL database (Free and Paid) can turn on **Managed Auth** (GoTrue) and an instant **Data API** (PostgREST) at no extra cost. Both are served from your database's own isolated HTTPS origin, `https://<database_id>.db.onraff.com`, and work out of the box with `@supabase/supabase-js`.
+
+## Before you start
+
+- A running PostgreSQL database on Raff.
+- Enabling Auth and/or Data API carves their small CPU and memory footprint out of your database plan's budget (visible in the resource allocation bar under **Auth → URLs & Security**).
+
+## Enable Managed Auth
+
+<Steps>
+  <Step title="Open the Auth tab">
+    Open your PostgreSQL database and click the **Auth** tab.
+  </Step>
+  <Step title="Turn on Managed Auth">
+    Click **Enable Managed Auth**. Raff provisions the `auth` schema, internal roles (`anon`, `authenticated`, `service_role`), and RLS helper functions (`auth.uid()`, `auth.jwt()`, `auth.role()`, `auth.email()`).
+  </Step>
+  <Step title="Copy your URL and keys">
+    Go to **Auth → Connect & Keys** to copy your **Project URL** (`https://<database_id>.db.onraff.com`), **anon (publishable) key**, and **service_role (secret) key**.
+  </Step>
+</Steps>
+
+## Connect with `@supabase/supabase-js`
+
+```javascript Node.js / Browser
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(
+  "https://<database_id>.db.onraff.com",
+  process.env.NEXT_PUBLIC_RAFF_ANON_KEY
+);
+
+// Sign up a user
+const { data, error } = await supabase.auth.signUp({
+  email: "alice@example.com",
+  password: "a-strong-password",
+});
+
+// Query an exposed table with Row Level Security enforced
+const { data: items } = await supabase.from("todos").select("*");
+```
+
+Never expose your `service_role` key in browser or mobile code—it bypasses Row Level Security.
+
+## Turn on the Data API (PostgREST)
+
+Go to **Auth → Data API** and switch **Data API** on.
+
+- **Closed by default (safe)**: turning on the Data API does not expose any tables or functions automatically.
+- **Explicit exposure**: switch on each table or RPC function you want reachable over `/rest/v1/*`.
+- **RLS warnings**: Raff flags any exposed table that does not have Row Level Security enabled so you don't accidentally leave data readable by anonymous callers.
+- **Schema reload**: click **Reload schema** after running DDL migrations so PostgREST picks up new tables and columns immediately.
+
+## Auth features included
+
+- **Email & built-in SMTP**: works out of the box with Raff's built-in email delivery (15 emails/hr on Free, 50/hr on Paid) and a hosted Raff verification & password-reset landing page (`/auth/verified`), or bring your own SMTP server in **Email & SMTP**.
+- **11 OAuth providers**: Google, GitHub, Discord, Apple, Microsoft/Azure, X/Twitter, Facebook, LinkedIn OIDC, Slack OIDC, GitLab, and Bitbucket under **Auth → Providers**.
+- **Bot protection**: optional Cloudflare Turnstile or hCaptcha verification on sign-up and login.
+- **Auth Hooks**: customize JWT claims (`Custom Access Token`) or block sign-ups (`Before User Created`) via PostgreSQL functions or signed HTTPS webhooks.
+- **Email templates & Audit logs**: customize confirmation, invite, magic-link, and recovery templates, and inspect sign-in events under **Auth → Audit Logs**.
+
+## Free databases and hibernation
+
+On the Free plan, Auth and Data API sidecars scale down automatically with PostgreSQL when the database pauses after 7 idle days, and come back together when you resume.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="1-Click Migrate from Supabase" icon="arrow-down-to-line" href="/products/store/databases/quickstart-guides/migrate-a-database">
+    Bring your Supabase tables, RLS policies, and auth.users into Raff.
+  </Card>
+  <Card title="Connect to PostgreSQL" icon="plug" href="/products/store/databases/postgresql/connect">
+    Direct, pooled, and Serverless HTTP/WebSocket SQL connections.
+  </Card>
+</CardGroup>

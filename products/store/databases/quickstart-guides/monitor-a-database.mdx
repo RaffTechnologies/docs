@@ -1,52 +1,66 @@
 ---
 title: Monitor a database
-description: Read CPU, memory, storage and connection charts, find slow queries, read the server log and see recent activity for a managed database.
+description: Read live charts, slow queries, running sessions and locks, Index Advisor recommendations, custom metric alerts, Prometheus /metrics export, logs, and activity.
 ---
 
-<sub>Updated October 11, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
-The **Monitoring** tab shows how the database is doing: charts for the last hour to the last week, the queries that take the most time, the server log and the activity on the database. Raff also emails you when a database goes down or fills up.
+The **Monitoring** tab gives you live visibility into every managed database: historical charts, slow queries, active sessions and blocking locks, Index Advisor recommendations, custom threshold alerts, a Prometheus `/metrics` scrape endpoint, server logs, and audit activity.
 
 ## Before you start
 
-- A running database. Numbers appear about a minute after it starts.
+- A running database. Metrics appear about a minute after startup.
 
-## Charts
+## Charts & Prometheus `/metrics` export
 
-Open the database and go to **Monitoring**, **Charts**.
+Open the database and go to **Monitoring → Charts**.
 
-- Pick the window: **1h**, **6h**, **24h** or **7d**.
-- Tiles: slow queries, peak connections (direct and pooled for PostgreSQL), disk usage, memory and CPU.
+- Pick the window: **1h**, **6h**, **24h**, or **7d**.
+- Tiles: slow queries, peak connections (direct and pooled for PostgreSQL), disk usage, memory, and CPU.
 - **Traffic by client** (PostgreSQL, MySQL): which users send the most work.
-- **Replication lag** (high availability) and **Archive lag** (PostgreSQL backups).
+- **Replication lag** (high availability / replicas) and **Archive lag** (PostgreSQL backups).
 
-The **Overview** tab shows the same numbers live under **Health**.
+### Scrape metrics in Prometheus, Grafana, or Datadog
 
-## Slow queries
+Under **Monitoring → Charts → Prometheus / OpenMetrics Endpoint**, switch the endpoint on to expose Prometheus text metrics (`0.0.4`) at:
 
-Go to **Monitoring**, **Queries** (**Slow commands** on Valkey). The list shows the statements that took the most total time, with how often they ran and their mean time: start there to decide what to index or rewrite.
+```text
+https://<database_id>.db.onraff.com/metrics
+```
 
-On PostgreSQL, turn on `pg_stat_statements` first: **Settings**, **Extensions**. See [Turn on extensions](/products/store/databases/quickstart-guides/turn-on-extensions).
+- **Zero extra database load**: served from Raff's collected telemetry and firing alert state without querying your database pod on every scrape.
+- **Token-protected**: authenticated with a dedicated bearer token (stored hashed on Raff, rotatable in one click) and enforced against your database's IP allowlist.
+- Copy ready-made **Prometheus YAML**, **Grafana Alloy**, **Datadog OpenMetrics**, or **cURL** snippets directly from the card.
 
-## Logs
+## Queries, live locks & Index Advisor
 
-Go to **Monitoring**, **Logs** for the newest lines of the server log. **Show system** adds the engine's own background messages.
+Go to **Monitoring → Queries** (**Slow commands** on Valkey):
 
-## Activity
+- **Slow queries**: top statements by total time, mean latency, call count, and rows returned (up to 2,000 characters of SQL with search, Hide DDL toggle, and 1-click **Open in SQL**). On PostgreSQL, enable `pg_stat_statements` in **Settings → Extensions**.
+- **Running queries & locks** (PostgreSQL, MySQL): see currently active sessions, transaction duration, and which PID is blocking another query—with 1-click **Cancel** or **Terminate**.
+- **Index Advisor** (PostgreSQL, MySQL): live catalog scan that surfaces missing foreign-key indexes, high sequential-scan tables, duplicate/redundant indexes, and unused indexes (with reclaimable disk space). Copy the generated `CREATE INDEX CONCURRENTLY` / `DROP INDEX` DDL or click **Open in SQL** to test it.
 
-**Monitoring**, **Activity** lists what happened to the database (created, resized, backed up, public access changed, password rotated) and who did it. **Export CSV** downloads it.
+## Custom alerts
 
-## Alerts by email
+Go to **Monitoring → Alerts** to create custom metric alert rules in addition to Raff's built-in down and storage alerts:
 
-Raff emails the project when:
+- **Metrics**: CPU %, Memory %, Storage %, Connections %, Cache Hit %, Replication Lag (MB), and Valkey Evictions/min.
+- **Anti-flapping**: configure the sustained duration and repeat cooldown, or start from 1-click presets (such as **High CPU > 85%** or **Low Cache Hit < 90%**).
+- **Delivery**: alerts notify project members via the in-app bell and email, respecting your custom routing rules under **Team & Access → Notifications**.
+- **History**: triggered and resolved transitions are retained for 30 days even if you later delete a rule.
+
+Built-in alerts always stay active:
 
 | Event | When |
 |---|---|
-| The database is down | It has not answered for 2 minutes, and again when it is back |
-| Storage is high | 80% and 90% of the plan's storage |
-| Storage is full | 95%: PostgreSQL and MySQL become read-only until usage drops below 90% |
+| Database down | Unreachable for 2 minutes, and again when recovered |
+| Storage high | 80% and 90% of plan storage |
+| Storage full | 95%: PostgreSQL and MySQL switch to read-only until usage drops below 90% |
 
-See [Status and health](/products/store/databases/concepts/status-and-health).
+## Logs & Activity
+
+- **Monitoring → Logs**: newest server log lines (including `pgAudit` or MySQL `general_log` audit events when enabled in **Settings → Audit & security**). Toggle **Show system** to include background engine messages.
+- **Monitoring → Activity**: chronological audit trail of changes on this database, exportable to CSV.
 
 ## Do it from your tools
 
@@ -56,10 +70,10 @@ See [Status and health](/products/store/databases/concepts/status-and-health).
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Resize a database" icon="up-right-and-down-left-from-center" href="/products/store/databases/quickstart-guides/resize-a-database">
-    More CPU, memory or storage.
+  <Card title="Work with data & Visual EXPLAIN" icon="terminal" href="/products/store/databases/quickstart-guides/work-with-data">
+    Inspect query plans with Visual EXPLAIN ANALYZE in SQL Studio.
   </Card>
-  <Card title="Troubleshooting" icon="life-ring" href="/products/store/databases/troubleshooting">
-    When something is wrong.
+  <Card title="Resize a database" icon="up-right-and-down-left-from-center" href="/products/store/databases/quickstart-guides/resize-a-database">
+    Scale CPU, memory, or storage when alerts fire.
   </Card>
 </CardGroup>

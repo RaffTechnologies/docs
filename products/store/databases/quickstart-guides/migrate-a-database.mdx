@@ -1,0 +1,102 @@
+---
+title: Migrate a database with 1-Click Migrate
+sidebarTitle: 1-Click Migrate
+description: Import data into a Raff PostgreSQL, MySQL, or Valkey database from Supabase, Neon, Aiven, RDS, PlanetScale, Upstash, Redis, SQLite, SQL dumps, or RDB snapshots.
+---
+
+<sub>Updated December 24, 2026</sub>
+
+Use **1-Click Migrate** in the dashboard to bring an existing database into Raff without setting up `pg_dump`, `mysqldump`, or migration scripts by hand. Source credentials are held in memory only while the import runs and are never saved.
+
+## Supported sources
+
+| Target on Raff | Live URI sources | File upload (up to 50 MiB) |
+|---|---|---|
+| **PostgreSQL** | Supabase, Neon, AWS RDS, Google Cloud SQL, DigitalOcean, Railway, Render, any PostgreSQL | SQLite (`.sqlite`, `.db`), `pg_dump` (`.sql`) |
+| **MySQL** | Aiven, Amazon RDS / Aurora, PlanetScale, DigitalOcean, any MySQL or MariaDB | `mysqldump` (`.sql`) |
+| **Valkey** | Upstash, Redis Cloud, Aiven, DigitalOcean, ElastiCache, any Redis or Valkey | Snapshot (`.rdb`) |
+
+## Before you start
+
+- A running PostgreSQL, MySQL, or Valkey database on Raff with enough storage (or memory, for Valkey) to hold the incoming dataset.
+- Your source connection string, or an exported `.sql`, `.sqlite`/`.db`, or `.rdb` file.
+
+## Migrate from a live database
+
+<Steps>
+  <Step title="Open 1-Click Migrate">
+    Open your target database in the dashboard and click **Migrate** in the header.
+  </Step>
+  <Step title="Choose your source">
+    Pick the preset that matches your current provider (for example **Supabase**, **Neon**, **Aiven**, **Amazon RDS**, **Upstash**, or **Redis / Valkey**).
+  </Step>
+  <Step title="Run pre-flight check">
+    Paste your source connection string, pick the TLS mode (**Require TLS** by default), and click **Inspect source**.
+
+    Raff connects read-only and checks:
+    - Reachability and TLS handshake (with exact firewall/pooler guidance if blocked).
+    - Source size against your Raff plan's storage or memory cap.
+    - Schemas, tables, databases, and estimated rows or keys.
+    - On PostgreSQL: extension compatibility and whether Supabase `auth.users` are present.
+  </Step>
+  <Step title="Choose options and start">
+    Select the schemas or logical databases to copy. Leave **Replace conflicting tables** off unless you want matching tables overwritten (by default, non-empty target tables are skipped safely). Click **Start 1-Click Migration**.
+  </Step>
+  <Step title="Track progress">
+    The migration runs in the background—you can close the dialog or refresh the page and reopen progress from the header bar or the **History** tab at any time.
+  </Step>
+</Steps>
+
+## Provider-specific notes
+
+### Migrating from Supabase (PostgreSQL)
+
+- Use the **Session pooler** URI from Supabase (**Connect → Connection String → Session pooler**, port `5432`, host `*.pooler.supabase.com`). Supabase's direct `db.*.supabase.co` host is IPv6-only and cannot be reached over IPv4.
+- Raff automatically skips Supabase-internal schemas (`storage`, `realtime`, `vault`, `pgsodium`, `supabase_migrations`) and migrates your tables, partitioned tables, indexes, foreign keys, views, functions, and Row Level Security (RLS) policies cleanly.
+- If you enable [Managed Auth](/products/store/databases/quickstart-guides/managed-auth-and-data-api) on your Raff PostgreSQL first, tick **Migrate Supabase Auth users** to copy `auth.users` and `auth.identities` with existing UUIDs and bcrypt password hashes so users keep their logins.
+
+### Migrating from Aiven, RDS, or PlanetScale (MySQL)
+
+- Live MySQL sync migrates tables, indexes, rows (in chunked batches), and views.
+- Provider-specific `DEFINER=...` clauses, `GTID_PURGED`, and `SQL_LOG_BIN` statements are stripped automatically so imports succeed cleanly as `raffadmin`.
+
+### Migrating from Upstash or Redis (Valkey)
+
+- Live sync streams every key, data type (strings, hashes, lists, sets, sorted sets, streams, JSON), and remaining TTL (`PTTL`) across selected logical databases.
+- If your source restricts the `DUMP` command (such as Upstash or Redis 7.4+ with restricted ACLs), Raff automatically falls back to type-native commands so the migration still completes cleanly.
+
+## Upload a file instead
+
+When your source database sits behind a private firewall or you already have a dump, pick **SQLite File**, **SQL Dump**, or **RDB Snapshot** (up to 50 MiB):
+
+<CodeGroup>
+```bash PostgreSQL dump
+pg_dump --no-owner --no-privileges --format=plain -f dump.sql "$SOURCE_DATABASE_URL"
+```
+
+```bash MySQL dump
+mysqldump --single-transaction --routines --triggers --set-gtid-purged=OFF \
+  -h <host> -u <user> -p <database> > dump.sql
+```
+</CodeGroup>
+
+- **SQLite (`.db` / `.sqlite`)**: converts tables and data types directly into PostgreSQL tables in your chosen schema (`public` by default).
+- **SQL dumps (`.sql`)**: runs under your non-superuser `raffadmin` account after cleaning provider-specific ownership and `DEFINER` statements.
+- **Valkey RDB (`.rdb`)**: loads the snapshot into a temporary isolated process and streams all keys and TTLs into your running Valkey with zero downtime. Note: Redis 7.4+ RDB v12 files are not compatible with Valkey—use live URI sync for Redis 7.4+.
+
+## If pre-flight cannot connect
+
+- **Private or VPC host**: export a dump file and use the file upload tab.
+- **Firewall / IP allowlist**: add the migration egress IPs shown in the pre-flight dialog to your source database's allowlist and retry.
+- **Special characters in passwords**: URL-encode characters like `@`, `#`, `/`, `:`, or `%` inside the connection string.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Work with data" icon="table" href="/products/store/databases/quickstart-guides/work-with-data">
+    Verify imported tables, rows, or keys in the dashboard.
+  </Card>
+  <Card title="Managed Auth & Data API" icon="key" href="/products/store/databases/quickstart-guides/managed-auth-and-data-api">
+    Turn on built-in Auth and instant REST API on PostgreSQL.
+  </Card>
+</CardGroup>

@@ -3,9 +3,9 @@ title: Connect to Valkey
 description: "Connect an app, valkey-cli, Node.js or Python to a Raff Valkey database with any Redis client: address, port, TLS and examples."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
-Any Redis client works. Use `rediss://` (with two s) for TLS, and always send the user name `raffadmin`.
+Any Redis client works over TLS (`rediss://`), and you can also enable an **Upstash-compatible HTTP REST API** for Cloudflare Workers, Vercel Edge, and serverless runtimes. Always send a username (`raffadmin` or a [scoped ACL user](/products/store/databases/quickstart-guides/manage-users)).
 
 ## Before you start
 
@@ -16,8 +16,9 @@ Any Redis client works. Use `rediss://` (with two s) for TLS, and always send th
 
 | From | Host | Port |
 |---|---|---|
-| The internet | `<database_id>.public.db.raffusercloud.com` | The database's own port, shown in **Connect** |
-| Your VPC | `<database_id>.db.raffusercloud.com` | 6379 |
+| The internet (TLS) | `<database_id>.public.db.raffusercloud.com` | The database's own port, shown in **Connect** |
+| Your VPC (TLS) | `<database_id>.db.raffusercloud.com` | 6379 |
+| Edge / Serverless HTTP | `https://<database_id>.db.onraff.com/kv` | 443 (opt-in) |
 
 With high availability the address stays the same after a failover.
 
@@ -53,6 +54,39 @@ r = valkey.Valkey.from_url(
     "rediss://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:20104",
     ssl_ca_certs="a1b2c3d4-ca.crt",
 )
+```
+</CodeGroup>
+
+## Serverless HTTP REST API (`@upstash/redis` compatible)
+
+Turn on **Serverless HTTP REST API** in **Connect** to run Valkey commands over HTTPS from edge functions and browsers/workers without TCP sockets—at your flat plan price with zero per-command fees.
+
+- **Endpoints**:
+  - `POST https://<database_id>.db.onraff.com/kv` — single command array (e.g. `["SET","hello","world","EX","60"]`)
+  - `POST https://<database_id>.db.onraff.com/kv/pipeline` — batched commands in one round-trip
+  - `POST https://<database_id>.db.onraff.com/kv/multi-exec` — atomic transaction
+  - `GET https://<database_id>.db.onraff.com/kv/<cmd>/<args...>` — URL-path syntax
+- **Authentication**: send `Authorization: Bearer <password>` (for `raffadmin`) or `Authorization: Bearer <username>:<password>` (for a [scoped Valkey ACL user](/products/store/databases/quickstart-guides/manage-users) — copy it in one click via **REST token**).
+- **Safety**: respects your database's IP allowlist and blocks dangerous or indefinite-blocking commands (`CONFIG`, `ACL`, `SHUTDOWN`, `MODULE`, `SUBSCRIBE`, `BLPOP`, etc.).
+
+<CodeGroup>
+```javascript @upstash/redis
+import { Redis } from "@upstash/redis";
+
+const redis = new Redis({
+  url: "https://a1b2c3d4.db.onraff.com/kv",
+  token: process.env.RAFF_VALKEY_REST_TOKEN, // "<password>" or "<acl_user>:<password>"
+});
+
+await redis.set("session:42", { user: "alice" }, { ex: 3600 });
+const session = await redis.get("session:42");
+```
+
+```bash cURL
+curl -X POST https://a1b2c3d4.db.onraff.com/kv \
+  -H "Authorization: Bearer PASSWORD" \
+  -H "Content-Type: application/json" \
+  -d '["SET","greeting","hello","EX","60"]'
 ```
 </CodeGroup>
 

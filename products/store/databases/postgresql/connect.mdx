@@ -3,7 +3,7 @@ title: Connect to PostgreSQL
 description: "Connect an app, psql or Prisma to a Raff PostgreSQL database: pooled and direct addresses, ports, TLS and examples."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Use the pooler for your app and the direct connection for migrations.
 
@@ -17,7 +17,8 @@ Use the pooler for your app and the direct connection for migrations.
 | Address | From the internet | From your VPC | Use it for |
 |---|---|---|---|
 | **Transaction pooler** | Port 6543 | Port 6432 | Apps, workers, serverless functions |
-| **Direct connection** | Port 5432 | Port 5432 | Migrations, `pg_dump`, `LISTEN/NOTIFY`, session settings |
+| **Direct connection** | Port 5432 | Port 5432 | Migrations, `pg_dump`, `LISTEN/NOTIFY`, logical replication (CDC) |
+| **Serverless HTTP / WebSocket** | `https://<database_id>.db.onraff.com/sql` | — | Cloudflare Workers, Vercel Edge, AWS Lambda (opt-in) |
 
 From the internet the host is `<database_id>.public.db.raffusercloud.com`; from your VPC it is `<database_id>.db.raffusercloud.com`. With read replicas you also get a [read address](/products/store/databases/concepts/high-availability-and-replicas#read-replicas-postgresql).
 
@@ -65,6 +66,34 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_DATABASE_URL")
 }
+```
+</CodeGroup>
+
+## Serverless & Edge SQL (HTTP + WebSocket)
+
+For edge runtimes where TCP sockets are unavailable or cold-start handshakes add latency (Cloudflare Workers, Vercel Edge, Deno Deploy, AWS Lambda), turn on **Serverless & Edge SQL** in **Connect**.
+
+- **Endpoint**: `https://<database_id>.db.onraff.com/sql` (1-RTT HTTP queries and atomic batches) and `wss://<database_id>.db.onraff.com/sql/v2` (interactive WebSocket `Pool` transactions).
+- **Zero overhead**: runs statelessly in Raff's gateway with 0 MB carved from your PostgreSQL pod and respects your IP allowlist.
+- **Drop-in `@neondatabase/serverless` compatible**: works with `@neondatabase/serverless` and `drizzle-orm/neon-http` / `neon-serverless`.
+- **Extras**: pass `Raff-Read-Replica: true` (or `?target=read`) to route read-only queries to replicas, `Raff-Native-Types: true` for typed JSON results, or `Raff-Auth-JWT: <jwt>` to enforce PostgreSQL Row Level Security automatically with [Managed Auth](/products/store/databases/quickstart-guides/managed-auth-and-data-api).
+
+<CodeGroup>
+```javascript @neondatabase/serverless
+import { neon, neonConfig } from "@neondatabase/serverless";
+
+neonConfig.fetchEndpoint = "https://a1b2c3d4.db.onraff.com/sql";
+const sql = neon("postgresql://raffadmin:PASSWORD@a1b2c3d4.public.db.raffusercloud.com:6543/defaultdb?sslmode=require");
+
+const rows = await sql`SELECT id, email FROM users WHERE active = ${true} LIMIT 10`;
+```
+
+```bash cURL
+curl -X POST https://a1b2c3d4.db.onraff.com/sql \
+  -H "Content-Type: application/json" \
+  -H "Raff-Connection-String: postgresql://raffadmin:PASSWORD@unused/defaultdb" \
+  -H "Raff-Native-Types: true" \
+  -d '{"query":"SELECT now() AS server_time"}'
 ```
 </CodeGroup>
 

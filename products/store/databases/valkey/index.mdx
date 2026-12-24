@@ -4,25 +4,33 @@ sidebarTitle: Overview
 description: "Managed Valkey on Raff, the open-source Redis-compatible store: cache or queue, JSON documents, high availability, snapshots and upgrades."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
-Valkey is the open-source, Redis-compatible in-memory store, for caches, sessions and job queues. A new database runs version 9; version 8 can still be picked at create. Any Redis client works over TLS (`rediss://`).
+Valkey is the open-source, Redis-compatible in-memory store, for caches, sessions and job queues. A new database runs version 9; version 8 can still be picked at create. Any Redis client works over TLS (`rediss://`), and an opt-in **Upstash-compatible HTTP REST API** works from serverless/edge functions at your flat plan price.
 
 ## Good to know
 
-- **Cache or queue.** Choose at create what happens when memory is full. **Cache** removes the least recently used keys; **Queue or data** keeps every key and refuses new writes.
+- **Cache or queue.** Choose your eviction policy at create or change `maxmemory-policy` live anytime under **Settings → Engine parameters**.
 - **JSON documents on version 9.** `JSON.SET`, `JSON.GET` and the other JSON commands work without any setup. Version 8 has no JSON commands.
 - **Your queue survives a restart** (BullMQ, Sidekiq, Laravel Horizon), because every write is saved to disk.
-- **Nightly snapshots**, kept 7 to 90 days on paid plans (7 days included) and 3 days on free. A copy made from a snapshot runs the version that wrote it.
+- **Upstash-compatible HTTP REST API.** Turn on **Serverless HTTP REST API** in **Connect** to use `@upstash/redis` against `https://<database_id>.db.onraff.com/kv` with zero per-command fees.
+- **Persistent ACL users.** Create scoped users (`readonly`, `readwrite`, `owner`) limited to key prefixes like `app:*` or `cache:*` under **Access → ACL Users**—persisted across restarts and usable as scoped REST tokens.
+- **1-Click Migrate.** Live sync from Upstash, Redis Cloud, Aiven, or upload a `.rdb` snapshot with zero downtime.
+- **Nightly snapshots**, kept 7 to 90 days on paid plans (7 days included) and 3 days on free.
 - **High availability** adds a standby with automatic failover (Sentinel).
-- The only user is `raffadmin`.
 
 
 ## Guides for this engine
 
 <CardGroup cols={2}>
   <Card title="Connect to Valkey" icon="plug" href="/products/store/databases/valkey/connect">
-    Address, port and examples.
+    TLS clients and Upstash-compatible HTTP REST API.
+  </Card>
+  <Card title="Manage ACL users" icon="users" href="/products/store/databases/quickstart-guides/manage-users">
+    Scoped key-prefix users and REST tokens.
+  </Card>
+  <Card title="1-Click Migrate" icon="arrow-down-to-line" href="/products/store/databases/quickstart-guides/migrate-a-database">
+    Live sync from Upstash/Redis or upload a .rdb snapshot.
   </Card>
   <Card title="Upgrade Valkey version" icon="arrow-up" href="/products/store/databases/quickstart-guides/upgrade-valkey-version">
     Move from 8 to 9 in place. There is no way back to 8 in place.

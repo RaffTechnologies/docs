@@ -4,30 +4,37 @@ sidebarTitle: Overview
 description: "Managed PostgreSQL on Raff: versions, connection pooling, extensions such as pgvector and PostGIS, read replicas, upgrades and backups."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 PostgreSQL is the default choice for apps, APIs and AI. Pick version 19, 18, 17 or 16; you get 19 when you do not choose.
 
 ## Good to know
 
-- **Two addresses.** A pooler for app traffic and a direct connection for migrations and session features.
-- **Extensions.** `vector` (pgvector), `postgis`, `pg_cron`, `pg_trgm`, `pg_stat_statements` and more, turned on with a tick.
-- **Restore to any second** on paid plans, high availability with a standby, and read replicas.
-- **Upgrade in place** to a newer major version, for example from 18 to 19, when you choose.
-- The database is `defaultdb` and the admin user is `raffadmin`.
+- **Three ways to connect.** Transaction pooler (`6543`/`6432`), direct TCP (`5432`), and opt-in **Serverless HTTP/WebSocket SQL** (`https://<database_id>.db.onraff.com/sql`, drop-in `@neondatabase/serverless`).
+- **Extensions.** `vector` (pgvector), `postgis`, `pg_cron`, `pgmq`, `pgaudit`, `pg_partman`, `pg_repack`, `hypopg`, `http`, `pg_trgm`, `pg_stat_statements` and more, turned on with a tick.
+- **Built-in Auth & Data API.** Optional GoTrue authentication and PostgREST Data API on `https://<database_id>.db.onraff.com` at no extra cost.
+- **Restore to any second** on paid plans, look-before-restore preview clones, high availability, read replicas, and Change Data Capture (logical replication).
+- **1-Click Migrate** from Supabase, Neon, RDS, SQLite, or SQL dumps, and **in-place major upgrades** (for example 18 to 19).
+- The default database is `defaultdb` (you can create up to 50 logical databases per instance) and the admin user is `raffadmin`.
 
 
 ## Guides for this engine
 
 <CardGroup cols={2}>
   <Card title="Connect to PostgreSQL" icon="plug" href="/products/store/databases/postgresql/connect">
-    Pooled or direct, with examples.
+    Pooled, direct, and Serverless HTTP/WebSocket SQL.
   </Card>
-  <Card title="Connection pooling" icon="lightbulb" href="/products/store/databases/concepts/connection-pooling">
-    When to use each address.
+  <Card title="Managed Auth & Data API" icon="key" href="/products/store/databases/quickstart-guides/managed-auth-and-data-api">
+    Supabase-compatible GoTrue Auth and PostgREST API.
+  </Card>
+  <Card title="1-Click Migrate" icon="arrow-down-to-line" href="/products/store/databases/quickstart-guides/migrate-a-database">
+    Import from Supabase, Neon, RDS, SQLite, or SQL dumps.
   </Card>
   <Card title="Turn on extensions" icon="puzzle-piece" href="/products/store/databases/quickstart-guides/turn-on-extensions">
-    pgvector, PostGIS, pg_cron and more.
+    pgvector, PostGIS, pg_cron, pgmq, pg_partman and more.
+  </Card>
+  <Card title="Change Data Capture (CDC)" icon="radio" href="/products/store/databases/quickstart-guides/change-data-capture">
+    Logical replication publications, slots, and streaming.
   </Card>
   <Card title="Upgrade PostgreSQL version" icon="arrow-up" href="/products/store/databases/quickstart-guides/upgrade-postgresql-version">
     Move to a newer major version in place.

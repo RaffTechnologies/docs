@@ -4,19 +4,20 @@ sidebarTitle: Overview
 description: "Managed MySQL 8.4 LTS on Raff: what it allows, how to connect, how to move a database in, high availability and backups."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 MySQL is for WordPress, Laravel and apps already built on it. New databases run version 8.4 LTS (Percona Server).
 
 ## Good to know
 
-- **One address** on port 3306 inside your VPC, or on the database's own port from the internet.
+- **Write & read addresses**: port `3306` inside your VPC (`3307` for read replicas), or your database's own public port (`+1` for read replicas).
 - **Functions, triggers, procedures and events work** for `raffadmin`, with no setting to change.
-- **No forced primary keys** on single-node plans (`sql_require_primary_key` is off), so WordPress plugins and Laravel migrations run without extra work.
-- **Restore to any second** from the binary log on paid plans.
+- **No forced primary keys** on single-node plans (`sql_require_primary_key` is off by default, and editable live in **Settings → Engine parameters**), so WordPress plugins and Laravel migrations run without extra work.
+- **Restore to any second** from the binary log on paid plans, plus 2-hour look-before-restore preview clones.
+- **Up to 5 async read replicas**, **1-Click Migrate** (Aiven, RDS, PlanetScale, MariaDB, or `.sql` dump with `DEFINER` auto-stripped), **Change Data Capture** (GTID binlog streaming), **Index Advisor & Visual EXPLAIN ANALYZE**, and **query audit logging** (`general_log`).
 - **High availability** runs a 3-node cluster (Galera) where every node holds all data. Choose it when you create the database.
 - A database created before December 4, 2026 runs 8.0 until Raff moves it to 8.4, with notice. See [When a version reaches the end of its support](/products/store/databases/concepts/updates-and-maintenance#when-a-version-reaches-the-end-of-its-support).
-- The database is `defaultdb` and the admin user is `raffadmin`.
+- The default database is `defaultdb` (up to 50 logical databases per instance) and the admin user is `raffadmin`.
 
 ## What MySQL allows
 
@@ -26,7 +27,7 @@ MySQL is for WordPress, Laravel and apps already built on it. New databases run 
 |---|---|
 | Create a database with SQL | **Access**, **Databases**, **New database** |
 | Create a user with SQL | **Access**, **Users**, **Add user**. See [Manage users](/products/store/databases/quickstart-guides/manage-users) |
-| Change a server setting (`SET GLOBAL`) | Use `SET SESSION` where your query allows it, or ask [support](mailto:support@rafftechnologies.com) |
+| Change a server setting (`SET GLOBAL`) | Use **Settings → Engine parameters** for live allowlisted parameters (`sql_mode`, `max_allowed_packet`, timeouts, `general_log`), or `SET SESSION` |
 | Load a file from your computer (`LOAD DATA LOCAL`) | **Import CSV** in **Tables** (up to 10 MB), or import a SQL file with the `mysql` client |
 | Read the engine status (`SHOW ENGINE INNODB STATUS`) | The **Monitoring** tab |
 | Import objects that belong to another user (`DEFINER`), or a dump with transaction IDs | See [Move a MySQL database](/products/store/databases/quickstart-guides/move-a-mysql-database) |
@@ -37,11 +38,14 @@ MySQL is for WordPress, Laravel and apps already built on it. New databases run 
   <Card title="Connect to MySQL" icon="plug" href="/products/store/databases/mysql/connect">
     Address, port and examples.
   </Card>
-  <Card title="Move a MySQL database" icon="right-left" href="/products/store/databases/quickstart-guides/move-a-mysql-database">
-    From another provider or your own server.
+  <Card title="1-Click Migrate" icon="arrow-down-to-line" href="/products/store/databases/quickstart-guides/migrate-a-database">
+    Live sync from Aiven, RDS, PlanetScale, or upload a mysqldump.
+  </Card>
+  <Card title="Change Data Capture (CDC)" icon="radio" href="/products/store/databases/quickstart-guides/change-data-capture">
+    Stream GTID binlogs to Debezium, Airbyte, or ClickHouse.
   </Card>
   <Card title="Migrate from Aiven MySQL" icon="right-left" href="/products/store/databases/quickstart-guides/migrate-from-aiven-mysql">
-    Before Aiven's free plan shuts down.
+    Step-by-step Aiven free MySQL migration guide.
   </Card>
 </CardGroup>
 

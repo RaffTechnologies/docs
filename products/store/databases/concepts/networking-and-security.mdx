@@ -4,9 +4,9 @@ sidebarTitle: Networking and security
 description: Private VPC addresses, public access over TLS, the allowlist, certificates and connection limits for Raff managed databases.
 ---
 
-<sub>Updated October 13, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
-A managed database can be reached in three ways: from the dashboard, privately from a VPC, and publicly over the internet. All of them need the database password and use TLS; you choose which ones are open.
+A managed database can be reached in four ways: from the dashboard, privately from a VPC, publicly over TLS, and (when opted in) over its isolated HTTPS edge origin `https://<database_id>.db.onraff.com`. Every path requires credentials and TLS; you choose which ones are open.
 
 ## How it works
 
@@ -39,6 +39,22 @@ Each database has its own certificate authority (CA), which your computer does n
 ### Allowlist
 
 With public access on, **Allowed from** lists the IPv4 addresses or ranges that may connect, up to 20. Connections from anywhere else are dropped at the gateway before they reach the database. An empty list allows any address; the password and TLS are still required.
+
+### Isolated customer HTTPS edge origin (`*.db.onraff.com`)
+
+Opt-in HTTP/WebSocket features for your database—[Serverless SQL](/products/store/databases/postgresql/connect#serverless-edge-sql-http-websocket), [Valkey HTTP REST](/products/store/databases/valkey/connect#serverless-http-rest-api-upstash-redis-compatible), [Managed Auth & Data API](/products/store/databases/quickstart-guides/managed-auth-and-data-api), and [Prometheus `/metrics`](/products/store/databases/quickstart-guides/monitor-a-database#scrape-metrics-in-prometheus-grafana-or-datadog)—are served from your database's own isolated domain:
+
+```text
+https://<database_id>.db.onraff.com
+```
+
+Keeping customer traffic on `*.db.onraff.com` isolates browser cookies, CORS headers, and rate limits completely from Raff's control plane (`app.rafftechnologies.com` / `api.rafftechnologies.com`). All edge routes enforce TLS 1.2+ and respect your database's IP allowlist.
+
+### Database audit trail & encryption
+
+- **In-database audit logging**: under **Settings → Audit & security**, turn on **pgAudit** (`ddl`, `write`, `ddl,write`, `role`, `read,write`, or `all`) on PostgreSQL or **query audit logging (`general_log`)** on MySQL. Audited events stream straight into **Monitoring → Logs**.
+- **Storage & backup isolation**: each database runs inside its own Kubernetes namespace with strict Cilium network isolation and dedicated NVMe block storage; backups and WAL/binlog archives are uploaded over TLS to isolated per-instance object storage prefixes.
+- **Live-editable engine settings**: under **Settings → Engine → Engine parameters**, tune safe allowlisted settings per engine (PostgreSQL timeouts, autovacuum, `wal_compression`; MySQL `sql_mode`, `max_allowed_packet`, timeouts; Valkey `maxmemory-policy`, `notify-keyspace-events`, `slowlog`) with zero downtime while platform-critical memory and durability parameters stay protected.
 
 ### Limits at the gateway
 

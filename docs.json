@@ -338,14 +338,17 @@
                 "pages": [
                   "products/store/databases/index",
                   "products/store/databases/quickstart-guides/create-a-database",
+                  "products/store/databases/quickstart-guides/migrate-a-database",
                   "products/store/databases/concepts/engines",
                   {
                     "group": "PostgreSQL",
                     "pages": [
                       "products/store/databases/postgresql/index",
                       "products/store/databases/postgresql/connect",
+                      "products/store/databases/quickstart-guides/managed-auth-and-data-api",
                       "products/store/databases/concepts/connection-pooling",
                       "products/store/databases/quickstart-guides/turn-on-extensions",
+                      "products/store/databases/quickstart-guides/change-data-capture",
                       "products/store/databases/quickstart-guides/upgrade-postgresql-version"
                     ]
                   },

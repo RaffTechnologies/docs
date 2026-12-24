@@ -1,51 +1,59 @@
 ---
 title: Manage database users and passwords
 sidebarTitle: Manage users
-description: Create read-only and read-write users, reveal and rotate passwords, and rotate the admin password of a managed database.
+description: Create scoped users with role presets, database or Valkey key-prefix rules, edit permissions without rotating passwords, and copy per-user connection URIs or REST tokens.
 ---
 
-<sub>Updated October 11, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
-Every database starts with one admin user, `raffadmin`. Give each app or person its own user instead, read-only or read-write, so you can rotate or remove one without touching the others.
+Every database starts with one admin user, `raffadmin`. Give each app, service, or teammate its own scoped user instead so you can limit what it touches and rotate or remove it without affecting anything else.
 
 ## Before you start
 
-- A running PostgreSQL, MySQL or ClickHouse database. Valkey and Kafka have the admin user only.
+- A running **PostgreSQL**, **MySQL**, **Valkey**, or **ClickHouse** database. Kafka uses per-app credentials managed automatically when linked.
 
 ## Add a user
 
 <Steps>
   <Step title="Open Access">
-    Open the database and go to the **Access** tab. **Users** lists every user, what it **Can** do and who uses it.
+    Open the database and go to the **Access** tab. **Users** (or **ACL Users** on Valkey) lists every account, what it **Can** do, and its scope.
   </Step>
   <Step title="Create the user">
-    Click **Add user**, enter a name (lowercase letters, digits and `_`, 3 to 31 characters) and pick:
+    Click **Add user**, enter a name (lowercase letters, digits, and `_`, 3 to 31 characters), and configure its permissions:
 
-    - **Read only**: `SELECT` on all tables. For reports, BI and dashboards.
-    - **Read & write**: `SELECT`, `INSERT`, `UPDATE`, `DELETE`. For application traffic.
+    - **PostgreSQL & MySQL**: pick one or more logical databases, a role (**Read only**, **Read & write**, or **Owner** for schema migrations/DDL), and an optional **Max connections** cap (1 to 500).
+    - **Valkey**: enter one or more key prefix patterns (for example `*`, `app:*`, `cache:*`, `session:*`) and a role:
+      - **Read only**: `+@read` only—ideal for analytics and read-only HTTP REST tokens.
+      - **Read & write**: `+@read`, `+@write`, `+@scripting`, and transactions (blocks `FLUSHALL`/`FLUSHDB` and admin commands).
+      - **Owner (full data)**: `+@all` minus cluster-admin commands (`CONFIG`, `ACL`, `SHUTDOWN`, `MODULE`, `DEBUG`, `FLUSHALL`).
+    - **ClickHouse**: pick **Read only** or **Read & write**.
 
     Click **Create user**.
   </Step>
   <Step title="Save the password">
-    The password is shown once. Copy it; you can reveal or rotate it later from **Users**.
+    The password is shown once. Copy it now, or use **Copy URI** (and **REST token** on Valkey) from the user's row anytime later.
   </Step>
 </Steps>
 
-Up to 20 users per database. Names used by the engine or by Raff (`raffadmin`, `postgres`, `root`, `admin` and others) cannot be taken.
+Up to 20 managed users per database. Reserved engine and platform names (`raffadmin`, `postgres`, `root`, `admin`, `default`) cannot be used.
 
-On PostgreSQL, users get access to the `public` schema, including tables created later by `raffadmin`. On MySQL, to `defaultdb`.
+## Edit permissions without rotating passwords
 
-## Rotate a user's password
+On **PostgreSQL**, **MySQL**, and **Valkey**, click **Edit** on any scoped user's row to change its role, logical databases (or Valkey key prefix patterns), or connection limit. The existing password stays unchanged so running apps do not lose access.
 
-In **Users**, click **New password** on the user's row. The new password is shown once; the old one stops working at once, so update your app first or right after.
+## Persistence on Valkey
 
-## Rotate the admin password
+Valkey ACL users are written live across all running pods (`ACL SETUSER` + `ACL SAVE` into `/data/users.acl`) and stored in encrypted Kubernetes Secrets so they survive pod restarts, plan resizes, and HA failovers. Click **REST token** on any scoped Valkey user to copy its `<username>:<password>` token ready for `@upstash/redis` on the [Valkey HTTP REST API](/products/store/databases/valkey/connect#serverless-http-rest-api-upstash-redis-compatible).
 
-In **Access**, **Credentials** card, click **Rotate password**, then click again to confirm. The old password stops working now; every app using `raffadmin` must reconnect with the new one.
+## Multiple logical databases (PostgreSQL and MySQL)
 
-## Remove a user
+On PostgreSQL and MySQL, you can create multiple logical databases inside one instance under **Access → Databases** (up to 50 per instance). Automated nightly backups and point-in-time recovery cover all logical databases in the instance.
 
-Click **Remove** on the user's row and confirm. The user loses access at once; what it created stays in the database.
+## Rotate a password or remove a user
+
+- **Rotate a scoped user**: click **New password** on the user's row. The old password stops working immediately.
+- **Rotate `raffadmin`**: in **Access → Credentials**, click **Rotate password** and confirm.
+- **Remove a user**: click **Remove** on the user's row and confirm.
 
 ## Do it from your tools
 
@@ -57,9 +65,9 @@ Click **Remove** on the user's row and confirm. The user loses access at once; w
 
 <CardGroup cols={2}>
   <Card title="Connect to a database" icon="plug" href="/products/store/databases/quickstart-guides/connect-to-a-database">
-    Connect as the new user with **As user**.
+    Connect as a specific user or copy ready-made URIs.
   </Card>
   <Card title="Networking and security" icon="lightbulb" href="/products/store/databases/concepts/networking-and-security">
-    TLS, the allowlist and certificates.
+    TLS, allowlists, audit logging, and encryption.
   </Card>
 </CardGroup>

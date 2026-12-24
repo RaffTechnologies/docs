@@ -4,7 +4,7 @@ sidebarTitle: Features & limits
 description: Engines, versions, ports, backups, high availability and every limit of Raff managed databases in one place.
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 The facts about Raff Managed Databases in one place.
 
@@ -12,23 +12,23 @@ The facts about Raff Managed Databases in one place.
 
 | Engine | Versions | High availability | Read replicas | Point-in-time restore | Public access | Free plan |
 |---|---|---|---|---|---|---|
-| PostgreSQL | 19, 18, 17, 16 | Primary + standby | Yes | Yes | Yes | Yes |
-| MySQL | 8.4 | 3-node cluster, on plans up to 2 vCPU | No | Yes | Yes | Yes |
+| PostgreSQL | 19, 18, 17, 16 | Primary + standby | Yes (up to 5) | Yes | Yes | Yes |
+| MySQL | 8.4 | 3-node cluster, on plans up to 2 vCPU | Yes (up to 5, single-node primary) | Yes | Yes | Yes |
 | Valkey | 9, 8 | Primary + standby + Sentinel | No | No (nightly snapshots) | Yes | Yes |
 | ClickHouse | 26.8, 26.3 | 2 replicas + Keeper | No | No | Yes | No |
 | Kafka | 4.3 | 3 brokers | No | No backups | No | No |
 
 ## Addresses and ports
 
-| Engine | Private | Public |
-|---|---|---|
-| PostgreSQL | 6432 pooled, 5432 direct, 5433 read address | 6543 pooled, 5432 direct (by hostname); or the database's own pair. Read address: the `-ro` hostname on 5432 |
-| MySQL | 3306 | The database's own port |
-| Valkey | 6379 (TLS) | The database's own port |
-| ClickHouse | 8443 HTTPS, 9440 native | The database's own pair |
-| Kafka | 9092 (SASL_SSL) | Private only |
+| Engine | Private (VPC) | Public (TLS) | Isolated HTTPS Edge (opt-in) |
+|---|---|---|---|
+| PostgreSQL | `6432` pooled, `5432` direct, `5433` read, `6433` pooled read | `6543` pooled, `5432` direct (`-ro` hostname for reads) | `https://<id>.db.onraff.com` (`/sql`, `/sql/v2`, `/auth/v1/*`, `/rest/v1/*`, `/metrics`) |
+| MySQL | `3306` write, `3307` read | Own public port (`+1` for reads) | `https://<id>.db.onraff.com/metrics` |
+| Valkey | `6379` (TLS) | Own public port | `https://<id>.db.onraff.com` (`/kv`, `/kv/pipeline`, `/kv/multi-exec`, `/metrics`) |
+| ClickHouse | `8443` HTTPS, `9440` native | Own public port pair | `https://<id>.db.onraff.com/metrics` |
+| Kafka | `9092` (SASL_SSL) | Private only | `https://<id>.db.onraff.com/metrics` |
 
-Hostnames: `<database_id>.db.raffusercloud.com` (private, in your VPC) and `<database_id>.public.db.raffusercloud.com` (public).
+Hostnames: `<database_id>.db.raffusercloud.com` (private VPC), `<database_id>.public.db.raffusercloud.com` (public TCP/TLS), and `<database_id>.db.onraff.com` (isolated customer HTTPS/WebSocket edge).
 
 ## Limits
 
@@ -42,14 +42,17 @@ Hostnames: `<database_id>.db.raffusercloud.com` (private, in your VPC) and `<dat
 | Connections | Per plan | See [Plans and sizing](/products/store/databases/concepts/plans-and-sizing) |
 | TLS | Required | Databases created before October 13, 2026 also accept unencrypted PostgreSQL and MySQL connections on their own port and in the VPC |
 | Allowlist | 20 IPv4 entries | Empty allows any address |
-| Database users | 20 per database | PostgreSQL, MySQL, ClickHouse |
-| Read replicas | Up to 5 | PostgreSQL. One read address for all replicas of a database |
+| Database users | 20 per database | PostgreSQL, MySQL, Valkey (persistent ACLs), ClickHouse |
+| Logical databases | Up to 50 per instance | PostgreSQL and MySQL |
+| Read replicas | Up to 5 | PostgreSQL and MySQL. Dedicated read-only endpoint balances across replicas |
+| Change Data Capture (CDC) | Included | PostgreSQL logical replication (`wal_level=logical`, max 8 slots, `max_slot_wal_keep_size` cap) and MySQL GTID binlogs |
+| 1-Click Migrate | Live URI or <= 50 MiB upload | PostgreSQL (Supabase/Neon/RDS/SQLite/SQL), MySQL (Aiven/RDS/PlanetScale/SQL), Valkey (Upstash/Redis/RDB) |
 | Backups | Nightly, between 02:00 and 05:00 UTC, kept 7 to 90 days (7 days included on paid plans; free plan: 3 days) | Plus on-demand |
 | Backups after delete | 14 days | Restore through support |
 | Major version upgrades | PostgreSQL and Valkey, in place, started by you | PostgreSQL: several versions in one upgrade (16 to 19); not for databases created before November 19, 2026 yet. Valkey: 8 to 9, no way back to 8 in place. Not for MySQL, ClickHouse or Kafka. Cannot be scheduled for later. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version) and [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version) |
 | Planned updates | Newer builds of the same version, in a weekly one-hour window | Notice 7 days (free plan 3 days, critical security fix 24 hours). Postpone up to 3 times, until 14 days after the first date (security fix: 3 days after the notice). Window set by you or picked by Raff; free plan: picked by Raff. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance) |
 | Free plan idle pause | After 7 days without connections | Data kept; resume in about a minute |
-| Dashboard SQL | 15 seconds per statement, first 1,000 rows shown | |
+| Dashboard SQL | 60 seconds per statement, inline Stop, first 1,000 rows shown | Includes read-only Visual `EXPLAIN` and `EXPLAIN ANALYZE` on PostgreSQL & MySQL |
 | Saved queries | 100 per database | |
 | CSV import | 10 MB per file | PostgreSQL, MySQL |
 | Metrics history | 7 days | Sampled every minute |
@@ -60,9 +63,10 @@ Functions, triggers, procedures and events work; a few server-wide actions are r
 
 ## Included with every database
 
-- Nightly backups and on-demand backups (Kafka: replicated topics).
-- TLS on every connection, private networking, optional public access.
-- Monitoring, slow queries, logs, activity and email alerts.
+- Nightly backups, on-demand backups, downloadable dumps/snapshots, and look-before-restore preview clones (Kafka: replicated topics).
+- TLS on every connection, private networking, optional public access, and isolated `*.db.onraff.com` edge endpoints (Serverless SQL, Valkey REST, Managed Auth/Data API, Prometheus `/metrics`).
+- Live engine parameter tuning, Index Advisor, Visual `EXPLAIN ANALYZE`, running queries/locks monitor, custom threshold alerts, audit logging (`pgAudit` / MySQL `general_log`), logs, and activity.
+- 1-Click Migrate (PostgreSQL, MySQL, Valkey) and Change Data Capture (PostgreSQL logical replication & MySQL binlogs).
 - No egress charges.
 
 ## See also

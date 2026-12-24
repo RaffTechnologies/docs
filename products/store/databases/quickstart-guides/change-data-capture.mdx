@@ -1,0 +1,73 @@
+---
+title: Stream changes with Change Data Capture (CDC)
+sidebarTitle: Change Data Capture (CDC)
+description: Enable PostgreSQL logical replication (publications and slots) or MySQL binlog streaming to sync real-time changes to Airbyte, Fivetran, Debezium, or ClickHouse.
+---
+
+<sub>Updated December 24, 2026</sub>
+
+Change Data Capture (CDC) lets downstream tools read every `INSERT`, `UPDATE`, and `DELETE` from your database in near real time without polling production tables. Raff supports CDC on both **PostgreSQL** (logical replication) and **MySQL** (GTID binary logs) at no extra cost.
+
+## Common use cases
+
+- **Analytics & data warehouses**: sync tables into ClickHouse, BigQuery, Snowflake, or DuckDB with Airbyte, Fivetran, or PeerDB.
+- **Event streaming**: connect Debezium to stream database mutations into Kafka or Valkey.
+- **Search & cache invalidation**: keep Meilisearch, Typesense, Elasticsearch, or Valkey in sync with your primary database.
+
+## PostgreSQL logical replication
+
+### 1. Turn on Logical WAL
+
+<Steps>
+  <Step title="Open the Replicas tab">
+    Open your PostgreSQL database and scroll to **Change Data Capture (Logical Replication)**.
+  </Step>
+  <Step title="Switch Logical WAL on">
+    Toggle **Logical WAL** on and confirm. Raff sets `wal_level = logical`, configures 10 replication slots and WAL senders, sets a disk safety cap (`max_slot_wal_keep_size`), grants `REPLICATION` to `raffadmin`, and performs one brief restart (~10 seconds).
+  </Step>
+</Steps>
+
+### 2. Create a publication
+
+In the **Publications** panel, click **New**:
+
+- Give it a name (for example `airbyte_pub`).
+- Choose **All tables (`FOR ALL TABLES`)** or list specific tables (`public.orders, public.customers`).
+- Pick which operations to broadcast (`INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`).
+
+### 3. Manage replication slots and roles
+
+- **Replication slots**: your CDC consumer (Airbyte, Debezium, Fivetran) can create its own slot automatically, or you can create one manually under **Replication slots** using `pgoutput` (standard) or `wal2json` (JSON output, available on Raff PostgreSQL images with E4 extensions).
+- **Least-privilege user**: instead of giving a CDC tool `raffadmin`, create a read-only user in **Access → Users**, then flip its switch on under **Replication role access** (`REPLICATION`).
+- **Connect directly**: logical replication requires the **direct** PostgreSQL port (`5432`), never the PgBouncer pooler (`6432` / `6543`).
+
+<Warning>
+  Monitor inactive replication slots. An abandoned slot retains WAL on disk until the consumer reconnects or the slot is dropped. Raff protects your disk automatically with `max_slot_wal_keep_size` (256 MB on Free; 25% of storage up to 10 GB on Paid), and shows live **Retained WAL** in the dashboard so you can drop unused slots in one click.
+</Warning>
+
+## MySQL binlog streaming
+
+Raff MySQL databases already run with `log_bin = ON`, `binlog_format = ROW`, `binlog_row_image = FULL`, and `gtid_mode = ON`.
+
+<Steps>
+  <Step title="Check live coordinates">
+    Open your MySQL database → **Replicas** → **Change Data Capture (Binlog Streaming)** to see the active `binlog_format`, `server_id`, current binlog file and position, and retained binlog size.
+  </Step>
+  <Step title="Grant binlog privileges to a user">
+    Under **Binlog reader privileges**, switch on the user your CDC consumer will use (for example a dedicated read-only user or `raffadmin`). Raff grants `REPLICATION SLAVE` and `REPLICATION CLIENT` immediately with zero restart.
+  </Step>
+  <Step title="Point your consumer at the primary">
+    Configure Debezium, Airbyte, or Fivetran with your MySQL host, port, TLS (`REQUIRED`), `server_id`, and the enabled user.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Manage database users" icon="users" href="/products/store/databases/quickstart-guides/manage-users">
+    Create a dedicated user for your CDC consumer.
+  </Card>
+  <Card title="High availability and replicas" icon="git-branch" href="/products/store/databases/concepts/high-availability-and-replicas">
+    Add read replicas or automatic failover.
+  </Card>
+</CardGroup>

@@ -4,7 +4,7 @@ sidebarTitle: Turn on extensions
 description: Turn on pgvector, PostGIS, pg_cron, pg_trgm and other PostgreSQL extensions on a Raff managed database.
 ---
 
-<sub>Updated December 15, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 PostgreSQL extensions add features to the database: `vector` for AI embeddings, `postgis` for maps and location data, `pg_cron` for scheduled jobs, `pg_trgm` for fuzzy search and many more. Turning one on takes a second and needs no restart.
 
@@ -19,7 +19,7 @@ PostgreSQL extensions add features to the database: `vector` for AI embeddings, 
     Open the database, go to **Settings** and find **Extensions**. It shows how many are on.
   </Step>
   <Step title="Find the extension">
-    The most used ones are at the top: `vector`, `postgis`, `pg_cron`, `pg_trgm`, `pg_stat_statements`, `hstore`, `uuid-ossp`, `citext`, `ltree`, `pgcrypto`, `unaccent`. Use **Search** or **Show all** for the rest.
+    The most used ones are at the top: `vector`, `postgis`, `pg_cron`, `pgmq`, `pgaudit`, `pg_partman`, `pg_repack`, `hypopg`, `http`, `pg_hint_plan`, `pg_trgm`, `pg_stat_statements`, `hstore`, `uuid-ossp`, `citext`, `ltree`, `pgcrypto`, `unaccent`. Use **Search** or **Show all** for the rest.
   </Step>
   <Step title="Tick it">
     Tick the checkbox. The extension is installed in `defaultdb` with anything it depends on. Untick to remove it.
@@ -35,6 +35,13 @@ PostgreSQL extensions add features to the database: `vector` for AI embeddings, 
 | `vector` | Embeddings and similarity search for AI and RAG (pgvector) |
 | `postgis` | Maps and location data: points, shapes, distance and area queries (PostGIS) |
 | `pg_cron` | Scheduled jobs that run inside the database |
+| `pgmq` | Lightweight SQS-style message queue inside PostgreSQL (no separate broker needed) |
+| `pgaudit` | Session and object audit logging (also configurable from **Settings → Audit & security**) |
+| `pg_partman` | Automated time- and ID-based table partitioning |
+| `pg_repack` | Reclaim table and index bloat online with minimal locking |
+| `hypopg` | Hypothetical indexes for zero-cost `EXPLAIN` what-if testing |
+| `http` | Outbound HTTP requests from SQL functions |
+| `pg_hint_plan` | Control query execution plans with SQL comment hints |
 | `pg_trgm` | Fuzzy text search and `LIKE '%...%'` indexes |
 | `pg_stat_statements` | Slow query statistics in **Monitoring** |
 | `uuid-ossp`, `pgcrypto` | UUIDs, hashing and encryption functions |
@@ -81,6 +88,21 @@ SELECT cron.unschedule('nightly-cleanup');
 ```
 
 Read-only and read-write users cannot schedule jobs.
+
+## Lightweight queues with `pgmq`
+
+Need background job queues without running Kafka? Tick **`pgmq`** under **Settings → Extensions** (Raff automatically grants `pgmq` schema permissions to `raffadmin`):
+
+```sql
+SELECT pgmq.create('emails');
+SELECT pgmq.send('emails', '{"to":"alice@example.com","template":"welcome"}'::jsonb);
+
+-- Pop 1 message with a 30-second visibility timeout
+SELECT msg_id, message FROM pgmq.read('emails', 30, 1);
+
+-- Acknowledge once processed
+SELECT pgmq.delete('emails', 1);
+```
 
 ## Do it from your tools
 

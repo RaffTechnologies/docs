@@ -4,7 +4,7 @@ sidebarTitle: Back up and restore
 description: Take an on-demand backup, restore a backup into a new database or over the current one, and restore PostgreSQL or MySQL to any second.
 ---
 
-<sub>Updated December 15, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Raff backs up every database every night, between 02:00 and 05:00 UTC. You can also take a backup at any time, restore a backup into a new database while the original keeps running, or overwrite the database with an older state. Paid plans include 7 days of retention and let you choose 14, 30, 60, or 90 days from the **Backups** tab with zero downtime; PostgreSQL and MySQL on paid plans restore to any second within their retention window.
 
@@ -43,6 +43,14 @@ Open the database, go to **Backups** and click **Back up now**. It appears in th
 </Steps>
 
 You can restore to any second since the start of your continuous recovery window shown at the top of the tab.
+
+## Look-before-restore preview
+
+Not sure if a backup or PITR timestamp has the exact rows you want before overwriting production?
+
+- Click **Preview copy** next to the point-in-time scrubber, click **Preview** on any restorable backup row, or choose **Preview as a 2h temporary copy first** inside the overwrite dialog.
+- Raff spins up a private 2-hour temporary clone (`<name>-preview`, auto-deleted after 2 hours) and opens directly on its **Data** tab so you can verify rows or keys safely.
+- Once confirmed, click **Restore parent** in the temporary clone banner to jump straight back to the parent database's **Backups** tab.
 
 ## Create a temporary expiring clone
 
