@@ -6,7 +6,7 @@ description: Full feature list for Virtual Machines on the Raff Platform, plus a
 
 import VmAtAGlance from '/snippets/vm-at-a-glance.mdx';
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 <VmAtAGlance />
 
@@ -55,7 +55,7 @@ import VmAtAGlance from '/snippets/vm-at-a-glance.mdx';
 - **Factory reset** — fresh OS install on the same template; preserves snapshots, backups, and volumes
 - **Hard reboot** — force-restart for unresponsive VMs
 - **Bulk operations** — select multiple VMs in the list and stop or delete them in one action
-- **Custom images for backup-based recovery** — Raff support can build a new VM from any retained backup if the original is destroyed
+- **Custom images for backup-based recovery** — Raff support can build a new VM from any backup the original VM still has. Deleting a VM deletes its backups
 
 ### Organization
 - **Tags** — free-form labels with optional priority (1-9), account-wide

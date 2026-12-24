@@ -3,7 +3,7 @@ title: Support
 description: How to reach Raff support, response times, working hours, languages, and what we help with
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 ## How we approach support
 
@@ -53,7 +53,7 @@ The core: anything that gets in the way of running your workload on Raff.
 | Account, login, billing, balance, invoices | Yes |
 | Quota and limit increases | Yes — see [Account limits](/products/build/virtual-machines/concepts/account-limits#request-a-limit-increase) |
 | VM creation / configuration / networking issues | Yes |
-| Backup-based VM recovery (rebuild a VM from a retained backup) | Yes |
+| Backup-based VM recovery (rebuild a VM from one of its backups) | Yes, while the original VM still exists |
 | Image and snapshot questions | Yes |
 | API and CLI integration questions | Yes |
 | SLA credit claims | Yes — within 30 days of the incident |
@@ -106,7 +106,7 @@ Many issues resolve faster from the docs than from a ticket. Check these first:
 | Can't connect (SSH refused, RDP timeout, locked out) | [Recover a locked-out VM](/products/build/virtual-machines/quickstart-guides/recover-locked-vm) and [Troubleshooting](/products/build/virtual-machines/troubleshooting) |
 | Need to grow a disk, resize, or fix mount issues | [Resize a VM](/products/build/virtual-machines/quickstart-guides/resize), [Volumes → Attach to a VM](/products/store/volumes/quickstart-guides/attach-to-vm) |
 | Lost a password | [Reset password](/products/build/virtual-machines/quickstart-guides/reset-password) |
-| Need to recover deleted data | [Enable backups](/products/build/virtual-machines/quickstart-guides/enable-backups) — and contact support to restore from a retained backup |
+| Need to recover files deleted inside a VM | Restore one of its [backups](/products/build/virtual-machines/quickstart-guides/enable-backups), or contact support. Backups of a deleted VM are gone with it |
 | Question about charges or credits | [Billing model](/products/build/virtual-machines/concepts/billing-model) and [Pricing](/products/build/virtual-machines/details/pricing) |
 
 If those don't fit, we're a message away.

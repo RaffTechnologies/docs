@@ -3,24 +3,22 @@ title: Delete a VM
 description: Permanently destroy a virtual machine, decide what to do with its volumes and VPCs, and credit unused subscription time back to your balance
 ---
 
-<sub>Updated May 8, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Deleting a VM removes it from your account and stops billing. The dashboard walks you through a **two-step confirmation** that lets you decide what to do with the VM's attached volumes and VPCs at the same time. On a subscription, the unused days and hours of the current term are credited back to your account balance.
 
 ## Before you delete — keep a recovery option
 
 <Warning>
-  Deletion is permanent. The VM's OS disk **and all of its snapshots** are destroyed. Plan recovery before you click destroy, not after.
+  Deletion is permanent. The VM's OS disk **and all of its snapshots and backups** are destroyed. Plan recovery before you click destroy, not after.
 </Warning>
 
 Two ways to keep a path back:
 
 | Option | What survives | How to recover later |
 |---|---|---|
-| **Take a backup first** | A retained backup of the VM's disk | Contact [support](mailto:support@rafftechnologies.com) — Raff support can use the backup to create a new VM with all your data and installation intact |
-| **Save a snapshot as an image** (do this *before* deleting) | A reusable custom image | Create a new VM from the image any time — see [Save VM disk as image](/api-reference/endpoint/save-vm-disk-as-image) |
-
-If you only care about specific files (not the whole VM), back them up to [Object Storage](/products/store/object-storage) or off-platform before deleting.
+| **Save the VM's disk as an image** (not available on Cost-Optimized and Windows Server Standard plans) | A reusable custom image | Create a new VM from the image any time — see [Save VM disk as image](/api-reference/endpoint/save-vm-disk-as-image) |
+| **Copy your data off** | Your files, in [Object Storage](/products/store/object-storage), on a [volume](/products/store/volumes) you keep, or off-platform | Create a new VM and copy the files back |
 
 ## Three ways to start
 
@@ -118,7 +116,7 @@ Click the red **Destroy VM** button. The VM and the elements you selected are re
 | **Public IPv4 / IPv6** | Released back to the regional pool — cannot be reclaimed |
 | **Subscription** | Closed; unused days and hours credited back to your account balance |
 | **PAYG billing** (if applicable) | Stops immediately |
-| **Backups** | Retained according to their backup retention policy |
+| **Backups and backup schedules** | Deleted with the VM, whatever their retention |
 | **Public IPs** | Detached but **not** released — you keep paying for the reservation until you release them separately |
 
 ## Bulk delete — same two-step flow
@@ -137,8 +135,6 @@ If you opted to keep volumes, VPCs, or Public IPs, those keep billing until you 
 
 - **Volumes** — see [Delete a volume](/products/store/volumes/quickstart-guides/delete-volume).
 - **Public IPs** — [release](/products/network/public-ips/quickstart-guides/release-ip) them if not reused on another VM.
-- **Backups** — survive per their retention. Keep one if you might want support to restore the VM later; otherwise delete from the [Backups tab](/products/build/virtual-machines/quickstart-guides/enable-backups) to stop the storage meter.
-- **Backup schedules** — orphaned schedules pointing at the destroyed VM should be removed from **Compute Resources → Backups → Scheduled Backups**.
 
 ## Subscription credit on delete
 
@@ -148,11 +144,10 @@ If the VM was running on PAYG, billing simply stops at the minute of deletion.
 
 ## Restore a deleted VM
 
-You can't undelete from the dashboard. To get back to a working VM:
+A deleted VM can't be brought back, and its backups are deleted with it. To get back to a working VM:
 
-1. **From a backup** — contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com) with the backup name or ID. Support can spin up a new VM from the backup with the same disk contents and installed software.
-2. **From an image** — if you saved the VM's disk as an image before deleting, create a new VM and pick the image under [OS template → Marketplace / Custom images](/products/build/virtual-machines/quickstart-guides/create-a-vm#3-pick-an-os-template).
-3. **From scratch** — if you have neither, start over with [Create a VM](/products/build/virtual-machines/quickstart-guides/create-a-vm).
+1. **From an image** — if you saved the VM's disk as an image before deleting, create a new VM and pick the image under [OS template → Marketplace / Custom images](/products/build/virtual-machines/quickstart-guides/create-a-vm#3-pick-an-os-template).
+2. **From scratch** — without an image, start over with [Create a VM](/products/build/virtual-machines/quickstart-guides/create-a-vm).
 
 ## Next steps
 
