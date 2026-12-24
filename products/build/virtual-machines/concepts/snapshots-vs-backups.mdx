@@ -3,12 +3,12 @@ title: Snapshots vs Backups
 description: Both capture a VM's disk state, but they answer different needs — manual restore points vs scheduled protection. Both are deleted with the VM.
 ---
 
-<sub>Updated October 27, 2026</sub>
+<sub>Updated December 24, 2026</sub>
 
 Snapshots and backups both capture a VM's disk state, but they're built for different jobs. The short version: **snapshots are manual restore points** you take before risky changes, **backups are scheduled protection** that runs in the background. You can use both on the same VM.
 
 <Warning>
-**Both snapshots and backups are deleted when you delete the VM.** Verified in `vm_deletion_processor.go` — the deletion flow removes snapshots, backup schedules, AND backup files all together. If you need data to survive VM deletion, you have to copy it elsewhere first (Object Storage, an attached Volume that you keep, or `scp` it off). The VM is the lifecycle owner; its protections die with it.
+**Both snapshots and backups are deleted when you delete the VM**, and so are its backup schedules, whatever the retention. If you need the data later, copy it elsewhere before you delete: Object Storage, an attached volume that you keep, or your own computer. See [Delete a VM](/products/build/virtual-machines/quickstart-guides/delete-vm).
 </Warning>
 
 ## Side by side
