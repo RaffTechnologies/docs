@@ -15770,6 +15770,9 @@ components:
         storage_read_only:
           type: boolean
           description: True while storage is at 95% or more and PostgreSQL or MySQL accept reads only. Writes come back below 90%
+        storage_full_at:
+          type: string
+          description: When storage reaches 95% of the plan at the speed of the last 24 hours (RFC 3339). Given from 80% of the plan until the database is read-only. Empty when storage is not growing or the day is more than 30 days away
 
     DatabaseMetricsPoint:
       type: object
