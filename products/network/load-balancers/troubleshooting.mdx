@@ -1,0 +1,123 @@
+---
+title: "Load Balancer troubleshooting"
+sidebarTitle: "Troubleshooting"
+description: "A server shows as down, visitors get no answer or wait, HTTPS errors, the wrong visitor address, and why a size or a VPC does not change"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Start on the load balancer's page: it says which servers get traffic, and why one does not.
+
+## A server is down
+
+<AccordionGroup>
+  <Accordion title="Connection refused">
+    Nothing listens on that port at the server's private address.
+
+    1. On the server, see what listens: `sudo ss -ltnp`
+    2. If it says `127.0.0.1:80`, the program takes only local visitors. Make it listen on `0.0.0.0` or on the private address, and restart it.
+    3. Check the number in **Your servers listen on**.
+  </Accordion>
+
+  <Accordion title="No answer in time">
+    A firewall on the server drops it, or the server is stopped.
+
+    - Linux: `sudo ufw allow from <VPC range> to any port <port> proto tcp`
+    - Windows: allow the port in Windows Firewall for the private network.
+
+    From another server in the VPC you can see the same as the load balancer: `nc -vz <private-address> <port>`
+  </Accordion>
+
+  <Accordion title="The page answered with an error, but the site works in my browser">
+    The check asks for the path over plain HTTP, without a host name, and wants an answer from 200 to 399.
+
+    - On an HTTPS port, use **The port answers** instead.
+    - If your web server gives another site, or a 404, to a request without a name, choose a path that the default site has.
+    - Try it on the server: `curl -i http://<private-address>:<port>/health`
+  </Accordion>
+
+  <Accordion title="Every server went down when I turned on PROXY protocol">
+    The servers do not expect it yet. Turn it off, then follow [See the visitor's address](/products/network/load-balancers/quickstart-guides/see-visitor-address), which changes both sides without a gap.
+  </Accordion>
+</AccordionGroup>
+
+## Visitors get no answer
+
+<AccordionGroup>
+  <Accordion title="The address does not answer">
+    1. Is there a server, and does at least one get traffic? With none, visitors get no answer.
+    2. Is the port open on the load balancer? 443 and 80 are two ports.
+    3. Does **Who can connect** leave the visitor out?
+    4. Does your domain's `A` record have the load balancer's address? `dig +short www.example.com`
+  </Accordion>
+
+  <Accordion title="Certificate error in the browser">
+    The certificate is on your servers. One of them has an old one, or one for another name. Ask each server by itself, from a server in the VPC:
+
+    ```bash
+    openssl s_client -connect <private-address>:443 -servername www.example.com </dev/null | openssl x509 -noout -subject -dates
+    ```
+  </Accordion>
+
+  <Accordion title="Visitors are signed out again and again">
+    Their sign-in is stored on one server and the next connection went to the other. Keep sessions in your database or in Valkey.
+  </Accordion>
+
+  <Accordion title="New visitors wait, and the ones who are in are fine">
+    The load balancer is full: its page shows as many connections as its size holds. [Choose a bigger size](/products/network/load-balancers/quickstart-guides/change-size). The address and the open connections stay.
+  </Accordion>
+
+  <Accordion title="Nobody got in for a moment, then it worked again">
+    The gateway stopped and started again. A [backup gateway](/products/network/load-balancers/concepts/sizes-and-backup-gateway) takes over when that happens.
+  </Accordion>
+
+  <Accordion title="A long connection closes after an hour">
+    A connection with no traffic for 1 hour is closed. Turn on keepalive in your program so that something is sent now and then.
+  </Accordion>
+</AccordionGroup>
+
+## Logs and addresses
+
+<AccordionGroup>
+  <Accordion title="My log shows a private address for every visitor">
+    That is the load balancer. See [See the visitor's address](/products/network/load-balancers/quickstart-guides/see-visitor-address).
+  </Accordion>
+
+  <Accordion title="My limit per visitor blocks everybody">
+    The same cause: the limit sees one address for all. Turn on PROXY protocol, and let the limit use the visitor's address.
+  </Accordion>
+</AccordionGroup>
+
+## Create, change and delete
+
+<AccordionGroup>
+  <Accordion title="It could not be created">
+    You pay nothing for it. The page says why. Try again from the page, or write to us with its name.
+  </Accordion>
+
+  <Accordion title="A server could not join the private network">
+    The load balancer's page names the server. The usual cause is another VPC with the same addresses: a server cannot be in both. Create the load balancer with a VPC that has other addresses, or take the server out of the other VPC first, then add it with **Change Servers**.
+  </Accordion>
+
+  <Accordion title="You have a VPC with this name already">
+    VPC names are used once in an account. If an earlier try could not be created, its VPC may still be there with your servers in it: choose that one instead of a new one.
+  </Accordion>
+
+  <Accordion title="The size does not change">
+    - The load balancer must be active. Wait until it is created.
+    - If the load balancer is paid by the month or longer, the difference is paid first. Top up your balance or check your card, then try again.
+    - If a payment for the load balancer is still open, pay it first.
+  </Accordion>
+
+  <Accordion title="I cannot delete my VPC">
+    A VPC with a load balancer in it cannot be deleted, also when creating it failed. Delete the load balancer first.
+  </Accordion>
+
+  <Accordion title="A port is refused">
+    135, 139, 445, 5985 and 5986 are closed on every public address. Choose another port for visitors. It may still go to one of these on your servers.
+  </Accordion>
+</AccordionGroup>
+
+## Still stuck?
+
+Email [support@rafftechnologies.com](mailto:support@rafftechnologies.com) with the load balancer's name, the server and the port, and what you see.

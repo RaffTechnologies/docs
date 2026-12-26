@@ -4,7 +4,7 @@ sidebarTitle: Tools
 description: Every tool the Raff MCP server gives an AI assistant, its arguments, and which tools change things.
 ---
 
-<sub>Updated December 6, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 The tools an AI assistant can call after you connect the Raff MCP server. You do not call them yourself: you ask in plain words and the assistant picks the tool. This page tells you what it can and cannot do.
 
@@ -90,6 +90,9 @@ Linux and Windows servers (virtual machines).
 | `list_server_backups` | A server's backups and when each expires | `server_id` |
 | `list_firewalls` | Firewalls (security groups) with their rules | none |
 | `list_tags` | The account's tags with colour, priority, how many servers have each, and the firewall each carries per project | none |
+| `list_vpcs` | The account's private networks (VPCs) | none |
+| `list_load_balancers` | [Load balancers](/products/network/load-balancers) with status, address, ports and which servers are up | none |
+| `get_load_balancer` | One load balancer: its size, every server on every port, whether it is up and why not, and open connections | `load_balancer_id` |
 
 ## Servers: write
 
@@ -108,6 +111,10 @@ No password is ever asked for or shown: a Linux server takes saved SSH keys, and
 | `restore_server_backup` | Puts a stopped server back to a backup, in place | `server_id`, `backup_id` | **Destructive** |
 | `set_server_firewall` | Puts a firewall on the server's public address, or takes it off | `server_id`, `firewall_id` | |
 | `set_firewall_tags` | Links a firewall to tags: every server of the project with one of the tags gets the firewall on its public address | `firewall_id`, `tag_ids` (the full list) | Applied in the background, about 20 seconds per server, and on servers that get the tag later. A tag carries one firewall per project. Account Owners and Admins by default |
+| `create_load_balancer` | Creates a load balancer for servers named one by one or by tag | `name`, `ports`, `server_ids`, `tag_id`, `size`, `high_availability`, `vpc_id` or `new_vpc_name`, `connect_servers`, `standby_region`, `confirm_monthly_price_usd` | Always needs a [confirmed quote](/products/ai/mcp/concepts/paid-changes). No `ports`: 80 and 443. No `size`: `small`. No `vpc_id`: the VPC the servers are in. `new_vpc_name` creates a VPC with the servers in it |
+| `resize_load_balancer` | Changes its size, or adds or removes its backup gateway | `load_balancer_id`, `size`, `high_availability`, `confirm_monthly_price_usd` | Needs a [confirmed quote](/products/ai/mcp/concepts/paid-changes) when it costs more. The address stays |
+| `update_load_balancer` | Changes its name, ports or servers | `load_balancer_id`, `name`, `ports`, `server_ids`, `tag_id`, `connect_servers`, `standby_region` | `ports` and `server_ids` are full lists. A port that stays keeps the settings you do not mention |
+| `delete_load_balancer` | Deletes a load balancer. Its address does not come back | `load_balancer_id`, `confirm_name` | **Destructive**. The servers are not touched |
 | `reinstall_server` | Erases the disk and installs an operating system again | `server_id`, `image_id`, `ssh_key_ids`, `confirm_name` | **Destructive**. `confirm_name` must equal the server's name |
 | `delete_server` | Deletes a server with its backups and snapshots | `server_id`, `confirm_name` | **Destructive**. Attached volumes are kept |
 
@@ -140,7 +147,7 @@ No password is ever asked for or shown: a Linux server takes saved SSH keys, and
 
 ## In the ChatGPT app
 
-The Raff app listed in ChatGPT manages what your account already has. It leaves out everything that buys or shows a price (`create_server`, `resize_server`, `create_server_snapshot`, `list_server_plans`, `create_cluster`, `add_node_pool`, `scale_node_pool`, `enable_cluster_ha`, `list_kubernetes_plans`, `list_database_plans`, `resize_database`, `restore_backup`, `create_app`, `scale_app`, `list_app_sizes`) and everything that shows a password or a kubeconfig (`get_kubeconfig`, `create_database_user`, `get_connection_string` and `get_app_env` without `reveal`). `create_database` there creates only the account's free database, without its password. Answers from the Raff documentation leave out prices there; they are on the [pricing page](https://rafftechnologies.com/pricing). Buy new things in the Raff dashboard.
+The Raff app listed in ChatGPT manages what your account already has. It leaves out everything that buys or shows a price (`create_server`, `create_load_balancer`, `resize_load_balancer`, `resize_server`, `create_server_snapshot`, `list_server_plans`, `create_cluster`, `add_node_pool`, `scale_node_pool`, `enable_cluster_ha`, `list_kubernetes_plans`, `list_database_plans`, `resize_database`, `restore_backup`, `create_app`, `scale_app`, `list_app_sizes`) and everything that shows a password or a kubeconfig (`get_kubeconfig`, `create_database_user`, `get_connection_string` and `get_app_env` without `reveal`). `create_database` there creates only the account's free database, without its password. Answers from the Raff documentation leave out prices there; they are on the [pricing page](https://rafftechnologies.com/pricing). Buy new things in the Raff dashboard.
 
 ## Documentation
 

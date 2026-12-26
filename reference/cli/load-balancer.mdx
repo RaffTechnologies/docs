@@ -1,0 +1,133 @@
+---
+title: "raff load-balancer"
+description: "Create, change and delete load balancers from the CLI: size, backup gateway, ports, health checks, and servers one by one or by tag"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+The `raff load-balancer` command group (short: `raff lb`) manages [load balancers](/products/network/load-balancers). See the sizes and prices with [`raff pricing load-balancer`](/reference/cli/pricing#load-balancer).
+
+## Subcommand index
+
+| Subcommand | What it does |
+|---|---|
+| [`list`](#list) | List load balancers in every project you can see |
+| [`get`](#get) | Show one with its ports and the state of its servers |
+| [`create`](#create) | Create a load balancer |
+| [`update`](#update) | Change the name, the ports, the servers, the size or the backup gateway |
+| [`add-server`, `remove-server`](#add-server-remove-server) | Add or remove servers, keeping the others |
+| [`delete`](#delete) | Delete it. Its address does not come back |
+
+---
+
+## list
+
+```bash
+raff load-balancer list [--vpc <vpc-id>] [--output table|json]
+```
+
+## get
+
+```bash
+raff load-balancer get <load-balancer-id> [--output table|json]
+```
+
+## create
+
+```bash
+raff load-balancer create --name <name> (--vpc <vpc-id> | --new-vpc <name>) --port <port>[:<server-port>] \
+  [--port ...] [--server <server-id> ... | --tag <tag-id>] [--size <size>] [--ha] [--wait]
+```
+
+Billing starts when it runs. `--wait` returns at that moment and prints the address.
+
+```bash
+# A website on two servers
+raff load-balancer create --name shop-lb --vpc <vpc-id> --port 80 --port 443 \
+  --server <server-id> --server <server-id> --wait
+
+# Visitors on 443, servers on 8443, every server with a tag
+raff load-balancer create --name api-lb --vpc <vpc-id> --port 443:8443 --tag <tag-id>
+
+# A bigger one with a backup gateway, and a new VPC with the servers in it
+raff load-balancer create --name shop-lb --new-vpc shop --size medium --ha --port 443 \
+  --server <server-id> --server <server-id> --wait
+```
+
+| Flag | Meaning | Default |
+|---|---|---|
+| `--size` | `small`, `medium` or `large` | `small` |
+| `--ha` | Add a backup gateway | off |
+| `--new-vpc` | Create a VPC with this name instead of using `--vpc`. The servers join it | |
+| `--new-vpc-cidr` | Range of the new VPC, /16 to /28 | a free one |
+| `--connect-servers` | Add servers that are outside the VPC to it, while they run | off |
+| `--standby-region` | Servers of this region, for example `eu-central`, get visitors only while no other server answers | all in turn |
+
+The new VPC goes to the project of `--project-id` or your configuration.
+
+These flags go on every `--port` of the command:
+
+| Flag | Meaning | Default |
+|---|---|---|
+| `--balance` | `roundrobin` or `leastconn` | `roundrobin` |
+| `--allow` | IPv4 addresses or networks that may connect, comma separated | everyone |
+| `--check`, `--check-path` | `tcp`, or `http` with a path | `tcp` |
+| `--check-interval` | Seconds between two checks, 2 to 300 | 5 |
+| `--check-fall`, `--check-rise` | Checks until out and until back, 1 to 10 | 3 and 2 |
+| `--proxy-protocol` | Tell the servers the visitor's address | off |
+
+For ports with different settings, give them all in a file with `--listeners-file`, as a JSON list in the shape of the [API](/api-reference/endpoint/create-load-balancer):
+
+```json
+[
+  {"port": 80},
+  {"port": 443, "target_port": 8443, "allowed_cidrs": ["198.51.100.0/24"]}
+]
+```
+
+## update
+
+```bash
+raff load-balancer update <load-balancer-id> [--name <name>] [--port ...] [--server ... | --tag <tag-id>] \
+  [--connect-servers] [--standby-region <region>] [--size <size>] [--ha on|off] [--force] [--wait]
+```
+
+`--port` is the whole new list: a port you leave out is closed, and one that is there already keeps its settings. Without `--port`, the other port flags change every port. `--server` is the whole new list too, and keeps the standby region.
+
+```bash
+raff load-balancer update <load-balancer-id> --check-path /health
+raff load-balancer update <load-balancer-id> --allow ""   # everyone may connect again
+raff load-balancer update <load-balancer-id> --standby-region ""   # every server in turn again
+raff load-balancer update <load-balancer-id> --size medium --ha on
+```
+
+A new size or a backup gateway [keeps the address](/products/network/load-balancers/quickstart-guides/change-size). When it costs more, the command shows the new price and asks. `--force` skips the question. If the load balancer was ordered as a subscription, the difference for the rest of the period is paid at once. `get` shows this as **Billing type**.
+
+## add-server, remove-server
+
+```bash
+raff load-balancer add-server <load-balancer-id> <server-id>... [--connect-servers] [--wait]
+raff load-balancer remove-server <load-balancer-id> <server-id>... [--wait]
+```
+
+## delete
+
+```bash
+raff load-balancer delete <load-balancer-id> [--force] [--wait]
+```
+
+Asks first. `--force` skips the question.
+
+## Related
+
+<CardGroup cols={3}>
+  <Card title="Load Balancers" icon="scale-balanced" href="/products/network/load-balancers">
+    What they do and what they cost.
+  </Card>
+  <Card title="raff_load_balancer (Terraform)" icon="cube" href="/reference/terraform/raff_load_balancer">
+    The same, declarative.
+  </Card>
+  <Card title="VPC commands" icon="network-wired" href="/reference/cli/vpc">
+    Manage your private networks.
+  </Card>
+</CardGroup>

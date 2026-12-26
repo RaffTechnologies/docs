@@ -3,7 +3,7 @@ title: "Raff Terraform Provider"
 description: "Provision and manage Raff resources declaratively with HashiCorp Terraform. 14 resources spanning compute, storage, networking, and IAM, plus 25+ data sources for discovery and pricing."
 ---
 
-<sub>Updated May 10, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 The **Raff Terraform Provider** lets you define your Raff infrastructure as code — versioned in git, reviewed in PRs, applied with `terraform apply`. The provider talks to the same public API as the dashboard and the [CLI](/reference/cli/introduction); the difference is the workflow: declarative state instead of imperative commands.
 
@@ -30,6 +30,7 @@ For one-off operations and shell-driven workflows, use the [CLI](/reference/cli/
 | Resource | What it manages |
 |---|---|
 | [`raff_vpc`](/reference/terraform/raff_vpc) | Virtual private cloud — RFC 1918 / RFC 6598, /16–/28 |
+| [`raff_load_balancer`](/reference/terraform/raff_load_balancer) | One public address for several servers of a VPC |
 | [`raff_ip`](/reference/terraform/raff_ip) | Reserved floating IP (IPv4 or IPv6) |
 | [`raff_security_group`](/reference/terraform/raff_security_group) | Firewall ruleset attached to VM NICs |
 

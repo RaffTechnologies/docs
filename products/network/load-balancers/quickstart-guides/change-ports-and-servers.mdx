@@ -1,0 +1,60 @@
+---
+title: "Change ports and servers of a load balancer"
+sidebarTitle: "Change ports and servers"
+description: "Open or close a port, limit who can connect, change the health check, and add or remove servers while the load balancer runs"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Every change here is live within about 10 seconds. Connections that are open stay open. The public address and the private network cannot be changed. For a bigger one or a backup gateway, see [Change the size](/products/network/load-balancers/quickstart-guides/change-size).
+
+## Ports
+
+Open the load balancer's page and edit the port. One window holds everything about it:
+
+| Setting | Choices |
+|---|---|
+| **Visitors connect to** and **Your servers listen on** | The two port numbers. They may differ, for example 443 and 8443 |
+| **Who can connect** | Everybody, or only these addresses: up to 50 IPv4 addresses or networks |
+| **Who gets the next visitor** | Each server in turn, or the least busy one for connections that stay open long |
+| **How we check a server** | The port answers, or a page answers, for example `/health` |
+| **PROXY protocol** | See [See the visitor's address](/products/network/load-balancers/quickstart-guides/see-visitor-address) |
+
+<Warning>
+  The page check asks over plain HTTP, without a host name. Use it for ports where your servers speak HTTP. For HTTPS ports use **The port answers**.
+</Warning>
+
+## Servers
+
+To add or remove servers, click **Change Servers** on the load balancer's page. A server you remove gets no new visitors, and the connections it has stay open until they end.
+
+A server that is not in the private network yet is added to it. It keeps running and gets visitors once it is in.
+
+<CodeGroup>
+```bash Add
+raff load-balancer add-server <load-balancer-id> <server-id>
+```
+
+```bash Add one from outside the VPC
+raff load-balancer add-server <load-balancer-id> <server-id> --connect-servers
+```
+
+```bash Remove
+raff load-balancer remove-server <load-balancer-id> <server-id>
+```
+</CodeGroup>
+
+## From the API
+
+`PATCH` keeps what you leave out, but `listeners` and `targets` are full lists: send every port and every server you want to keep, and `standby_region` with the servers if you use it. `connect_servers` lets servers from outside the VPC join it. See [Update load balancer](/api-reference/endpoint/update-load-balancer).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="See the visitor's address" icon="location-dot" href="/products/network/load-balancers/quickstart-guides/see-visitor-address">
+    Real addresses in your logs with PROXY protocol.
+  </Card>
+  <Card title="Delete a load balancer" icon="trash" href="/products/network/load-balancers/quickstart-guides/delete-load-balancer">
+    What stops, and what stays.
+  </Card>
+</CardGroup>

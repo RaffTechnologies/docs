@@ -3,7 +3,7 @@ title: "raff pricing"
 description: "Browse the public pricing catalog from the CLI — VM plans, volume / backup / snapshot per-GB rates, floating IP family rates."
 ---
 
-<sub>Updated November 8, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 The `raff pricing` command group browses Raff's public pricing catalog. Use it to discover plan IDs (for `raff vm create --pricing-id`), per-GB storage rates (for cost forecasting), and floating IP rates. Output supports `--output json` for scripting.
 
@@ -16,6 +16,7 @@ The `raff pricing` command group browses Raff's public pricing catalog. Use it t
 | [`backup`](#backup) | Show per-GB backup storage pricing |
 | [`snapshot`](#snapshot) | Show per-GB snapshot storage pricing |
 | [`ip`](#ip) | Show floating IP pricing |
+| [`load-balancer`](#load-balancer) | List load balancer sizes with their prices |
 
 ---
 
@@ -69,6 +70,14 @@ raff pricing ip [--output table|json]
 ```
 
 Show floating IP pricing by family (IPv4, IPv6). Output columns: `FAMILY`, `$/HR`, `$/MO`, `$/YR`, `$/24MO`.
+
+## load-balancer
+
+```bash
+raff pricing load-balancer [--output table|json]
+```
+
+List every [load balancer](/products/network/load-balancers) size with and without a backup gateway, the cheapest first. The public address is included. Output columns: `SIZE`, `BACKUP GATEWAY`, `OPEN CONNECTIONS`, `vCPU`, `RAM`, `$/HR`, `$/MO`, `$/YR`, `$/24MO`, `REGIONS`.
 
 ## Related
 

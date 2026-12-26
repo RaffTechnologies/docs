@@ -1,0 +1,74 @@
+---
+title: "Load Balancers: one address, several servers"
+sidebarTitle: "Overview"
+description: "Spread your visitors over several servers behind one public address. A server that stops answering is left out until it is back."
+icon: "scale-balanced"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+A **Raff Load Balancer** takes your visitors on one public address and shares them between your servers. When a server stops answering, visitors go to the others until it is back. It starts at **\$9.99 a month**, with the public address and the traffic included.
+
+It passes on any TCP port, so it works for websites, APIs, mail and databases. The servers stay in a [private network (VPC)](/products/network/vpc) and need no public address of their own.
+
+<Frame>
+  ![The size step of a load balancer order in the dashboard: Medium with a backup gateway, and the price beside it](/images/products/network/load-balancers/hero.png)
+</Frame>
+
+## When you need one
+
+- **Your site must stay up when one server stops**, for example during an update or a restart.
+- **One server is not enough** and you want to add a second one instead of a bigger one.
+- **You add and remove servers often** and do not want to change your DNS record each time.
+
+## What you get
+
+| | |
+|---|---|
+| **A gateway of your own** | It is not shared with other customers. Add a [backup gateway](/products/network/load-balancers/concepts/sizes-and-backup-gateway), and it takes over in seconds if the first one stops |
+| **Three sizes** | For up to 10,000, 24,000 or 51,000 connections at once. [Change the size](/products/network/load-balancers/quickstart-guides/change-size) later and keep the address |
+| **Health checks** | A server that fails 3 checks in a row gets no new visitors until it answers again |
+| **Servers by tag** | Give a new server the tag and it gets visitors within about 10 seconds |
+| **HTTPS end to end** | Encrypted traffic is passed on as it is. The certificate stays on your servers |
+| **Servers in two regions** | All of them in turn, or [one region on standby](/products/network/load-balancers/quickstart-guides/servers-in-two-regions) |
+| **The private network, made for you** | Pick your servers, and the order creates their network and connects them |
+
+## Most viewed
+
+<CardGroup cols={2}>
+  <Card title="Create a load balancer" icon="plus" href="/products/network/load-balancers/quickstart-guides/create-load-balancer">
+    Pick the servers, the ports and a name.
+  </Card>
+  <Card title="A website on two servers" icon="globe" href="/products/network/load-balancers/quickstart-guides/website-on-two-servers">
+    From two empty servers to one address.
+  </Card>
+  <Card title="Add servers by tag" icon="tag" href="/products/network/load-balancers/quickstart-guides/add-servers-by-tag">
+    New servers get visitors by themselves.
+  </Card>
+  <Card title="Troubleshooting" icon="life-ring" href="/products/network/load-balancers/troubleshooting">
+    A server is down, or nobody gets in.
+  </Card>
+</CardGroup>
+
+## Browse
+
+<CardGroup cols={3}>
+  <Card title="Quickstart & guides" icon="rocket" href="/products/network/load-balancers/quickstart-guides/create-load-balancer">
+    Create, change, grow, delete.
+  </Card>
+  <Card title="Concepts" icon="lightbulb" href="/products/network/load-balancers/concepts/how-it-works">
+    What happens between a visitor and a server.
+  </Card>
+  <Card title="Details" icon="circle-info" href="/products/network/load-balancers/details/features-and-limits">
+    Settings, limits and pricing.
+  </Card>
+  <Card title="Troubleshooting" icon="life-ring" href="/products/network/load-balancers/troubleshooting">
+    A server is down, or nobody gets in.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/endpoint/list-load-balancers">
+    Load balancer endpoints.
+  </Card>
+  <Card title="Changelog" icon="clock-rotate-left" href="/api-reference/changelog">
+    All API updates and changes.
+  </Card>
+</CardGroup>

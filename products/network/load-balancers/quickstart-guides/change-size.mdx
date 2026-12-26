@@ -1,0 +1,85 @@
+---
+title: "Change a load balancer's size"
+sidebarTitle: "Change the size"
+description: "Make a load balancer bigger or smaller, or add or remove its backup gateway, while it runs and with the same address"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Change the size when your load balancer gets full, or add a backup gateway when your site must not wait. The public address, the ports and the servers stay as they are. Not sure which one you need? See [Sizes and the backup gateway](/products/network/load-balancers/concepts/sizes-and-backup-gateway).
+
+## Steps
+
+The load balancer must be active.
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the load balancer">
+        **Networking**, then **Load Balancers**, then the load balancer.
+      </Step>
+      <Step title="Click Change Size">
+        Pick the size, and whether a backup takes over. The window shows the price now and after the change.
+      </Step>
+      <Step title="Confirm">
+        If there is something to pay first, you go to the payment page.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    raff load-balancer update <load-balancer-id> --size medium
+    raff load-balancer update <load-balancer-id> --ha on
+    ```
+
+    When the new price is higher, the command shows it and asks. See [raff load-balancer](/reference/cli/load-balancer#update).
+  </Tab>
+  <Tab title="Terraform">
+    ```hcl
+    resource "raff_load_balancer" "shop" {
+      # ...
+      size       = "medium"
+      ha_enabled = true
+    }
+    ```
+
+    Both change in place. See [raff_load_balancer](/reference/terraform/raff_load_balancer).
+  </Tab>
+  <Tab title="API">
+    ```bash
+    curl -X PATCH https://api.rafftechnologies.com/api/v1/load-balancers/<load-balancer-id> \
+      -H "X-API-Key: $RAFF_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"size": "medium", "ha_enabled": true}'
+    ```
+
+    See [Update load balancer](/api-reference/endpoint/update-load-balancer).
+  </Tab>
+</Tabs>
+
+## What happens to your visitors
+
+1. A gateway of the new size starts next to the old one. The old one keeps serving.
+2. When the new one is ready, it takes over the address. New visitors go to it.
+3. The old one keeps the connections that are open until they end, for one hour at most. Then it goes.
+
+A backup gateway you add starts next to yours and waits. One you remove just goes. The status is **updating** until the change is done.
+
+## What you pay
+
+How you ordered the load balancer counts, also if your account pays another way today.
+
+- **Ordered as pay as you go:** the new hourly price from then on.
+- **Paid by the month or longer, higher price:** you pay the difference for the rest of the period first. If neither your balance nor your card can pay it, nothing changes.
+- **Paid by the month or longer, lower price:** the difference for the rest of the period goes to your balance.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Pricing" icon="tag" href="/products/network/load-balancers/details/pricing">
+    What each size costs and when it is charged.
+  </Card>
+  <Card title="Change ports and servers" icon="sliders" href="/products/network/load-balancers/quickstart-guides/change-ports-and-servers">
+    While it runs, without cutting visitors off.
+  </Card>
+</CardGroup>

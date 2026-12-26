@@ -1,0 +1,124 @@
+---
+title: "Create a load balancer"
+description: "Pick your servers, open the ports your visitors use, choose a size, and point your domain at one public address"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Four short steps in the dashboard: which servers, which ports, how big, which name. It is usually ready in one to two minutes.
+
+## Before you start
+
+- **Your servers**, at least one of them in **US East**. They do not need a private network (VPC) yet: the order can create one and add them. If you use a VPC you have, it must be in US East.
+- The program on your servers listens on the server's **private address**, or on every address (`0.0.0.0`), not only on `127.0.0.1`.
+- The server's own firewall (`ufw`, `firewalld`, Windows Firewall) lets in the port from the VPC. A [Raff Firewall](/products/network/firewall) group needs no rule: it covers public addresses only.
+
+## Steps
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the Load Balancers tab">
+        In the left sidebar, click **Networking**, then **Load Balancers**, then create one.
+      </Step>
+      <Step title="Which servers get the traffic?">
+        Tick the servers. Or choose by tag: every server in the private network with the tag gets visitors, also one you add later. With servers in two regions, you also say [which region goes first](/products/network/load-balancers/quickstart-guides/servers-in-two-regions).
+
+        Under the servers, choose the **Private network**. **A new one** is free and is made with the order. **One I have** uses a VPC of yours. Servers that are not in it yet are added when you order. They keep running and keep their public addresses.
+      </Step>
+      <Step title="Which ports?">
+        **Visitors connect to** is the port on the public address. **Your servers listen on** is the port on your servers. A website needs 80 and 443.
+
+        Open a port's window to say who can connect, who gets the next visitor and how a server is checked. The defaults suit a website.
+      </Step>
+      <Step title="How big?">
+        **Small** holds up to 10,000 connections at once. Then choose what happens if the gateway stops: it starts again by itself, or a backup takes over. See [Sizes and the backup gateway](/products/network/load-balancers/concepts/sizes-and-backup-gateway). You can change both later.
+      </Step>
+      <Step title="Name it">
+        Up to 64 characters. You can change it later.
+      </Step>
+      <Step title="Order">
+        On a pay-as-you-go account click **Create Load Balancer**. On a monthly account click **Continue to Payment** and pay for a month, a year or 24 months.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    raff load-balancer create \
+      --name shop-lb \
+      --vpc <vpc-id> \
+      --port 80 --port 443 \
+      --server <server-id> --server <server-id> \
+      --wait
+    ```
+
+    `--wait` returns when it runs and prints its address. This makes a Small one without a backup gateway. To choose, add `--size medium` and `--ha`.
+
+    To create the VPC in the same command, use `--new-vpc shop` instead of `--vpc`. To add servers to a VPC you have, add `--connect-servers`. See [raff load-balancer](/reference/cli/load-balancer).
+  </Tab>
+  <Tab title="Terraform">
+    ```hcl
+    resource "raff_load_balancer" "shop" {
+      name       = "shop-lb"
+      vpc_id     = raff_vpc.shop.id
+      server_ids = raff_vm.web[*].id
+
+      listener {
+        port = 80
+      }
+
+      listener {
+        port = 443
+      }
+    }
+    ```
+
+    `size` and `ha_enabled` choose another size and a backup gateway. See [raff_load_balancer](/reference/terraform/raff_load_balancer).
+  </Tab>
+  <Tab title="API">
+    ```bash
+    curl -X POST https://api.rafftechnologies.com/api/v1/load-balancers \
+      -H "X-API-Key: $RAFF_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "shop-lb",
+        "vpc_id": "<vpc-id>",
+        "listeners": [{"port": 80}, {"port": 443}],
+        "targets": {"server_ids": ["<server-id>", "<server-id>"]}
+      }'
+    ```
+
+    To create the VPC in the same call, send `"new_vpc": {"name": "shop"}` instead of `vpc_id`. `size` and `ha_enabled` choose another size and a backup gateway. See [Create load balancer](/api-reference/endpoint/create-load-balancer).
+  </Tab>
+</Tabs>
+
+## Verify
+
+Open the load balancer's page. It shows the public address and how many servers get traffic. Then ask it directly:
+
+```bash
+curl -I http://<public-address>
+```
+
+If a server shows as down, the page says why. See [Troubleshooting](/products/network/load-balancers/troubleshooting).
+
+## Point your domain at it
+
+Add an `A` record for your domain with the public address, where your domain is managed. The address stays the same for as long as the load balancer exists.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="A website on two servers" icon="globe" href="/products/network/load-balancers/quickstart-guides/website-on-two-servers">
+    From two empty servers to one address.
+  </Card>
+  <Card title="Add servers by tag" icon="tag" href="/products/network/load-balancers/quickstart-guides/add-servers-by-tag">
+    New servers get visitors by themselves.
+  </Card>
+  <Card title="Change ports and servers" icon="sliders" href="/products/network/load-balancers/quickstart-guides/change-ports-and-servers">
+    While it runs, without cutting visitors off.
+  </Card>
+  <Card title="See the visitor's address" icon="location-dot" href="/products/network/load-balancers/quickstart-guides/see-visitor-address">
+    Real addresses in your logs with PROXY protocol.
+  </Card>
+</CardGroup>

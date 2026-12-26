@@ -23,6 +23,7 @@ info:
     - `GET /api/v1/public/pricing/backup` — backup storage pricing
     - `GET /api/v1/public/pricing/ip` — IP address pricing
     - `GET /api/v1/public/pricing/vpn` — VPN gateway and site-to-site tunnel pricing
+    - `GET /api/v1/public/pricing/load-balancers`: load balancer pricing and the regions that have load balancers
     - `GET /api/v1/public/pricing/database` — managed database pricing (plans, high availability, read replicas, extra storage)
     - `GET /api/v1/public/pricing/kubernetes` — managed Kubernetes pricing (worker node plans, HA control plane, storage nodes)
 
@@ -357,6 +358,37 @@ paths:
                     example: true
                   pricing:
                     $ref: '#/components/schemas/VPNPricing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/public/pricing/load-balancers:
+    get:
+      tags:
+        - Catalog
+      summary: Get load balancer pricing
+      description: |
+        Returns the price of every load balancer size, with and without a backup gateway, in `plans`, the cheapest first. Each one says how many connections it holds open at once and in which regions you can create it. The price includes the gateways and the public IPv4 address.
+
+        `pricing` is the cheapest plan again.
+      operationId: listLoadBalancerPricing
+      security: []
+      responses:
+        '200':
+          description: Load balancer pricing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  pricing:
+                    $ref: '#/components/schemas/LoadBalancerPricing'
+                  plans:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LoadBalancerPricing'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -1538,6 +1570,294 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/load-balancers:
+    get:
+      tags:
+        - Networking
+      summary: List load balancers
+      description: |
+        List the load balancers in every project where your key's role holds `vpc.view`. Pass `vpc_id` for those of one VPC.
+      operationId: listLoadBalancers
+      parameters:
+        - name: vpc_id
+          in: query
+          required: false
+          description: Only the load balancers of this VPC.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of load balancers
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - load_balancers
+                properties:
+                  load_balancers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LoadBalancer'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Your key's role cannot see this VPC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags:
+        - Networking
+      summary: Create load balancer
+      description: |
+        Create a load balancer in a VPC. It gets its own public IPv4 address and sends each visitor to one of your servers over their private addresses. The servers need no public address of their own.
+
+        ## Before you start
+
+        - A **VPC ID** from `GET /api/v1/vpcs`, or `new_vpc` to create a VPC in the same call. The load balancer is created in the project and region of the VPC.
+        - The **server IDs** from `GET /api/v1/vms`, or a **tag ID** from `GET /api/v1/tags`. With a tag, every server in the VPC that has it gets traffic, also one you tag later. You can leave `targets` out and add the servers afterwards.
+        - A **size**: `small`, `medium` or `large`. The prices, the connections of each size and the regions that have load balancers are in `GET /api/v1/public/pricing/load-balancers`. You can change the size later.
+
+        ## Servers outside the VPC
+
+        A server that is not in the VPC is refused, unless you send `connect_servers`: then it joins the VPC while it runs. With `new_vpc` the servers always join. They are in `connecting_server_ids` until they are in. If one cannot join, the load balancer becomes `failed`, and `status_detail` names the server.
+
+        The servers can be in more than one region. Name one of them in `targets.standby_region` to keep its servers in reserve.
+
+        ## What happens next
+
+        The answer comes at once with `status` `creating` and an empty `public_ip`. Ask `GET /api/v1/load-balancers/{id}` until `status` is `active`. If it could not be created, `status` is `failed`, `status_detail` says why, and nothing is charged.
+
+        ## Billing
+
+        Billing starts when the load balancer is `active`: by the hour on pay-as-you-go accounts, by the month on subscription accounts. The price includes the public address.
+
+        ## Permissions
+
+        `vpc.create` in the VPC's project. Each server in `server_ids` needs `vm.view` in that server's project, and `tag_id` needs `vm.view` in the VPC's project. A server that joins the VPC needs `vm.manage` in its project.
+      operationId: createLoadBalancer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLoadBalancerRequest'
+            examples:
+              website:
+                summary: A website on two servers
+                value:
+                  name: shop-lb
+                  vpc_id: 5f1c7a52-3f0e-4c1c-9d0b-7f6c2b8a1e44
+                  listeners:
+                    - port: 80
+                    - port: 443
+                  targets:
+                    server_ids:
+                      - 0b7f0c0e-58e6-4d0a-9a53-3f7f4f0c9b11
+                      - 9d2c1f7a-6a0b-4b57-8f0c-1c5e2d3a4b22
+              tag:
+                summary: Every server with a tag
+                value:
+                  name: api-lb
+                  vpc_id: 5f1c7a52-3f0e-4c1c-9d0b-7f6c2b8a1e44
+                  listeners:
+                    - port: 443
+                      target_port: 8443
+                      balance: leastconn
+                  targets:
+                    tag_id: 3c9e4d21-7b1a-4f7e-8a43-2e6d5c4b3a33
+              backup:
+                summary: A bigger one with a backup gateway
+                value:
+                  name: shop-lb
+                  vpc_id: 5f1c7a52-3f0e-4c1c-9d0b-7f6c2b8a1e44
+                  size: medium
+                  ha_enabled: true
+                  listeners:
+                    - port: 443
+                  targets:
+                    server_ids:
+                      - 0b7f0c0e-58e6-4d0a-9a53-3f7f4f0c9b11
+                      - 9d2c1f7a-6a0b-4b57-8f0c-1c5e2d3a4b22
+              newVpc:
+                summary: With a new VPC, and servers in a second region on standby
+                value:
+                  name: shop-lb
+                  new_vpc:
+                    name: shop
+                    cidr: 10.20.0.0/24
+                  listeners:
+                    - port: 80
+                    - port: 443
+                  targets:
+                    server_ids:
+                      - 0b7f0c0e-58e6-4d0a-9a53-3f7f4f0c9b11
+                      - 9d2c1f7a-6a0b-4b57-8f0c-1c5e2d3a4b22
+                    standby_region: eu-central
+      responses:
+        '202':
+          description: The load balancer is being created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadBalancer'
+        '400':
+          description: A setting or a size is not allowed, a server is not in this VPC, or a VPC has the new one's name already. `error` or `message` says which.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/InsufficientBalance'
+        '403':
+          $ref: '#/components/responses/BillingValidationFailed'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: The VPC is being deleted, or its region has no load balancers yet. With `new_vpc`, none of the servers is in a region that has them.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/load-balancers/{id}:
+    get:
+      tags:
+        - Networking
+      summary: Get load balancer
+      description: |
+        Get one load balancer with its public address, its open connections and the state of every server on every port. Needs `vpc.view` in its project.
+      operationId: getLoadBalancer
+      parameters:
+        - $ref: '#/components/parameters/LoadBalancerIDPath'
+      responses:
+        '200':
+          description: The load balancer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadBalancer'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags:
+        - Networking
+      summary: Update load balancer
+      description: |
+        Change the name, the ports, the servers, the size or the backup gateway. What you leave out stays as it is.
+
+        - `listeners` replaces the whole list: send every port you want to keep.
+        - `targets` replaces the servers or the tag, and `standby_region` with them. Send `{}` to remove them all.
+        - With `connect_servers`, servers outside the VPC join it instead of being refused. Without `targets` it adds the servers the load balancer has already that are outside. Those it has already are never refused. If one cannot join, the load balancer goes on without it, and `status_detail` names it.
+
+        A change of the name, the ports or the servers reaches the load balancer within about 10 seconds. `status` is `updating` until a change is done. The address and the VPC cannot be changed.
+
+        ## Size and backup gateway
+
+        `size` and `ha_enabled` can be changed while the load balancer is `active`. A gateway of the new size starts next to the old one and then takes over the address. The old one takes no new connections and closes when the open ones have ended, after one hour at the latest.
+
+        ## Billing
+
+        How it is paid follows the load balancer's `billing_type`, not how the account pays today:
+        - **`payg`**: the new hourly price from then on.
+        - **`subscription`**: you pay the difference for the rest of the billing period first, from the balance, then from the card on file. If neither can pay, the answer is `402` and nothing changes. For a smaller size, or without the backup gateway, the difference goes back to the balance.
+
+        Sending the size it has already costs nothing.
+
+        ## Permissions
+
+        `vpc.manage` in the load balancer's project, and `vm.view` for the servers or the tag you name. A server that joins the VPC needs `vm.manage` in its project.
+      operationId: updateLoadBalancer
+      parameters:
+        - $ref: '#/components/parameters/LoadBalancerIDPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLoadBalancerRequest'
+      responses:
+        '200':
+          description: The changed load balancer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadBalancer'
+        '400':
+          description: A setting or a size is not allowed, a server is not in this VPC, or the size cannot change because a payment for the load balancer is still open. `error` or `message` says which.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: The rest of the billing period costs more with this size or backup gateway, and neither the balance nor the card on file could pay it. Nothing changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Your key's role cannot change this load balancer, cannot see a server you named, or cannot add it to the VPC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: The load balancer is being deleted, it could not be created, or its size was sent before it was `active`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Networking
+      summary: Delete load balancer
+      description: |
+        Delete a load balancer. Your servers are not touched. **Its public address stops answering and does not come back**, so change your DNS record first.
+
+        The answer comes at once and the rest happens in the background: `GET` shows `status` `deleting`, then answers 404. Billing stops, and on a subscription the unused days go back to your balance.
+
+        Needs `vpc.delete` in the load balancer's project.
+      operationId: deleteLoadBalancer
+      parameters:
+        - $ref: '#/components/parameters/LoadBalancerIDPath'
+      responses:
+        '202':
+          description: The load balancer is being deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: deleting
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Your key's role cannot delete this load balancer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -10333,6 +10653,14 @@ components:
       schema:
         type: string
         format: uuid
+    LoadBalancerIDPath:
+      name: id
+      in: path
+      required: true
+      description: Load balancer ID (UUID).
+      schema:
+        type: string
+        format: uuid
     IPIDPath:
       name: id
       in: path
@@ -12104,6 +12432,393 @@ components:
           type: number
           description: 24-month commitment price in USD
           example: 70.00
+
+    LoadBalancerPricing:
+      type: object
+      description: The price of one load balancer size, with or without a backup gateway. It includes the gateways and the public IPv4 address.
+      required:
+        - id
+        - size
+        - ha_enabled
+        - price_per_hour
+        - monthly_price
+        - max_connections
+        - regions
+      properties:
+        id:
+          type: integer
+          description: Plan ID. You order by `size` and `ha_enabled`, not by this ID.
+          example: 2
+        size:
+          $ref: '#/components/schemas/LoadBalancerSize'
+        ha_enabled:
+          type: boolean
+          description: Whether this price includes a backup gateway.
+          example: false
+        memory_mb:
+          type: integer
+          description: Memory of each gateway in MB
+          example: 1024
+        vcpus:
+          type: integer
+          description: vCPUs of each gateway
+          example: 1
+        price_per_hour:
+          type: number
+          format: double
+          description: Hourly price in USD
+          example: 0.0137
+        monthly_price:
+          type: number
+          format: double
+          description: Monthly price in USD
+          example: 9.99
+        yearly_price:
+          type: number
+          format: double
+          description: Yearly commitment price in USD
+          example: 119.88
+        twenty_four_month_price:
+          type: number
+          format: double
+          description: 24-month commitment price in USD
+          example: 239.76
+        max_connections:
+          type: integer
+          description: Connections it holds open at the same time. Above that, new visitors wait until one ends.
+          example: 10000
+        regions:
+          type: array
+          description: Regions where you can create a load balancer
+          items:
+            type: string
+          example: [us-east]
+
+    LoadBalancerSize:
+      type: string
+      enum: [small, medium, large]
+      description: How big the gateways are, and so how many connections the load balancer holds open at once.
+      example: small
+
+    LoadBalancer:
+      type: object
+      description: A load balancer. It takes visitors on one public address and shares them between the servers of a VPC.
+      required:
+        - id
+        - project_id
+        - vpc_id
+        - name
+        - region
+        - status
+        - public_ip
+        - size
+        - ha_enabled
+        - billing_type
+        - listeners
+        - targets
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Load balancer identifier.
+        account_id:
+          type: string
+          format: uuid
+          description: Account this load balancer belongs to.
+        project_id:
+          type: string
+          format: uuid
+          description: Project of the load balancer, the same as its VPC's.
+        vpc_id:
+          type: string
+          format: uuid
+          description: VPC of the load balancer and its servers.
+        vpc_name:
+          type: string
+          description: Name of the VPC.
+          example: production
+        name:
+          type: string
+          example: shop-lb
+        region:
+          type: string
+          description: Region, the same as the VPC's.
+          example: us-east
+        status:
+          type: string
+          description: |
+            - `creating`: being built
+            - `active`: running with your newest settings
+            - `updating`: a change is on its way
+            - `failed`: could not be created; delete it and create it again
+            - `deleting`: being removed
+          example: active
+        status_detail:
+          type: string
+          description: Why the status is `failed`, or which server could not join the VPC. Empty otherwise.
+        public_ip:
+          type: string
+          description: Public IPv4 address. Empty until the load balancer has one.
+          example: 203.0.113.24
+        size:
+          $ref: '#/components/schemas/LoadBalancerSize'
+        ha_enabled:
+          type: boolean
+          description: Whether it has a backup gateway that takes over when the first one stops.
+          example: false
+        billing_type:
+          type: string
+          description: Billing type for this load balancer, as it was ordered. It can differ from how the account pays today.
+          enum: [payg, subscription]
+          example: payg
+        listeners:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoadBalancerListener'
+        targets:
+          $ref: '#/components/schemas/LoadBalancerTargets'
+        target_states:
+          type: array
+          description: One entry for each server on each port.
+          items:
+            $ref: '#/components/schemas/LoadBalancerTargetState'
+        connecting_server_ids:
+          type: array
+          description: Servers that are still joining the VPC. They get visitors once they are in.
+          items:
+            type: string
+            format: uuid
+        gateways_online:
+          type: integer
+          description: How many gateways are up, of 1, or of 2 with `ha_enabled`.
+          example: 1
+        connections:
+          type: integer
+          description: Connections open now.
+          example: 37
+        max_connections:
+          type: integer
+          description: Connections it holds open at the same time, by its size. Above that, new visitors wait until one ends.
+          example: 10000
+        price_per_hour:
+          type: number
+          format: double
+          description: Hourly price in USD
+          example: 0.0137
+        price_per_month:
+          type: number
+          format: double
+          description: Monthly price in USD
+          example: 9.99
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    LoadBalancerListener:
+      type: object
+      description: Sends one port of the load balancer to one port of every server. Traffic is passed on as TCP, so HTTPS stays encrypted up to your server, which holds the certificate.
+      required:
+        - port
+      properties:
+        port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+          description: Port visitors connect to. 135, 139, 445, 5985 and 5986 are blocked on public addresses and refused.
+          example: 443
+        target_port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+          description: Port on your servers. Left out, it is the same as `port`.
+          example: 8443
+        balance:
+          type: string
+          enum: [roundrobin, leastconn]
+          default: roundrobin
+          description: "`roundrobin` gives each server its turn. `leastconn` picks the server with the fewest open connections, for connections that stay open long."
+        proxy_protocol:
+          type: boolean
+          default: false
+          description: Tells your server the visitor's own address (PROXY protocol v2). Turn it on in the server first, or it refuses every connection.
+        allowed_cidrs:
+          type: array
+          maxItems: 50
+          description: IPv4 addresses or networks that may connect to this port. Empty means everyone.
+          items:
+            type: string
+          example: ["198.51.100.0/24"]
+        health_check:
+          $ref: '#/components/schemas/LoadBalancerHealthCheck'
+
+    LoadBalancerHealthCheck:
+      type: object
+      description: How the load balancer sees that a server works. Left out, it opens a TCP connection to `target_port` every 2 seconds.
+      properties:
+        type:
+          type: string
+          enum: [tcp, http]
+          default: tcp
+          description: "`tcp` opens a connection. `http` asks for `path` and expects an answer from 200 to 399."
+        path:
+          type: string
+          description: Path for an `http` check. Left out, it is `/`. Not allowed with `tcp`.
+          example: /health
+        interval_s:
+          type: integer
+          minimum: 2
+          maximum: 300
+          default: 2
+          description: Seconds between two checks.
+        fall:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 3
+          description: Failed checks in a row until a server gets no new visitors.
+        rise:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 2
+          description: Good checks in a row until it gets visitors again.
+
+    LoadBalancerTargets:
+      type: object
+      description: The servers that get the traffic, picked one by one or by tag, not both.
+      properties:
+        server_ids:
+          type: array
+          maxItems: 100
+          description: Servers in the load balancer's VPC.
+          items:
+            type: string
+            format: uuid
+        tag_id:
+          type: string
+          description: Every server with this tag in the load balancer's VPC, also one tagged later. Empty in an answer when servers are picked one by one.
+        standby_region:
+          type: string
+          description: Servers of this region get visitors only while no server of another region answers, and then all of them in turn. Left out, every server gets its turn.
+          example: eu-central
+
+    LoadBalancerTargetState:
+      type: object
+      properties:
+        server_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: web-01
+        address:
+          type: string
+          description: Private address of the server in the VPC.
+          example: 10.20.0.4
+        port:
+          type: integer
+          description: The load balancer's port this state is for.
+          example: 443
+        state:
+          type: string
+          description: |
+            - `up`: gets traffic
+            - `down`: failed its checks and gets no new visitors
+            - `unchecked`: gets traffic, not checked yet
+            - `unknown`: no report yet
+          example: up
+        reason:
+          type: string
+          description: Why a server is `down`, in words. Empty in every other state.
+          example: Connection refused
+
+    CreateLoadBalancerRequest:
+      type: object
+      description: Send `vpc_id` or `new_vpc`, not both.
+      required:
+        - name
+        - listeners
+      properties:
+        name:
+          type: string
+          maxLength: 64
+          example: shop-lb
+        vpc_id:
+          type: string
+          format: uuid
+          description: VPC of the servers.
+        new_vpc:
+          $ref: '#/components/schemas/LoadBalancerNewVPC'
+        size:
+          allOf:
+            - $ref: '#/components/schemas/LoadBalancerSize'
+          description: Left out, it is `small`. It can be changed later.
+        ha_enabled:
+          type: boolean
+          default: false
+          description: Adds a backup gateway of the same size that takes over when the first one stops, for twice the price. Without it, the gateway restarts by itself and visitors wait until it is back.
+        connect_servers:
+          type: boolean
+          default: false
+          description: Servers outside the VPC join it while they run. Without it they are refused. With `new_vpc` they always join.
+        listeners:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: The ports to open, each one once.
+          items:
+            $ref: '#/components/schemas/LoadBalancerListener'
+        targets:
+          $ref: '#/components/schemas/LoadBalancerTargets'
+
+    LoadBalancerNewVPC:
+      type: object
+      description: A VPC that is created with the load balancer, in the region where most of its servers are, among the regions that have load balancers. The VPC is yours like any other and stays when you delete the load balancer. Only when the load balancer never ran, deleting it also removes the VPC, unless a server is in it by then.
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 64
+          description: Name of the VPC. No other VPC of the account may have it.
+          example: shop
+        cidr:
+          type: string
+          description: Private IPv4 range, /16 to /28. Left out, a free one is picked.
+          example: 10.20.0.0/24
+        project_id:
+          type: string
+          format: uuid
+          description: Project of the VPC and the load balancer. Left out, it is the project of your key, or your default project.
+
+    UpdateLoadBalancerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 64
+        size:
+          allOf:
+            - $ref: '#/components/schemas/LoadBalancerSize'
+          description: The new size. Left out, it stays as it is.
+        ha_enabled:
+          type: boolean
+          description: Adds or removes the backup gateway. Left out, it stays as it is.
+        connect_servers:
+          type: boolean
+          default: false
+          description: Servers in `targets` that are outside the VPC join it while they run. Without it they are refused.
+        listeners:
+          type: array
+          maxItems: 20
+          description: Replaces every port. Left out, they stay as they are.
+          items:
+            $ref: '#/components/schemas/LoadBalancerListener'
+        targets:
+          $ref: '#/components/schemas/LoadBalancerTargets'
 
     VPNPricing:
       type: object

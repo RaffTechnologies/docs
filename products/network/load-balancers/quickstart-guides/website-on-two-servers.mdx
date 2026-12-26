@@ -1,0 +1,98 @@
+---
+title: "Run your website on two servers"
+sidebarTitle: "A website on two servers"
+description: "Put a website on two servers behind one address, with HTTPS on both, so it stays up when one of them restarts"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+At the end your website runs on two servers behind one address, and it stays up while one of them restarts.
+
+## What must be the same on both servers
+
+A visitor can reach either server, so both need the same website. Three things need a place outside the servers:
+
+| What | Where it goes |
+|---|---|
+| **Data** | One database that both use, for example [Managed Databases](/products/store/databases) |
+| **Sign-ins and carts** | In the database or in Valkey, not in files on one server |
+| **Uploaded files** | [Object Storage](/products/store/object-storage), not a folder on one server |
+
+A site that is only files needs none of this.
+
+## Steps
+
+<Steps>
+  <Step title="Create the network and the servers">
+    Create a [VPC](/products/network/vpc/quickstart-guides/create-vpc) in US East and two servers in it, `web-01` and `web-02`.
+  </Step>
+  <Step title="Put the website on both">
+    On each server:
+
+    ```bash
+    sudo apt update && sudo apt install -y nginx
+    echo "Hello from $(hostname)" | sudo tee /var/www/html/index.html
+    ```
+
+    If `ufw` is on, let the private network in. Use your VPC's own range:
+
+    ```bash
+    sudo ufw allow from 10.20.0.0/24 to any port 80,443 proto tcp
+    ```
+  </Step>
+  <Step title="Create the load balancer">
+    [Create a load balancer](/products/network/load-balancers/quickstart-guides/create-load-balancer) with both servers and ports 80 and 443. Port 443 shows as down until the next step but one: nothing answers there yet.
+  </Step>
+  <Step title="Test it">
+    Ask a few times. The two servers answer in turn:
+
+    ```bash
+    for i in 1 2 3 4; do curl -s http://<public-address>; done
+    ```
+
+    ```text
+    Hello from web-01
+    Hello from web-02
+    Hello from web-01
+    Hello from web-02
+    ```
+  </Step>
+  <Step title="Add HTTPS">
+    Both servers need the same certificate. Let's Encrypt's usual check over port 80 is not a good fit: its request can land on the server that did not ask. Use one of these:
+
+    | Way | How |
+    |---|---|
+    | **Your domain is on Cloudflare** | Create one Cloudflare Origin Certificate, copy it to both servers and keep the orange cloud on |
+    | **Let's Encrypt with a DNS check** | Run `certbot` with your DNS provider's plugin on each server. Each one renews by itself |
+
+    Then set up `listen 443 ssl` in nginx on both. Port 443 turns to up within about 10 seconds.
+  </Step>
+  <Step title="Point the domain">
+    Add an `A` record with the load balancer's public address.
+  </Step>
+</Steps>
+
+## Verify: restart one server
+
+Keep asking for the page while you restart `web-01`:
+
+```bash
+while true; do curl -s -m 5 https://www.example.com; sleep 1; done
+```
+
+The load balancer usually sees within about 5 seconds that `web-01` is gone, 10 at the latest, and sends everyone to `web-02`. If `web-01` refuses a connection before that, the request is tried again on a server that answers. When it is back, it gets visitors again after two good checks.
+
+<Tip>
+  For a planned restart, take the server out first: remove it from the load balancer, wait until its visitors are done, restart it and add it again. See [Change ports and servers](/products/network/load-balancers/quickstart-guides/change-ports-and-servers).
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Add servers by tag" icon="tag" href="/products/network/load-balancers/quickstart-guides/add-servers-by-tag">
+    New servers get visitors by themselves.
+  </Card>
+  <Card title="See the visitor's address" icon="location-dot" href="/products/network/load-balancers/quickstart-guides/see-visitor-address">
+    Real addresses in your logs with PROXY protocol.
+  </Card>
+</CardGroup>

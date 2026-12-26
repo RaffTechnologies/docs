@@ -1,0 +1,55 @@
+---
+title: "Load balancer sizes and the backup gateway"
+sidebarTitle: "Sizes and the backup gateway"
+description: "How to choose a size, what happens when a load balancer is full, and what a backup gateway changes for your visitors"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+You make two choices, and you can change both later without a new address: how big the load balancer is, and whether it has a backup gateway.
+
+## Sizes
+
+The size says how many connections can be open at the same time.
+
+| Size | Connections at once | Each gateway |
+|---|---|---|
+| **Small** | Up to 10,000 | 1 vCPU, 1 GB |
+| **Medium** | Up to 24,000 | 2 vCPU, 2 GB |
+| **Large** | Up to 51,000 | 4 vCPU, 4 GB |
+
+One visitor's browser usually opens one or a few connections and closes them soon after. Someone who read a page and left soon stops counting. Apps that stay connected, such as chat, WebSockets or a database client, count for as long as they are open.
+
+**Start with Small if you are not sure.** The load balancer's page shows how many connections are open now, so you see when you need more.
+
+### When it gets full
+
+At 80% you get a notice in the dashboard, and an email if you turned on emails for managed services. At 90% you always get both. Above the limit, new visitors wait until a connection ends. Nobody who is connected is cut off.
+
+Then [choose a bigger size](/products/network/load-balancers/quickstart-guides/change-size). If you already have Large, add a second load balancer.
+
+## The backup gateway
+
+A gateway is the machine that takes your visitors and passes them to your servers. It is yours alone. What happens when it stops depends on your choice:
+
+| | Without a backup | With a backup gateway |
+|---|---|---|
+| **The gateway stops** | It starts again by itself, usually in about half a minute. New visitors wait until it is back | The backup takes over the same address, usually within a few seconds |
+| **Open connections** | Cut. Visitors connect again once it is back | Cut. Visitors connect again right away |
+| **Price** | The price of the size | Twice that |
+| **Connections at once** | By the size | The same: the backup waits and takes no visitors of its own |
+
+Your servers are watched the same way in both cases. When a **server** stops, its visitors go to the others, with or without a backup gateway.
+
+**Take the backup** when people cannot wait: a shop, a paid app, an API that others depend on. **Leave it out** for a test, an internal tool or a site that can be away for a moment.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Change the size" icon="up-right-and-down-left-from-center" href="/products/network/load-balancers/quickstart-guides/change-size">
+    The address stays the same.
+  </Card>
+  <Card title="Pricing" icon="tag" href="/products/network/load-balancers/details/pricing">
+    What each size costs and when it is charged.
+  </Card>
+</CardGroup>

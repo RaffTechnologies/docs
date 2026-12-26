@@ -1,0 +1,73 @@
+---
+title: "How a load balancer works"
+description: "What happens between a visitor and your servers: the gateway and its backup, health checks, who gets the next visitor, and where HTTPS ends"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+A load balancer sits between the internet and your servers. Visitors only ever see its address.
+
+```mermaid
+flowchart LR
+    V([Visitors]) --> A["Public address"]
+    A --> G1["Gateway"]
+    A -.takes over.-> G2["Backup gateway<br/>(if you want one)"]
+    subgraph VPC["Your private network"]
+      G1 --> S1["web-01"]
+      G1 --> S2["web-02"]
+      G2 -.-> S1
+      G2 -.-> S2
+    end
+```
+
+## The gateway, and its backup
+
+Each load balancer has a gateway of its own. If it stops, it starts again by itself, and visitors wait until it is back: usually about half a minute, up to 3 minutes if it hangs.
+
+With a **backup gateway**, a second one waits with the same settings and takes over the address, usually within a few seconds. Connections that were open at that moment are cut, and visitors connect again. See [Sizes and the backup gateway](/products/network/load-balancers/concepts/sizes-and-backup-gateway).
+
+You do not manage the gateways. Raff does.
+
+## Health checks
+
+The load balancer asks each server on each port whether it works: every 2 seconds, unless you change it.
+
+- **3 failed checks in a row**: the server gets no new visitors.
+- **2 good checks in a row**: it gets visitors again.
+
+There are two kinds. **The port answers** opens a connection, which works for everything. **A page answers** asks for a path over plain HTTP and wants an answer from 200 to 399, which also notices a program that runs but is broken.
+
+If a visitor's connection to a server fails, the load balancer tries again on another one. Such failures count as failed checks too, so with visitors on it a dead server is usually out after about 5 seconds.
+
+If every server is down, visitors get no answer until one is back.
+
+## Who gets the next visitor
+
+- **Each server in turn** (`roundrobin`) suits websites, where visits are short.
+- **The least busy one** (`leastconn`) suits connections that stay open long, such as WebSockets and databases.
+
+With [servers in two regions](/products/network/load-balancers/quickstart-guides/servers-in-two-regions) you can keep one region on standby: its servers get visitors only while no server of the other region answers.
+
+A visitor can reach another server with the next connection. Keep sign-ins and carts in a database, not on one server.
+
+## HTTPS stays closed until your server
+
+The load balancer passes on TCP and does not look inside. Encrypted traffic is opened on your server, so the certificate is there and nobody in between can read it. This also means it cannot choose a server by host name or path.
+
+## Firewalls
+
+A [Raff Firewall](/products/network/firewall) group works on public addresses, and the load balancer talks to your servers over their private ones. So no rule is needed for it, and there are two things to know:
+
+- To limit who can connect, set it on the load balancer's port (**Who can connect**).
+- A server that also has a public address can still be reached there directly. If visitors should only come through the load balancer, remove the public address or attach a firewall group to it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Features & limits" icon="circle-info" href="/products/network/load-balancers/details/features-and-limits">
+    Every setting and its range.
+  </Card>
+  <Card title="See the visitor's address" icon="location-dot" href="/products/network/load-balancers/quickstart-guides/see-visitor-address">
+    Real addresses in your logs with PROXY protocol.
+  </Card>
+</CardGroup>

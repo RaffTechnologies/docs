@@ -1,0 +1,88 @@
+---
+title: "See the visitor's address on your servers"
+sidebarTitle: "See the visitor's address"
+description: "Your servers see the load balancer's private address. Turn on PROXY protocol to get the visitor's own address in nginx, Apache or Caddy"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Behind a load balancer your server sees the load balancer's **private address** as the visitor. If you need the visitor's own address, for logs, limits per visitor or blocking, turn on **PROXY protocol** (version 2) for the port.
+
+<Warning>
+  Both sides must have it. A port with PROXY protocol on the load balancer only, or on the server only, answers nobody. The steps below use a second port on the server, so nobody notices the change.
+</Warning>
+
+## Steps
+
+<Steps>
+  <Step title="Open a second port with PROXY protocol on every server">
+    The examples use 8080 and a VPC with the range `10.20.0.0/24`. Use your own range: only the load balancer may say who the visitor is.
+
+    <CodeGroup>
+    ```nginx nginx
+    server {
+        listen 80;
+        listen 8080 proxy_protocol;
+        set_real_ip_from 10.20.0.0/24;
+        real_ip_header proxy_protocol;
+
+        root /var/www/html;
+    }
+    ```
+
+    ```apache Apache
+    # sudo a2enmod remoteip
+    Listen 8080
+    <VirtualHost *:8080>
+        RemoteIPProxyProtocol On
+        DocumentRoot /var/www/html
+    </VirtualHost>
+    # In your LogFormat, use %a for the visitor's address.
+    ```
+
+    ```text Caddy
+    {
+        servers :8080 {
+            listener_wrappers {
+                proxy_protocol {
+                    allow 10.20.0.0/24
+                }
+            }
+        }
+    }
+
+    :8080 {
+        root * /var/www/html
+        file_server
+    }
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Let the port through on the server">
+    ```bash
+    sudo ufw allow from 10.20.0.0/24 to any port 8080 proto tcp
+    ```
+  </Step>
+  <Step title="Change the port on the load balancer">
+    Edit port 80: set **Your servers listen on** to 8080 and turn on PROXY protocol, then save both together. For HTTPS do the same with a second port that has `ssl` too, for example `listen 8443 ssl proxy_protocol;`.
+  </Step>
+</Steps>
+
+## Verify
+
+Open your site and look at the last line of the server's log. It starts with your own address:
+
+```bash
+sudo tail -1 /var/log/nginx/access.log
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Change ports and servers" icon="sliders" href="/products/network/load-balancers/quickstart-guides/change-ports-and-servers">
+    While it runs, without cutting visitors off.
+  </Card>
+  <Card title="How a load balancer works" icon="lightbulb" href="/products/network/load-balancers/concepts/how-it-works">
+    Gateways, health checks and HTTPS.
+  </Card>
+</CardGroup>

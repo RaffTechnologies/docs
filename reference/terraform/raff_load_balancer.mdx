@@ -1,0 +1,183 @@
+---
+title: "raff_load_balancer"
+description: "Manage Raff load balancers with Terraform: size, backup gateway, ports, health checks, and servers one by one or by tag"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Manages a Raff [load balancer](/products/network/load-balancers): one public address that shares visitors between servers of one VPC.
+
+## Example: a website on two servers
+
+```hcl
+resource "raff_vpc" "shop" {
+  name = "shop"
+  cidr = "10.20.0.0/24"
+}
+
+resource "raff_load_balancer" "shop" {
+  name       = "shop-lb"
+  vpc_id     = raff_vpc.shop.id
+  server_ids = raff_vm.web[*].id
+
+  listener {
+    port = 80
+  }
+
+  listener {
+    port = 443
+  }
+}
+
+output "address" {
+  value = raff_load_balancer.shop.public_ip
+}
+```
+
+## Example: every server with a tag
+
+```hcl
+resource "raff_load_balancer" "api" {
+  name   = "api-lb"
+  vpc_id = raff_vpc.shop.id
+  tag_id = raff_tag.api.id
+
+  listener {
+    port          = 443
+    target_port   = 8443
+    balance       = "leastconn"
+    allowed_cidrs = ["198.51.100.0/24"]
+  }
+}
+```
+
+## Example: a backup gateway, and servers in two regions
+
+`connect_servers` adds the servers to the VPC. The one in Germany gets visitors only while no server in the US answers.
+
+```hcl
+resource "raff_load_balancer" "shop" {
+  name            = "shop-lb"
+  vpc_id          = raff_vpc.shop.id
+  size            = "medium"
+  ha_enabled      = true
+  server_ids      = [raff_vm.us_one.id, raff_vm.us_two.id, raff_vm.germany.id]
+  connect_servers = true
+  standby_region  = "eu-central"
+
+  listener {
+    port = 443
+  }
+}
+```
+
+## Example: with a new VPC
+
+```hcl
+resource "raff_load_balancer" "shop" {
+  name       = "shop-lb"
+  server_ids = raff_vm.web[*].id
+
+  new_vpc {
+    name = "shop"
+  }
+
+  listener {
+    port = 80
+  }
+}
+```
+
+`new_vpc` counts only when the load balancer is created, and a later change to it is ignored. `vpc_id` holds the new VPC's ID afterwards. Terraform does not manage this VPC, so it stays after `terraform destroy`. To manage it too, use a [`raff_vpc`](/reference/terraform/raff_vpc) with `connect_servers`.
+
+## Argument reference
+
+### Required
+
+| Argument | Type | Description |
+|---|---|---|
+| `name` | string | Up to 64 characters |
+| `listener` | block, 1 to 20 | A port to open, see below |
+| `vpc_id` or `new_vpc` | string or block | VPC of the load balancer, one of the two. `vpc_id` is ForceNew. `new_vpc` creates one: `name`, and if you like `cidr` (/16 to /28) and `project_id` |
+
+### Optional
+
+| Argument | Type | Description |
+|---|---|---|
+| `size` | string | `small` (default), `medium` or `large` |
+| `ha_enabled` | bool | A backup gateway that takes over when the first one stops. Default `false` |
+| `server_ids` | set(string) | Servers that get visitors. Not together with `tag_id` |
+| `tag_id` | string | Every server in the VPC with this tag, also one tagged later |
+| `connect_servers` | bool | Add servers that are outside the VPC to it, whenever the servers or the tag change. Without it they are refused |
+| `standby_region` | string | Servers of this region get visitors only while no other server answers |
+| `timeouts` | block | `create`, `update`, `delete` |
+
+### `listener`
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `port` | number | Yes | Port visitors connect to. 135, 139, 445, 5985 and 5986 are blocked |
+| `target_port` | number | No | Port on the servers. Defaults to `port` |
+| `balance` | string | No | `roundrobin` (default) or `leastconn` |
+| `allowed_cidrs` | set(string) | No | IPv4 networks that may connect, for example `198.51.100.7/32`. Left out, everyone may |
+| `proxy_protocol` | bool | No | Tell the servers the visitor's address. Turn it on in the servers first |
+| `health_check` | block | No | `type` (`tcp` or `http`), `path`, `interval` (2 to 300), `fall` and `rise` (1 to 10). Left out: `tcp`, 5, 3 and 2 |
+
+## Attribute reference (computed)
+
+| Attribute | Description |
+|---|---|
+| `id` | Load balancer UUID |
+| `public_ip` | Public IPv4 address. Point your DNS record here |
+| `status` | `creating`, `active`, `updating`, `failed` or `deleting` |
+| `region` / `project_id` / `account_id` | The VPC's own |
+| `vpc_id` | Also set when `new_vpc` created the VPC |
+| `max_connections` | Connections it holds open at the same time, by its size |
+| `price_per_month` | Monthly price in USD |
+| `billing_type` | `payg` or `subscription`, as it was ordered |
+| `created_at` | RFC3339 timestamp |
+
+## Lifecycle
+
+| Operation | Behavior |
+|---|---|
+| Create | Waits until it is active. Billing starts then |
+| Change `name`, `listener`, `server_ids`, `tag_id`, `standby_region`, `connect_servers` | In place, open connections stay open |
+| Change `size`, `ha_enabled` | In place, the address stays. When `billing_type` is `subscription`, a higher price is paid for the rest of the period first, and a refused payment changes nothing |
+| Change `new_vpc` | Nothing |
+| Change `vpc_id` | **Replacement, with a new public address** |
+| `terraform destroy` | Deletes it. The address does not come back |
+
+## Importing existing load balancers
+
+```bash
+terraform import raff_load_balancer.shop <load-balancer-uuid>
+```
+
+## Permissions
+
+The API key needs `vpc.view`, `vpc.create`, `vpc.manage` and `vpc.delete` in the VPC's project, and `vm.view` for the servers or the tag. Servers that join the VPC need `vm.manage`.
+
+## Data sources
+
+```hcl
+data "raff_load_balancer" "shop" {
+  id = "<load-balancer-uuid>"
+}
+
+data "raff_load_balancers" "all" {}
+```
+
+## Related
+
+<CardGroup cols={3}>
+  <Card title="raff_vpc" icon="network-wired" href="/reference/terraform/raff_vpc">
+    The private network it is in.
+  </Card>
+  <Card title="raff_vm" icon="server" href="/reference/terraform/raff_vm">
+    The servers behind it.
+  </Card>
+  <Card title="CLI: raff load-balancer" icon="terminal" href="/reference/cli/load-balancer">
+    Imperative equivalent.
+  </Card>
+</CardGroup>

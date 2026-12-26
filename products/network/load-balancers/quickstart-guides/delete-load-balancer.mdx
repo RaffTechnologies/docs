@@ -1,0 +1,47 @@
+---
+title: "Delete a load balancer"
+description: "Change your DNS record first: the public address stops answering at once and does not come back. Your servers are not touched"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Your servers, their data and the private network stay as they are.
+
+<Warning>
+  The public address stops answering at once, and we cannot give it back to you. Point your domain somewhere else first, and wait until the old record has expired (its TTL).
+</Warning>
+
+## Steps
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the load balancer">
+        **Networking**, then **Load Balancers**, then the load balancer.
+      </Step>
+      <Step title="Delete it">
+        Click **Delete** and type its name to confirm.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    raff load-balancer delete <load-balancer-id>
+    ```
+  </Tab>
+</Tabs>
+
+## Billing
+
+Pay as you go stops with the delete. If the load balancer was paid by the month or longer, the part you paid for and did not use goes back to your balance.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Create a load balancer" icon="plus" href="/products/network/load-balancers/quickstart-guides/create-load-balancer">
+    Pick the servers, the ports and a name.
+  </Card>
+  <Card title="Pricing" icon="tag" href="/products/network/load-balancers/details/pricing">
+    What it costs and when it is charged.
+  </Card>
+</CardGroup>

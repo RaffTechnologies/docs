@@ -1,0 +1,89 @@
+---
+title: "Use servers in two regions behind one load balancer"
+sidebarTitle: "Servers in two regions"
+description: "Put servers in the US and Germany behind one address: all of them in turn, or one region that waits until the other one is down"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+One [VPC](/products/network/vpc) can hold servers of every region, so one load balancer can send visitors to servers in US East and EU Central. The load balancer itself runs in US East, and visitors always reach it there.
+
+## All in turn, or one region on standby
+
+| | What visitors get | Good for |
+|---|---|---|
+| **All of them in turn** | Every server takes visitors, in both regions | More servers for the same work |
+| **One region first** | The other region's servers get visitors only while no server of the first one answers. Then all of them take turns | A second place that is ready when the first one is down |
+
+**Choose one region first in most cases.** A visitor who is sent to the other continent waits longer for every page, because the request crosses the ocean and back. Put the servers that work every day in US East, near the load balancer.
+
+<Note>
+  The servers on standby need the same website and the same data as the others. The load balancer moves visitors, not your files or your database.
+</Note>
+
+## Steps
+
+<Tabs>
+  <Tab title="Dashboard">
+    For a new load balancer, pick servers of both regions in **Which servers get the traffic?** For one that runs, open its page and click **Change Servers**. When your servers are in two regions, you are asked which one goes first: choose a region, or **All of them in turn**.
+  </Tab>
+  <Tab title="CLI">
+    ```bash
+    raff load-balancer update <load-balancer-id> \
+      --server <us-server-id> --server <us-server-id> --server <germany-server-id> \
+      --connect-servers --standby-region eu-central
+    ```
+
+    `--connect-servers` adds servers that are not in the VPC yet. `--standby-region ""` goes back to all in turn.
+  </Tab>
+  <Tab title="Terraform">
+    ```hcl
+    resource "raff_load_balancer" "shop" {
+      name            = "shop-lb"
+      vpc_id          = raff_vpc.shop.id
+      server_ids      = [raff_vm.us_one.id, raff_vm.us_two.id, raff_vm.germany.id]
+      connect_servers = true
+      standby_region  = "eu-central"
+
+      listener {
+        port = 443
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="API">
+    ```bash
+    curl -X PATCH https://api.rafftechnologies.com/api/v1/load-balancers/<load-balancer-id> \
+      -H "X-API-Key: $RAFF_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "targets": {
+          "server_ids": ["<us-server-id>", "<us-server-id>", "<germany-server-id>"],
+          "standby_region": "eu-central"
+        },
+        "connect_servers": true
+      }'
+    ```
+  </Tab>
+</Tabs>
+
+## Verify
+
+Stop the program on your US East servers, one after the other, and keep asking for the page:
+
+```bash
+while true; do curl -s -m 5 http://<public-address>; sleep 1; done
+```
+
+The answers come from the servers on standby once every US East server has failed its health checks. Start the program again and the visitors go back.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="How a load balancer works" icon="lightbulb" href="/products/network/load-balancers/concepts/how-it-works">
+    Gateways, health checks and HTTPS.
+  </Card>
+  <Card title="Change ports and servers" icon="sliders" href="/products/network/load-balancers/quickstart-guides/change-ports-and-servers">
+    While it runs, without cutting visitors off.
+  </Card>
+</CardGroup>

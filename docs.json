@@ -477,6 +477,41 @@
                 ]
               },
               {
+                "group": "Load Balancers",
+                "icon": "scale-balanced",
+                "pages": [
+                  "products/network/load-balancers/index",
+                  {
+                    "group": "Quickstart & guides",
+                    "pages": [
+                      "products/network/load-balancers/quickstart-guides/create-load-balancer",
+                      "products/network/load-balancers/quickstart-guides/website-on-two-servers",
+                      "products/network/load-balancers/quickstart-guides/add-servers-by-tag",
+                      "products/network/load-balancers/quickstart-guides/change-ports-and-servers",
+                      "products/network/load-balancers/quickstart-guides/change-size",
+                      "products/network/load-balancers/quickstart-guides/servers-in-two-regions",
+                      "products/network/load-balancers/quickstart-guides/see-visitor-address",
+                      "products/network/load-balancers/quickstart-guides/delete-load-balancer"
+                    ]
+                  },
+                  {
+                    "group": "Concepts",
+                    "pages": [
+                      "products/network/load-balancers/concepts/how-it-works",
+                      "products/network/load-balancers/concepts/sizes-and-backup-gateway"
+                    ]
+                  },
+                  {
+                    "group": "Details",
+                    "pages": [
+                      "products/network/load-balancers/details/features-and-limits",
+                      "products/network/load-balancers/details/pricing"
+                    ]
+                  },
+                  "products/network/load-balancers/troubleshooting"
+                ]
+              },
+              {
                 "group": "Public IPs",
                 "icon": "globe",
                 "pages": [
@@ -728,6 +763,7 @@
                   "api-reference/catalog/list-backup-pricing",
                   "api-reference/catalog/list-ip-pricing",
                   "api-reference/catalog/list-vpn-pricing",
+                  "api-reference/catalog/list-load-balancer-pricing",
                   "api-reference/catalog/list-database-pricing",
                   "api-reference/catalog/list-kubernetes-pricing"
                 ]
@@ -1000,6 +1036,16 @@
                     ]
                   },
                   {
+                    "group": "Load Balancers",
+                    "pages": [
+                      "api-reference/endpoint/list-load-balancers",
+                      "api-reference/endpoint/create-load-balancer",
+                      "api-reference/endpoint/get-load-balancer",
+                      "api-reference/endpoint/update-load-balancer",
+                      "api-reference/endpoint/delete-load-balancer"
+                    ]
+                  },
+                  {
                     "group": "Public IPs",
                     "pages": [
                       "api-reference/endpoint/list-ips",
@@ -1233,6 +1279,7 @@
               "reference/cli/snapshot",
               "reference/cli/backup",
               "reference/cli/vpc",
+              "reference/cli/load-balancer",
               "reference/cli/ip",
               "reference/cli/security-group",
               "reference/cli/tag",
@@ -1260,6 +1307,7 @@
               "reference/terraform/raff_backup",
               "reference/terraform/raff_backup_schedule",
               "reference/terraform/raff_vpc",
+              "reference/terraform/raff_load_balancer",
               "reference/terraform/raff_ip",
               "reference/terraform/raff_security_group",
               "reference/terraform/raff_tag",

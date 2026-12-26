@@ -21,6 +21,20 @@ All changes to the Raff public API. Current version: **v1.0.0** (beta).
 
 - 🟢 **Added**: `storage_full_at` in [Get database metrics](/api-reference/databases/get-database-metrics): when storage reaches 95% of the plan at the speed of the last 24 hours. Given from 80% of the plan, empty when storage is not growing.
 
+**Networking: API**
+
+- 🟢 **Added**: [load balancers](/products/network/load-balancers), one public address that shares visitors between servers of a VPC. [List](/api-reference/endpoint/list-load-balancers), [create](/api-reference/endpoint/create-load-balancer), [get](/api-reference/endpoint/get-load-balancer), [update](/api-reference/endpoint/update-load-balancer) and [delete](/api-reference/endpoint/delete-load-balancer) `/api/v1/load-balancers`, with the state of every server on every port. Three sizes, a backup gateway with `ha_enabled`, a VPC created in the same call with `new_vpc`, servers added to the VPC with `connect_servers`, and one region on standby with `standby_region`. Size and backup gateway can be changed later, and the address stays. They follow the VPC's permissions (`vpc.view`, `vpc.create`, `vpc.manage`, `vpc.delete`); naming a server or a tag also needs `vm.view`, and adding a server to the VPC needs `vm.manage`.
+- 🟢 **Added**: [Get load balancer pricing](/api-reference/catalog/list-load-balancer-pricing) `GET /api/v1/public/pricing/load-balancers`: every size, with and without a backup gateway, in `plans`.
+- 🔵 **Updated**: [Delete VPC](/api-reference/endpoint/delete-vpc) refuses a VPC with a load balancer in it.
+
+**Networking: CLI, Terraform and Go SDK**
+
+- 🟢 **Added**: [`raff load-balancer`](/reference/cli/load-balancer) and `raff pricing load-balancer`, the resource [`raff_load_balancer`](/reference/terraform/raff_load_balancer) with the data sources `raff_load_balancer` and `raff_load_balancers`, and `LoadBalancers` in raff-go.
+
+**Raff MCP server**
+
+- 🟢 **Added**: seven tools: `list_vpcs`, `list_load_balancers`, `get_load_balancer`, `create_load_balancer` and `resize_load_balancer` (both quote the price first), `update_load_balancer` and `delete_load_balancer`. See [Tools](/products/ai/mcp/details/tools).
+
 ### December 14, 2026
 
 **Team & Access: API**

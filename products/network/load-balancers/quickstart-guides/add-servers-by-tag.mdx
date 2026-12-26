@@ -1,0 +1,59 @@
+---
+title: "Add servers by tag: new ones join by themselves"
+sidebarTitle: "Add servers by tag"
+description: "Point a load balancer at a tag instead of a list, so a server gets visitors as soon as it has the tag and stops when the tag is gone"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+With a tag you do not touch the load balancer again. A server in its private network that has the tag gets visitors, and one that loses the tag stops getting them. Each change takes about 10 seconds.
+
+## Steps
+
+<Steps>
+  <Step title="Tag your servers">
+    Give the servers a [tag](/products/build/virtual-machines/concepts/tags-and-organization), for example `web`.
+  </Step>
+  <Step title="Choose the tag in the load balancer">
+    For a new load balancer, choose by tag in the first step. For one that runs, open its page, change the servers and choose the tag.
+
+    <CodeGroup>
+    ```bash CLI
+    raff load-balancer update <load-balancer-id> --tag <tag-id>
+    ```
+
+    ```hcl Terraform
+    resource "raff_load_balancer" "api" {
+      name   = "api-lb"
+      vpc_id = raff_vpc.shop.id
+      tag_id = raff_tag.web.id
+
+      listener {
+        port = 443
+      }
+    }
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Add a server">
+    Create it in the same private network with the tag. It gets visitors once it runs and its program answers the health check, so finish its setup before you add the tag.
+  </Step>
+</Steps>
+
+## Good to know
+
+- The server must be in the load balancer's VPC. One with the tag in another VPC gets nothing.
+- A load balancer takes a list of servers or one tag, not both.
+- It takes up to 100 servers.
+- A tag can also carry a firewall. See [Raff Firewall](/products/network/firewall).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Change ports and servers" icon="sliders" href="/products/network/load-balancers/quickstart-guides/change-ports-and-servers">
+    While it runs, without cutting visitors off.
+  </Card>
+  <Card title="How a load balancer works" icon="lightbulb" href="/products/network/load-balancers/concepts/how-it-works">
+    Gateways, health checks and HTTPS.
+  </Card>
+</CardGroup>

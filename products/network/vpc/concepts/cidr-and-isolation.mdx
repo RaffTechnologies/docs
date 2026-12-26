@@ -3,7 +3,7 @@ title: VXLAN, CIDR, and isolation
 description: How Raff VPCs are isolated — every VPC is its own VXLAN segment with a unique VNI, which is why two VPCs can use the same CIDR and still never see each other
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 A Raff VPC is a **VXLAN segment**. That's the one fact that explains everything else on this page — the CIDR rules, the overlap behavior, the MTU, how one VPC spans regions. Read this once and the rest of the product makes sense.
 
@@ -98,7 +98,7 @@ To set expectations against AWS-style features:
 
 | Feature | On Raff? |
 |---|---|
-| **Load balancer as a service** | **Coming soon**: shown under the **Services** tab |
+| **Load balancer as a service** | Yes: a [Raff Load Balancer](/products/network/load-balancers) shares visitors between servers of a VPC |
 | **Cross-region VPC** | Yes: one VPC holds VMs of every region |
 | **Transit gateway** | Not available; build a hub VM if you need a star topology |
 | **Custom route tables** | Not exposed; the gateway handles default routing |

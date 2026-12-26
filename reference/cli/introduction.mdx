@@ -3,7 +3,7 @@ title: "Raff CLI"
 description: "Manage Raff resources from your terminal — VMs, volumes, snapshots, backups, VPCs, public IPs, firewalls, SSH keys, API keys, and team & access control. The CLI uses the same public API as the dashboard, with the same role-based authorization model."
 ---
 
-<sub>Updated December 5, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 The **Raff CLI** (`raff`) is a single static binary that wraps the Raff public API for terminal use. Same API key auth as the dashboard, same role-based scoping, same resources — just driven from the command line. It's the right tool for one-off operations, scripted workflows, and CI/CD pipelines.
 
@@ -19,6 +19,7 @@ For declarative infrastructure (commit your VM and project definitions to git), 
 | **Snapshots** | [`raff snapshot`](/reference/cli/snapshot) — list, get, create, rename, restore, delete |
 | **Backups** | [`raff backup`](/reference/cli/backup) — backups + recurring schedules with retention |
 | **VPCs** | [`raff vpc`](/reference/cli/vpc) — list, get, create, update, delete, cidr-suggestions |
+| **Load Balancers** | [`raff load-balancer`](/reference/cli/load-balancer): list, get, create, update, add-server, remove-server, delete |
 | **Public IPs** | [`raff ip`](/reference/cli/ip) — list, get, reserve, release, change |
 | **Firewalls** | [`raff security-group`](/reference/cli/security-group) — list, templates, get, create, update, delete |
 | **SSH Keys** | [`raff ssh-key`](/reference/cli/ssh-key) — register, list, rename, delete |

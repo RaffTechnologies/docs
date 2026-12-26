@@ -1,0 +1,77 @@
+---
+title: "Load Balancer features and limits"
+sidebarTitle: "Features & limits"
+description: "Sizes, ports, health check ranges, servers and connections of a Raff Load Balancer, and what is not available today"
+---
+
+<sub>Updated December 26, 2026</sub>
+
+## Features
+
+- Any **TCP** port from 1 to 65535, except the blocked ones below
+- Its own public IPv4 address, the same for as long as the load balancer exists
+- A gateway of its own in three sizes, and a backup gateway if you want one
+- Size and backup changed later, with the same address
+- Servers picked one by one or by tag, in one region or two
+- One region on standby, if you want
+- The private network created with the order, or servers added to the one you have
+- Health check per port: TCP or HTTP
+- Allowed addresses per port
+- PROXY protocol v2 per port, for the visitor's address
+- Changes while it runs, live within about 10 seconds
+
+## Limits
+
+| Item | Limit |
+|---|---|
+| **Connections at once** | Small 10,000, Medium 24,000, Large 51,000. More than that wait until one ends |
+| **Ports** | 20 per load balancer |
+| **Servers** | 100 per load balancer, all in its VPC |
+| **Allowed addresses** | 50 IPv4 addresses or networks per port |
+| **Check interval** | 2 to 300 seconds, default 2 |
+| **Failed checks until out** | 1 to 10, default 3 |
+| **Good checks until back** | 1 to 10, default 2 |
+| **Idle connection** | Closed after 1 hour without traffic |
+| **Private addresses it uses** | 2 in your VPC, with or without a backup gateway |
+| **Name** | 64 characters |
+| **Region** | US East. Its servers can also be in EU Central |
+
+## Blocked ports
+
+TCP **135, 139, 445, 5985 and 5986** are closed on every Raff public address (Windows file sharing and remote management), so a load balancer cannot open them. Your servers may still use them in the private network.
+
+## Permissions
+
+A load balancer follows its VPC's permissions, in the VPC's project:
+
+| To | You need |
+|---|---|
+| See it | `vpc.view` |
+| Create it | `vpc.create` |
+| Change it | `vpc.manage` |
+| Delete it | `vpc.delete` |
+| Name a server or a tag in it | Also `vm.view` |
+| Add a server to the VPC with it | Also `vm.manage` in the server's project |
+
+## What's not available today
+
+- HTTPS certificates on the load balancer, and rules by host name or path. HTTPS is passed on to your servers
+- UDP
+- IPv6 visitors
+- Keeping a visitor on the same server
+- Moving it to another VPC, or taking an address you reserved
+- Regions other than US East
+
+## See also
+
+<CardGroup cols={3}>
+  <Card title="Sizes and the backup gateway" icon="lightbulb" href="/products/network/load-balancers/concepts/sizes-and-backup-gateway">
+    Which one you need.
+  </Card>
+  <Card title="Pricing" icon="tag" href="/products/network/load-balancers/details/pricing">
+    What it costs and when it is charged.
+  </Card>
+  <Card title="Troubleshooting" icon="life-ring" href="/products/network/load-balancers/troubleshooting">
+    A server is down, or nobody gets in.
+  </Card>
+</CardGroup>

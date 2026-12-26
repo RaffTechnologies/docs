@@ -4,7 +4,7 @@ sidebarTitle: Read-only mode and tool groups
 description: Limit what an AI assistant can do in Raff by adding read_only and features to the MCP server URL.
 ---
 
-<sub>Updated October 19, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 Two options in the server URL decide which tools an app sees: `read_only` keeps only the tools that look, and `features` picks the Raff products. An app cannot call a tool it was never given, so these are the simplest way to limit an assistant.
 
@@ -18,7 +18,7 @@ Add `?read_only=true` to the URL:
 https://mcp.rafftechnologies.com/mcp?read_only=true
 ```
 
-The app gets only the tools that read: list and inspect databases, plans, connection strings, tables, metrics, slow queries, logs, backups, extensions, users, read-only queries, apps, app templates and sizes, app logs, deploys, environment variables and domains, servers, images, plans, SSH keys, snapshots, backups and firewalls, Kubernetes clusters, nodes, events, metrics, upgrades and kubeconfigs, and documentation search. Every tool that creates, changes or deletes anything is left out, including `run_sql`, `set_app_env` and `deploy_app`.
+The app gets only the tools that read: list and inspect databases, plans, connection strings, tables, metrics, slow queries, logs, backups, extensions, users, read-only queries, apps, app templates and sizes, app logs, deploys, environment variables and domains, servers, images, plans, SSH keys, snapshots, backups, firewalls and load balancers, Kubernetes clusters, nodes, events, metrics, upgrades and kubeconfigs, and documentation search. Every tool that creates, changes or deletes anything is left out, including `run_sql`, `set_app_env` and `deploy_app`.
 
 `run_query` stays, and refuses any statement that writes. `get_app_env` stays too: with `reveal` it can read an app's secret values if your role may manage apps.
 
@@ -34,7 +34,7 @@ https://mcp.rafftechnologies.com/mcp?features=databases
 |---|---|
 | `databases` | Managed databases (27 tools) |
 | `apps` | Raff Apps (18 tools) |
-| `servers` | Linux and Windows servers (23 tools) |
+| `servers` | Linux and Windows servers and load balancers (30 tools) |
 | `kubernetes` | Managed Kubernetes (17 tools) |
 | `docs` | `search_docs`, answers from the Raff documentation |
 

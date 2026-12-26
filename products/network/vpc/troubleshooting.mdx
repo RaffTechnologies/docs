@@ -4,7 +4,7 @@ sidebarTitle: Troubleshooting
 description: Common VPC problems — CIDR rejection, IPs that don't talk to each other, DNS not propagating, port forwarding not working, gateway and delete blocks — and the fix for each
 ---
 
-<sub>Updated November 23, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 The most-seen issues with Raff VPCs and the fix that resolves each. Most come from one of three categories: **the dashboard rejecting input** (CIDR validation, specific-IP conflicts), **the network not behaving as expected after a change** (DNS lag, MTU surprises, default-route confusion), or **delete/detach blocks** (the safety rules in [Delete a VPC](/products/network/vpc/quickstart-guides/delete-vpc)). If your issue isn't here, contact [support@rafftechnologies.com](mailto:support@rafftechnologies.com).
 
@@ -250,16 +250,6 @@ The most-seen issues with Raff VPCs and the fix that resolves each. Most come fr
     1. **Give it a few minutes.** Servers get the route to the other VPC within a few minutes, with no restart.
     2. **Server firewalls:** Raff's Firewall and the guest's own firewall must allow traffic from the other VPC's range.
     3. **Peering doesn't chain:** peering A with B and B with C doesn't connect A to C. Peer A and C directly.
-  </Accordion>
-</AccordionGroup>
-
-## Load balancer
-
-<AccordionGroup>
-  <Accordion title="Services tab shows Load Balancer as coming soon">
-    **Status:** a managed load balancer is not available yet.
-
-    **Instead:** run HAProxy, Nginx or Traefik on a small VM in the VPC, or use Raff Kubernetes, which provides ingress controllers.
   </Accordion>
 </AccordionGroup>
 
