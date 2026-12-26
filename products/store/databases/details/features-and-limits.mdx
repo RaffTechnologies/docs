@@ -4,7 +4,7 @@ sidebarTitle: Features & limits
 description: Engines, versions, ports, backups, high availability and every limit of Raff managed databases in one place.
 ---
 
-<sub>Updated December 24, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 The facts about Raff Managed Databases in one place.
 
@@ -46,13 +46,15 @@ Hostnames: `<database_id>.db.raffusercloud.com` (private VPC), `<database_id>.pu
 | Logical databases | Up to 50 per instance | PostgreSQL and MySQL |
 | Read replicas | Up to 5 | PostgreSQL and MySQL. Dedicated read-only endpoint balances across replicas |
 | Change Data Capture (CDC) | Included | PostgreSQL logical replication (`wal_level=logical`, max 8 slots, `max_slot_wal_keep_size` cap) and MySQL GTID binlogs |
+| ClickHouse Data Pipelines | Included | 1-click PostgreSQL/MySQL sync (`ReplacingMergeTree` + `_live` view + delete cleanup), repeating S3 folder imports (ETag-tracked), and Raff Kafka ingestion with automatic `_dlq` dead-letter tables and per-partition offset visibility |
+| Kafka Queues & Consumer Groups | Included | Kafka 4.3 KIP-932 Share Groups (queue-style delivery), consumer group lag alerts, dry-run/executed offset resets, and per-topic SCRAM/ACL users |
 | 1-Click Migrate | Live URI or up to 50 MiB upload | PostgreSQL (Supabase/Neon/RDS/SQLite/SQL), MySQL (Aiven/RDS/PlanetScale/SQL), Valkey (Upstash/Redis/RDB) |
 | Backups | Nightly, between 02:00 and 05:00 UTC, kept 7 to 90 days (7 days included on paid plans; free plan: 3 days) | Plus on-demand backups & weekly automated backup restore drills (with on-demand receipts) |
 | Backups after delete | 14 days | Restore through support |
 | Major version upgrades | PostgreSQL and Valkey, in place, started by you | PostgreSQL: several versions in one upgrade (16 to 19); not for databases created before November 19, 2026 yet. Valkey: 8 to 9, no way back to 8 in place. Not for MySQL, ClickHouse or Kafka. Cannot be scheduled for later. See [Upgrade PostgreSQL version](/products/store/databases/quickstart-guides/upgrade-postgresql-version) and [Upgrade Valkey version](/products/store/databases/quickstart-guides/upgrade-valkey-version) |
 | Planned updates | Newer builds of the same version, in a weekly one-hour window | Notice 7 days (free plan 3 days, critical security fix 24 hours). Postpone up to 3 times, until 14 days after the first date (security fix: 3 days after the notice). Window set by you or picked by Raff; free plan: picked by Raff. See [Updates and maintenance](/products/store/databases/concepts/updates-and-maintenance) |
 | Free plan idle pause | After 7 days without connections | Data kept; authenticated HTTPS edge requests (`*.db.onraff.com`) wake automatically, or resume in the dashboard in about a minute |
-| Dashboard SQL | 60 seconds per statement, inline Stop, first 1,000 rows shown | Includes read-only Visual `EXPLAIN` and `EXPLAIN ANALYZE` on PostgreSQL & MySQL |
+| Dashboard SQL | 60 seconds per statement, inline Stop, first 1,000 rows shown | Includes read-only Visual `EXPLAIN` and `EXPLAIN ANALYZE` on PostgreSQL, MySQL, and ClickHouse |
 | Saved queries | 100 per database | |
 | CSV import | 10 MB per file | PostgreSQL, MySQL |
 | Metrics history | 7 days | Sampled every minute |
@@ -66,8 +68,8 @@ Functions, triggers, procedures and events work; a few server-wide actions are r
 - Nightly backups, on-demand backups with reported archive sizes, automated weekly backup restore drills, downloadable dumps/snapshots, and look-before-restore preview clones (Kafka: replicated topics).
 - Automated weekly HA anti-affinity & replication verification receipts (plus on-demand live failover drills for PostgreSQL and Valkey), and reserved platform connection slots on PostgreSQL & MySQL so monitoring and session management remain reachable even if app connections reach `max_connections`.
 - TLS on every connection, private networking, optional public access, and isolated `*.db.onraff.com` edge endpoints (Serverless SQL, Valkey REST, Managed Auth/Data API, Prometheus `/metrics`).
-- Live engine parameter tuning, Index Advisor, Visual `EXPLAIN ANALYZE`, running queries/locks monitor, custom threshold alerts, audit logging (`pgAudit` / MySQL `general_log`), logs, and activity.
-- 1-Click Migrate (PostgreSQL, MySQL, Valkey) and Change Data Capture (PostgreSQL logical replication & MySQL binlogs).
+- Live engine parameter tuning, Index / Table Advisor (PostgreSQL, MySQL, ClickHouse), Visual `EXPLAIN ANALYZE`, running queries/locks monitor, custom threshold alerts (including Kafka consumer lag), audit logging (`pgAudit` / MySQL `general_log`), logs, and activity.
+- 1-Click Migrate (PostgreSQL, MySQL, Valkey), Change Data Capture (PostgreSQL logical replication & MySQL binlogs), and ClickHouse Data Pipelines (PG/MySQL 1-Click Sync, repeating S3 folder imports, Kafka + dead-letter tables).
 - No egress charges.
 
 ## See also
