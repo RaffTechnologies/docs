@@ -4,14 +4,15 @@ sidebarTitle: Overview
 description: "Managed ClickHouse on Raff for analytics over logs, events and metrics: versions, addresses, loading data, high availability and backups."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
 ClickHouse is for analytics: logs, events, metrics and dashboards over billions of rows. Pick version 26.8 LTS (the default) or 26.3 LTS.
 
 ## Good to know
 
 - **Two addresses.** HTTPS for HTTP clients and most drivers, and native TCP for `clickhouse-client`.
-- **Load data** from a CSV or an Object Storage file in the **Tables** tab.
+- **Load data & pipelines.** Upload CSVs or run one-shot S3 loads in **Tables**, or set up continuous **Data pipelines** from Raff PostgreSQL/MySQL, repeating S3 folders, and Raff Kafka topics (with automatic dead-letter tables and visible offsets).
+- **Query insights.** Run live MergeTree diagnostics in **Monitoring → Queries** and visual **Explain** / **Analyze** plans in the **SQL** tab.
 - **High availability** runs two replicas and a coordination service (ClickHouse Keeper). Use `Replicated*` table engines so tables are copied to both.
 - **Backups** run daily in full and every 6 hours with the changes.
 - Plans start at 2 vCPU and 4 GB. There is no free plan.
@@ -22,6 +23,9 @@ ClickHouse is for analytics: logs, events, metrics and dashboards over billions 
 <CardGroup cols={2}>
   <Card title="Connect to ClickHouse" icon="plug" href="/products/store/databases/clickhouse/connect">
     HTTPS or native, with examples.
+  </Card>
+  <Card title="Data pipelines & query insights" icon="diagram-project" href="/products/store/databases/clickhouse/pipelines">
+    PG/MySQL sync, repeating S3 imports, Kafka + DLQ, and visual EXPLAIN.
   </Card>
   <Card title="Work with data" icon="table" href="/products/store/databases/quickstart-guides/work-with-data">
     Load data and run SQL in the dashboard.

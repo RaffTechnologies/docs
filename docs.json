@@ -373,7 +373,8 @@
                     "group": "ClickHouse",
                     "pages": [
                       "products/store/databases/clickhouse/index",
-                      "products/store/databases/clickhouse/connect"
+                      "products/store/databases/clickhouse/connect",
+                      "products/store/databases/clickhouse/pipelines"
                     ]
                   },
                   {

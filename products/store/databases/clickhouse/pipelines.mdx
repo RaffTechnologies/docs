@@ -1,0 +1,77 @@
+---
+title: Data Pipelines & Query Insights
+sidebarTitle: Pipelines & Insights
+description: "Continuously load data into Managed ClickHouse from PostgreSQL, MySQL, S3 folders, and Kafka with dead-letter tables, plus MergeTree query insights and visual EXPLAIN."
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Managed ClickHouse includes built-in data ingestion pipelines and query tuning tools — no external ETL cluster or connector server required. Open your ClickHouse database and go to **Tables → Data pipelines** to configure ingestion, or **Monitoring → Queries** and **SQL** to inspect query performance.
+
+## 1. One-click sync from PostgreSQL & MySQL
+
+Sync tables from any running Raff PostgreSQL or MySQL database in the same account directly into ClickHouse in near real time.
+
+1. Open **Tables → Data pipelines** and click **PG / MySQL Sync**.
+2. Pick your source database and table — Raff automatically inspects columns, primary keys, JSON/JSONB columns, and timestamps.
+3. Choose your ClickHouse **Sort key (`ORDER BY`)** (defaults to the primary key), JSON handling (**Native `JSON` type** or raw `String`), optional incremental `updated_at` watermark column, and sync interval (as fast as every 30 seconds).
+4. Click **Enable 1-Click Sync**.
+
+### How updates and deletes stay clean
+
+ClickHouse stores synced tables using `ReplacingMergeTree(_raff_version, _raff_is_deleted)` (or `ReplicatedReplacingMergeTree` when High Availability is enabled).
+
+- **Updates** write a newer `_raff_version` row so ClickHouse keeps the latest state.
+- **Deletes** (when *Clean deleted source rows* is enabled) write a `_raff_is_deleted = 1` tombstone matching the row's sort key.
+- Raff also creates a ready-to-query **`<target_table>_live`** view (`SELECT * EXCEPT (_raff_version, _raff_is_deleted) FROM <target_table> FINAL WHERE _raff_is_deleted = 0`) so your dashboards always see deduplicated, delete-cleaned rows without extra SQL.
+
+## 2. Repeating S3 folder import
+
+Instead of running one-shot `s3()` copies manually, schedule a repeating folder import from Raff Object Storage, AWS S3, Cloudflare R2, or any S3-compatible endpoint.
+
+1. Open **Tables → Data pipelines** and click **S3 Folder Import**.
+2. Enter your **Endpoint URL** (leave blank for standard AWS S3), **Bucket**, **Folder prefix** (for example `events/2026/`), **File format** (`Parquet`, `CSVWithNames`, `JSONEachRow`, or `TabSeparatedWithNames`), and optional **File glob** (`*.parquet`, `*.csv`).
+3. Add optional **Access key** and **Secret key** for private buckets (leave blank for public buckets). Credentials are stored in a dedicated Kubernetes Secret inside your ClickHouse namespace and are never stored in plaintext in the control-plane database.
+4. Pick a schedule (**Every 1m** to **Daily**) and click **Create S3 Import**.
+
+Each scheduled or manual **Run now** pass lists matching files and skips any `(object_key, ETag)` already loaded — so only newly arrived or updated files are ingested.
+
+## 3. Kafka → ClickHouse ingestion with dead-letter table
+
+Stream JSON events from any Raff Managed Kafka cluster in your account directly into a ClickHouse table with automatic bad-message isolation and visible partition offsets.
+
+1. Open **Tables → Data pipelines** and click **Kafka Stream**.
+2. Select your source **Kafka cluster**, enter the **Topic**, choose a **Target table**, pick the **Start offset** (`Earliest` to backfill or `Latest` for new messages only), and set the poll interval (default every 15 seconds).
+3. Click **Create Kafka Pipeline**.
+
+### Dead-letter table (`<table>_dlq`)
+
+Every Kafka pipeline automatically creates **`<target_table>_dlq`**. If a message is empty, not a valid JSON object, or violates a column type in your target table, the good messages in the batch still ingest cleanly while offending messages are written to `<target_table>_dlq` with:
+
+- `topic`, `kafka_partition`, `kafka_offset`, and `message_key`
+- `raw_payload` and the exact `error_message`
+- `failed_at` timestamp
+
+Click **Inspect DLQ** on any pipeline card to jump straight into the SQL editor with a query against the dead-letter table.
+
+### Visible offsets & at-least-once delivery
+
+Each Kafka pipeline card displays live per-partition **Committed offset**, **High watermark**, and **Lag** alongside its consumer group ID (`raff-ch-…`). Offsets are committed to Kafka (`__consumer_offsets`) **only after** ClickHouse confirms both the target table and DLQ writes, so restarts never silently drop messages.
+
+## 4. Table & Query Advisor and Visual EXPLAIN
+
+### Table & Query Advisor
+
+Open **Monitoring → Queries** to run live MergeTree diagnostics across `system.parts`, `system.tables`, `system.columns`, and `system.query_log`:
+
+- **Too many parts:** Flags tables fragmented into excessive active parts (often caused by row-by-row inserts) with ready-to-run `OPTIMIZE TABLE` guidance.
+- **Missing `ORDER BY`:** Highlights MergeTree tables with empty sorting keys that force full granule scans.
+- **High scan ratios:** Identifies repeated `SELECT` queries reading orders of magnitude more rows than they return, with skipping-index suggestions (`minmax`, `bloom_filter`).
+- **LowCardinality & compression:** Spots wide `String` columns suited for `LowCardinality(String)` and tables with poor compression ratios.
+
+### Visual EXPLAIN & EXPLAIN ANALYZE
+
+In the **SQL** tab, write any `SELECT` or `WITH` query and click:
+
+- **Explain** — runs `EXPLAIN PLAN` + `EXPLAIN ESTIMATE` without executing the query, showing the visual operator tree, MergeTree parts/rows/marks estimate, and PrimaryKey / skipping-index granule pruning.
+- **Analyze** — executes the query safely in read-only mode (`readonly = 2`, `FORMAT Null`) and overlays actual **Execution time**, **Rows read**, **Bytes read**, and **Rows returned**, with a **Visual / JSON** toggle and automated performance warnings.
