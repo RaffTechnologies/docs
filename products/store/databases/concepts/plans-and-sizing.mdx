@@ -34,7 +34,7 @@ On PostgreSQL, apps should use the pooler: hundreds of app connections share a f
 
 - Each plan includes NVMe storage. On paid plans you can add more in 10 GB steps for $0.15 per GB per month.
 - Storage only grows. Growing needs no restart.
-- At 80% and 90% Raff emails you. At 95%, PostgreSQL and MySQL become **read-only**: reads work, writes are refused, so the disk never fills completely. Writes come back by themselves when usage drops below 90%, after you delete data or grow storage.
+- At 80% and 90% Raff emails you, with the day it will be full when storage is growing. At 95%, PostgreSQL and MySQL become **read-only**: reads work, writes are refused, so the disk never fills completely. Writes come back by themselves when usage drops below 90%, after you delete data or grow storage.
 
 ### Changing plans
 

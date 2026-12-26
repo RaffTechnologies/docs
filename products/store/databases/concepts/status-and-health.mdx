@@ -37,7 +37,8 @@ Raff checks every database all the time: the engine itself, the path your apps u
 Sent to the project's members:
 
 - **Down**: after 2 minutes without answering, and **back up** when it answers again, with how long it was down.
-- **Storage**: at 80% and 90% of the plan's storage, at most once a day each; when PostgreSQL or MySQL become read-only at 95%, and when writes work again.
+- **Storage**: at 80% and 90% of the plan's storage, at most once a day each, with the day it will be full when storage is growing; at 95%, when PostgreSQL or MySQL become read-only, and when writes work again. The database's page in the dashboard shows the same warning from 80%.
+- **Connections**: when at least 80% of the direct connections stay in use for 10 minutes, and when all of them are in use for 5 minutes, at most once a week each. The database's page shows the same warning.
 - **Planned updates**: when an update is planned, a day before it runs, and when it is done or did not go through.
 - **Free databases**: before a free database pauses for idleness, when it pauses, and reminders while it stays paused.
 
