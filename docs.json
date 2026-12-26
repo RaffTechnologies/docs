@@ -380,7 +380,8 @@
                     "group": "Kafka",
                     "pages": [
                       "products/store/databases/kafka/index",
-                      "products/store/databases/kafka/connect"
+                      "products/store/databases/kafka/connect",
+                      "products/store/databases/kafka/queues-and-dlq"
                     ]
                   },
                   {

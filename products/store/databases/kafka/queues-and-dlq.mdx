@@ -1,0 +1,83 @@
+---
+title: Kafka Queues (Share Groups) and Dead-Letter Queues
+sidebarTitle: Queues & DLQ
+description: Use Apache Kafka 4.3 Share Groups (KIP-932) on Raff for competing-consumer work queues, and implement reliable Dead-Letter Queues (DLQ) with consumer lag alerts and offset recovery.
+---
+
+<sub>Updated December 26, 2026</sub>
+
+Apache Kafka 4.3 on Raff ships with **Share Groups (KIP-932, "Queues for Kafka")** enabled out of the box. You can run classic partition-ordered event streams **and** point-to-point competing worker queues on the same managed Kafka cluster — without paying for a separate queue broker.
+
+## When to use Share Groups vs Consumer Groups
+
+| Pattern | Classic Consumer Group | Share Group (KIP-932 Queue) |
+|---|---|---|
+| **Ordering** | Strict per-partition order | Unordered (per-record parallelism) |
+| **Max active workers** | At most 1 consumer per partition | More workers than partitions (cooperative delivery) |
+| **Acknowledgement** | Commit highest contiguous offset | Acknowledge (`ACCEPT`), retry (`RELEASE`), or fail (`REJECT`) each record individually |
+| **Best for** | Event sourcing, CDC, analytics pipelines | Background jobs, webhooks, LLM/PDF/email workers |
+
+## Using Share Groups on Raff
+
+Raff automatically enables `group.coordinator.rebalance.protocols=classic,consumer,share` and aligns `__share_group_state` replication with your cluster size (`1` for single-node, `3` for HA). No broker flags or feature upgrades are needed.
+
+### 1. Create a queue topic and a scoped worker user
+
+1. Open your Kafka cluster → **Topics** → **New topic** (for example `jobs` with 3 partitions, and `jobs.dlq` for failed messages).
+2. Open **Access → Users** → **Add user** → create `jobs-worker` with role **Producer & consumer** and topic pattern `jobs*` (covers both `jobs` and `jobs.dlq`).
+
+### 2. Process messages with `KafkaShareConsumer`
+
+```java
+// Apache Kafka 4.2+ Java client (org.apache.kafka:kafka-clients:4.2.0+)
+Properties props = new Properties();
+props.put("bootstrap.servers", "<BOOTSTRAP>");
+props.put("group.id", "jobs-queue");
+props.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+props.put("value.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+props.put("security.protocol", "SASL_SSL");
+props.put("sasl.mechanism", "SCRAM-SHA-512");
+props.put("sasl.jaas.config",
+    "org.apache.kafka.common.security.scram.ScramLoginModule required username=\"jobs-worker\" password=\"<PASSWORD>\";");
+props.put("ssl.truststore.type", "PEM");
+props.put("ssl.truststore.location", "a1b2c3d4-ca.crt");
+
+try (KafkaShareConsumer<String, String> consumer = new KafkaShareConsumer<>(props)) {
+    consumer.subscribe(List.of("jobs"));
+    while (true) {
+        ConsumerRecords<String, String> records = consumer.poll(Duration.ofSeconds(5));
+        for (ConsumerRecord<String, String> record : records) {
+            try {
+                handleJob(record.value());
+                consumer.acknowledge(record, AcknowledgeType.ACCEPT);
+            } catch (TransientException retryable) {
+                // Return record to the queue for another worker to retry
+                consumer.acknowledge(record, AcknowledgeType.RELEASE);
+            } catch (Exception poisoned) {
+                // Route permanently failed messages to your Dead-Letter Queue
+                sendToDlq(dlqProducer, "jobs.dlq", record, poisoned);
+                consumer.acknowledge(record, AcknowledgeType.REJECT);
+            }
+        }
+        consumer.commitSync();
+    }
+}
+```
+
+Active share groups appear automatically under **Topics → Queues (Share Groups)** with live state, worker count, and start offsets.
+
+## Building a Dead-Letter Queue (DLQ)
+
+Kafka topics retain messages for 7 days by default, making DLQs straightforward and inspectable directly in the Raff dashboard:
+
+1. **Create a matching `.dlq` topic** (for example `orders.dlq` or `jobs.dlq`).
+2. **Preserve full context in headers** when forwarding a poisoned message:
+   - `x-dlq-origin-topic`: original topic name
+   - `x-dlq-origin-partition` and `x-dlq-origin-offset`: exact source coordinates
+   - `x-dlq-error`: exception class and message
+   - `x-dlq-failed-at`: UTC timestamp
+3. **Inspect failed records visually**: open **Topics**, click `jobs.dlq`, and view the latest failed payloads without advancing any consumer offset.
+4. **Alert on backlog**: open **Monitoring → Alerts** and enable the **High Consumer Lag** rule (for example `consumer_lag > 1000` for 5 minutes) to receive in-app and email notifications whenever workers fall behind.
+5. **Replay after fixing the bug**:
+   - For a DLQ topic, run a small replay worker from `jobs.dlq` back into `jobs`.
+   - For a classic consumer group that skipped or misprocessed a window, stop the consumer, open **Topics → Consumer Groups**, click **Reset offsets**, choose **To timestamp** or **Shift by**, click **Preview (dry run)** to verify every partition's target offset, and then click **Apply reset**.

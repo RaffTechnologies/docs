@@ -1,31 +1,34 @@
 ---
 title: Managed Kafka
 sidebarTitle: Overview
-description: "Managed Apache Kafka on Raff for event streams between services: private access, SASL_SSL, topics, retention and high availability."
+description: "Managed Apache Kafka 4.3 on Raff for event streams and work queues: public or private SASL_SSL access, per-topic ACL users, Share Groups (KIP-932), consumer group management, lag alerts, and 3-broker high availability."
 ---
 
-<sub>Updated December 17, 2026</sub>
+<sub>Updated December 26, 2026</sub>
 
-Kafka is for event streams between services. Raff runs version 4.3 (KRaft, no ZooKeeper).
+Managed Apache Kafka runs **Kafka 4.3 (KRaft, no ZooKeeper)** for both high-throughput event streaming and point-to-point work queues (KIP-932 Share Groups).
 
-## Good to know
+## What is included
 
-- **Private only.** Reach it from your VPC. There is no public address.
-- **Clients connect with SASL_SSL and SCRAM-SHA-512** and must trust the database's CA certificate.
-- **Topics are created on first use**, and messages are kept 7 days by default.
-- **High availability** runs 3 brokers and copies every topic to all three.
-- **No backups.** The copies on the brokers protect the data.
+- **Private VPC and opt-in Public TLS access.** Connect privately from your VPC or Raff Apps, or enable public `SASL_SSL` (`SCRAM-SHA-512`) access with a 20-entry IPv4 allowlist enforced across bootstrap and broker ports.
+- **Scoped SASL/ACL users.** Create per-application `SCRAM-SHA-512` credentials in **Access → Users** with least-privilege roles (**Consumer**, **Producer & consumer**, or **Topic admin**) scoped to exact topics or prefixes (`orders.*`, `events`).
+- **Kafka 4.3 Queues (Share Groups · KIP-932).** Enabled out of the box with broker replication automatically aligned to single-node and 3-broker HA clusters — inspect share groups right in **Topics → Queues (Share Groups)**.
+- **Consumer group management & lag alerts.** Inspect group state, active members, and per-partition lag, preview and execute offset resets (`earliest`, `latest`, timestamp, shift, or exact offset), delete idle groups, and set **Consumer lag** threshold alerts in **Monitoring → Alerts**.
+- **High availability.** 3 KRaft brokers spread across distinct hosts (`RF=3`, `min.insync.replicas=2`) with automated weekly HA anti-affinity verification receipts.
+- **Retention & durability.** Topics keep 7 days of messages by default (configurable per topic). Kafka has no object backups — broker replication protects data.
 - Plans start at 2 vCPU and 4 GB. There is no free plan.
-
 
 ## Guides for this engine
 
-<CardGroup cols={2}>
+<CardGroup cols={3}>
   <Card title="Connect to Kafka" icon="plug" href="/products/store/databases/kafka/connect">
-    Bootstrap servers, certificate and examples.
+    Private & public SASL_SSL endpoints, CA certificate, and client snippets.
+  </Card>
+  <Card title="Queues & Dead-Letter Queues" icon="layers" href="/products/store/databases/kafka/queues-and-dlq">
+    Kafka 4.3 Share Groups (KIP-932), competing workers, retries, and DLQ patterns.
   </Card>
   <Card title="Work with data" icon="table" href="/products/store/databases/quickstart-guides/work-with-data">
-    Create topics and read messages in the dashboard.
+    Create topics, inspect messages, manage consumer groups, and reset offsets.
   </Card>
 </CardGroup>
 
@@ -33,9 +36,11 @@ Kafka is for event streams between services. Raff runs version 4.3 (KRaft, no Zo
 
 | You want to | Page |
 |---|---|
-| Create it | [Create a database](/products/store/databases/quickstart-guides/create-a-database) |
-| Connect your VPC, which Kafka needs | [Connect a VPC](/products/store/databases/quickstart-guides/connect-a-vpc) |
-| Keep it running when a server fails | [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas) |
-| Change the plan or add storage | [Resize a database](/products/store/databases/quickstart-guides/resize-a-database) |
+| Create a Kafka cluster | [Create a database](/products/store/databases/quickstart-guides/create-a-database) |
+| Manage per-topic ACL users | [Manage users](/products/store/databases/quickstart-guides/manage-users) |
+| Turn on public access & IP allowlist | [Turn on public access](/products/store/databases/quickstart-guides/turn-on-public-access) |
+| Connect your VPC | [Connect a VPC](/products/store/databases/quickstart-guides/connect-a-vpc) |
+| Set up consumer lag alerts & Prometheus `/metrics` | [Monitor a database](/products/store/databases/quickstart-guides/monitor-a-database) |
+| Keep it running when a host fails | [High availability and replicas](/products/store/databases/concepts/high-availability-and-replicas) |
 | Check versions and support dates | [Supported versions](/products/store/databases/details/supported-versions) |
 | See plans and prices | [Pricing](/products/store/databases/details/pricing#kafka) |
