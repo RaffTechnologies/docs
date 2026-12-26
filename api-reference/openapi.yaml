@@ -15183,7 +15183,6 @@ components:
           description: Short `database_id` of the source instance if this database was created as a clone.
         expires_at:
           type: string
-          format: date-time
           description: Auto-delete timestamp (RFC 3339) for expiring temporary clones. Empty or omitted on permanent databases.
         created_at:
           type: string
