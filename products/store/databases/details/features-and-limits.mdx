@@ -63,7 +63,8 @@ Functions, triggers, procedures and events work; a few server-wide actions are r
 
 ## Included with every database
 
-- Nightly backups, on-demand backups, downloadable dumps/snapshots, and look-before-restore preview clones (Kafka: replicated topics).
+- Nightly backups, on-demand backups with reported archive sizes, automated weekly backup restore drills, downloadable dumps/snapshots, and look-before-restore preview clones (Kafka: replicated topics).
+- Automated weekly HA anti-affinity & replication verification receipts (plus on-demand live failover drills for PostgreSQL and Valkey), and reserved platform connection slots on PostgreSQL & MySQL so monitoring and session management remain reachable even if app connections reach `max_connections`.
 - TLS on every connection, private networking, optional public access, and isolated `*.db.onraff.com` edge endpoints (Serverless SQL, Valkey REST, Managed Auth/Data API, Prometheus `/metrics`).
 - Live engine parameter tuning, Index Advisor, Visual `EXPLAIN ANALYZE`, running queries/locks monitor, custom threshold alerts, audit logging (`pgAudit` / MySQL `general_log`), logs, and activity.
 - 1-Click Migrate (PostgreSQL, MySQL, Valkey) and Change Data Capture (PostgreSQL logical replication & MySQL binlogs).

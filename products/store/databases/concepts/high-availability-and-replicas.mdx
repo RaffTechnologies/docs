@@ -4,7 +4,7 @@ sidebarTitle: High availability and replicas
 description: How high availability keeps a managed database running when a server fails, per engine, and what PostgreSQL read replicas do.
 ---
 
-<sub>Updated November 17, 2026</sub>
+<sub>Updated December 25, 2026</sub>
 
 High availability keeps extra copies of the database on separate servers and switches to one automatically when the primary fails. Your apps keep the same address; at most they reconnect. Without it, a database runs on one server and is down until that server is back.
 
@@ -54,6 +54,15 @@ MySQL high availability is available on plans up to 2 vCPU and has limited room.
 - Anything where minutes of downtime during a server failure cost more than the extra price.
 
 Development and staging usually run fine on a single node.
+
+## Automated HA verification &amp; failover drills
+
+Every high-availability database is automatically checked once a week with zero downtime. Each verification receipt confirms:
+
+- **Distinct-server anti-affinity**: every HA copy is running on a separate physical worker node (catching post-outage co-location where two copies could otherwise end up on the same node).
+- **Live replication &amp; quorum**: PostgreSQL streaming standby lag (`pg_stat_replication`), Valkey Sentinel quorum and replication link, MySQL Galera `Primary` quorum (`wsrep_cluster_size`), ClickHouse Keeper quorum, and Kafka 3-broker quorum.
+
+You can view dated verification receipts and pod-to-node placement badges anytime in the **Replicas** tab (PostgreSQL and MySQL) or **Settings → High availability** (Valkey, ClickHouse, and Kafka), click **Verify HA now** for an immediate zero-downtime check, or run an on-demand **Run failover drill** on PostgreSQL or Valkey to rehearse a live controlled switchover and record the measured promotion time. If a scheduled weekly check detects co-location or replication failure, Raff notifies your team automatically via **Team &amp; Access → Notifications**.
 
 ## Trade-offs
 
